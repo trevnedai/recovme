@@ -25,10 +25,14 @@ jobs:
   macos:
     name: macOS (Apple Silicon)
     runs-on: macos-15
+    # A release build signs with the Apple secrets, so it runs in the protected
+    # "release" environment (owner's Approve, main or v* tags only). A build-only
+    # run uses no environment and is built unsigned.
+    environment: ${{ (startsWith(github.ref, 'refs/tags/v') || startsWith(inputs.release_tag, 'v')) && 'release' || '' }}
     env:
-      # Signing and notarization switch on by themselves once these repository
-      # secrets exist (Settings → Secrets and variables → Actions). Without them
-      # the app is built unsigned, as before.
+      # Signing and notarization switch on by themselves once these secrets
+      # exist (Settings → Environments → release, or repository secrets).
+      # Without them the app is built unsigned, as before.
       HAS_APPLE_CERT: ${{ secrets.APPLE_CERTIFICATE != '' }}
       HAS_APPLE_NOTARY: ${{ secrets.APPLE_API_PRIVATE_KEY != '' }}
       IS_RELEASE: ${{ startsWith(github.ref, 'refs/tags/v') || startsWith(inputs.release_tag, 'v') }}
@@ -39,6 +43,8 @@ jobs:
           echo "::error title=Signing::This is a release, but the Apple signing or notarization secrets are missing. Nothing was published."
           exit 1
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
       - name: Build recovery engines
         run: bash scripts/build-engines-macos.sh
       - name: Import Developer ID certificate
@@ -86,11 +92,10 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
-          cache: npm
+          # No cache: a release must not reuse files a branch build could have left.
+          # (setup-node v4 ignores this input and caches nothing anyway; v5+ needs it.)
+          package-manager-cache: false
       - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
-      - uses: swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
-        with:
-          workspaces: src-tauri
       - run: npm ci --ignore-scripts
       - name: Build app
         shell: bash
@@ -154,6 +159,8 @@ jobs:
       HAS_SIGNPATH: ${{ secrets.SIGNPATH_API_TOKEN != '' && secrets.SIGNPATH_ORGANIZATION_ID != '' }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
       - name: Fetch recovery engines
         shell: pwsh
         run: |
@@ -166,11 +173,10 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
-          cache: npm
+          # No cache: a release must not reuse files a branch build could have left.
+          # (setup-node v4 ignores this input and caches nothing anyway; v5+ needs it.)
+          package-manager-cache: false
       - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
-      - uses: swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
-        with:
-          workspaces: src-tauri
       - run: npm ci --ignore-scripts
       - name: Build app
         shell: bash
@@ -230,6 +236,8 @@ jobs:
       HAS_UPDATER_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY != '' }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
       - name: Check the tag matches the app's version
         run: |
           VERSION="$(jq -r .version src-tauri/tauri.conf.json)"
@@ -246,7 +254,9 @@ jobs:
         if: env.HAS_UPDATER_KEY == 'true'
         with:
           node-version: 22
-          cache: npm
+          # No cache: a release must not reuse files a branch build could have left.
+          # (setup-node v4 ignores this input and caches nothing anyway; v5+ needs it.)
+          package-manager-cache: false
       # Installed in its own step, without the update key in reach, and with
       # install scripts off, so no package can read the key.
       - name: Install the Tauri signer

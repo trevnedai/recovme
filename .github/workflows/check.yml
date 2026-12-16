@@ -37,3 +37,6 @@ jobs:
       - name: Run the tests
         working-directory: src-tauri
         run: cargo test --locked --lib
+      - name: Compile the app and the command-line tool
+        working-directory: src-tauri
+        run: cargo check --locked --bins

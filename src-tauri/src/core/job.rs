@@ -287,6 +287,7 @@ so RecovMe searched the whole drive instead of only its free space."
         let mut last_files = Instant::now() - Duration::from_secs(10);
         let mut waiting_since: Option<Instant> = None;
         let mut deep_since: Option<Instant> = None;
+        let mut deep_seen = false;
         let fail_msg: Option<String>;
         loop {
             std::thread::sleep(Duration::from_millis(700));
@@ -341,6 +342,7 @@ so RecovMe searched the whole drive instead of only its free space."
                 Some("deep") => {
                     screen.feed_file(&work.join("deep.out"));
                     let p = parse_deep(&screen.text());
+                    deep_seen |= p.is_some();
                     let percent = p.as_ref().and_then(|p| {
                         if p.total > 0 { Some((p.sector as f32 / p.total as f32 * 100.0).min(100.0)) } else { None }
                     });
@@ -355,8 +357,14 @@ so RecovMe searched the whole drive instead of only its free space."
                             "Stopping…".into()
                         } else if let Some(p) = &p {
                             format!("Pass {} · {} of {} read", p.pass, human_size(p.sector * 512), human_size(p.total * 512))
-                        } else if deep_since.get_or_insert_with(Instant::now).elapsed() > Duration::from_secs(120) {
+                        } else if !deep_seen
+                            && deep_since.get_or_insert_with(Instant::now).elapsed() > Duration::from_secs(120)
+                        {
+                            // Only while nothing has been read yet: once the search
+                            // has shown progress, a quiet moment is normal.
                             NO_PROGRESS.into()
+                        } else if deep_seen {
+                            "Working on the deep search".into()
                         } else {
                             "Starting the deep search".into()
                         },
@@ -518,12 +526,13 @@ System Settings → Privacy & Security → Full Disk Access, then try again. Not
 Choose another save folder on this computer, then try again. Nothing on the drive was changed."
 };
 
-/// Shown while Deep Scan has run for two minutes without reading anything.
+/// Shown when Deep Scan has run for two minutes and has not read anything yet.
 const NO_PROGRESS: &str = if cfg!(target_os = "macos") {
-    "No progress yet. If this doesn't change in a few minutes, press Stop, check the cable, and allow RecovMe in \
-System Settings → Privacy & Security → Full Disk Access."
+    "Still getting ready. A very large drive can take several minutes. If nothing changes after ten minutes, \
+press Stop, check the cable, and allow RecovMe in System Settings → Privacy & Security → Full Disk Access."
 } else {
-    "No progress yet. If this doesn't change in a few minutes, press Stop and check that the drive is still connected."
+    "Still getting ready. A very large drive can take several minutes. If nothing changes after ten minutes, \
+press Stop and check that the drive is still connected."
 };
 
 /// Checks the save folder and picks a fresh "Recovered - <drive> - <date>" folder in it

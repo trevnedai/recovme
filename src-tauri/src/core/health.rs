@@ -170,18 +170,101 @@ pub fn inspect(path: &Path, ext: &str) -> Report {
     if s.len == 0 {
         return Report::new(Status::Broken, "the file is empty");
     }
-    match ext {
-        "jpg" | "jpeg" | "jpe" => jpeg(&mut s),
-        "png" => png(&mut s),
-        "gif" => gif(&mut s),
-        "bmp" => bmp(&mut s),
-        "mp4" | "mov" | "m4v" | "3gp" | "3g2" | "m4a" | "m4b" | "mj2" => bmff(&mut s, true),
-        "heic" | "heif" | "avif" | "cr3" => bmff(&mut s, false),
-        "pdf" => pdf(&mut s),
-        "zip" | "docx" | "xlsx" | "pptx" | "odt" | "ods" | "odp" | "odg" | "epub" | "apk" | "jar" => zip(&mut s),
-        "wav" | "avi" | "webp" => riff(&mut s),
-        "sqlite" => sqlite(&mut s),
-        _ => Report::unchecked(),
+    let named = match ext {
+        "jpg" | "jpeg" | "jpe" => Kind::Jpeg,
+        "png" => Kind::Png,
+        "gif" => Kind::Gif,
+        "bmp" => Kind::Bmp,
+        "mp4" | "mov" | "m4v" | "3gp" | "3g2" | "m4a" | "m4b" | "mj2" => Kind::Video,
+        "heic" | "heif" | "avif" | "cr3" => Kind::BoxPicture,
+        "pdf" => Kind::Pdf,
+        "zip" | "docx" | "xlsx" | "pptx" | "odt" | "ods" | "odp" | "odg" | "epub" | "apk" | "jar" => Kind::Zip,
+        "wav" | "avi" | "webp" => Kind::Riff,
+        "sqlite" => Kind::Sqlite,
+        _ => return Report::unchecked(),
+    };
+    // A whole file under the wrong name (a PNG saved as .jpg, an iPhone HEIC
+    // renamed .jpg) is not damaged: it is checked as what it really is. A
+    // format with no check here (an older or password-protected Office file,
+    // an MKV named .mp4, a very large WAV) is left alone.
+    let head = s.at(0, s.len.min(16) as usize).unwrap_or_default();
+    if !s.seek(0) {
+        return Report::unchecked();
+    }
+    let kind = match kind_of_head(&head) {
+        Some(Kind::Other) => return Report::unchecked(),
+        // Videos and Apple pictures share one container: the name says which.
+        Some(Kind::Video) if matches!(named, Kind::Video | Kind::BoxPicture) => named,
+        Some(Kind::Video) => Kind::BoxPicture,
+        Some(real) => real,
+        None => named,
+    };
+    match kind {
+        Kind::Jpeg => jpeg(&mut s),
+        Kind::Png => png(&mut s),
+        Kind::Gif => gif(&mut s),
+        Kind::Bmp => bmp(&mut s),
+        Kind::Video => bmff(&mut s, true),
+        Kind::BoxPicture => bmff(&mut s, false),
+        Kind::Pdf => pdf(&mut s),
+        Kind::Zip => zip(&mut s),
+        Kind::Riff => riff(&mut s),
+        Kind::Sqlite => sqlite(&mut s),
+        Kind::Other => Report::unchecked(),
+    }
+}
+
+/// The formats this module can check, plus "a known format without a check".
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Kind {
+    Jpeg,
+    Png,
+    Gif,
+    Bmp,
+    Video,
+    BoxPicture,
+    Pdf,
+    Zip,
+    Riff,
+    Sqlite,
+    Other,
+}
+
+/// What a file's first bytes say it is. None when they say nothing definite
+/// (then the file's name decides which check runs).
+fn kind_of_head(h: &[u8]) -> Option<Kind> {
+    let starts = |sig: &[u8]| h.len() >= sig.len() && &h[..sig.len()] == sig;
+    if starts(&[0xFF, 0xD8, 0xFF]) {
+        Some(Kind::Jpeg)
+    } else if starts(b"\x89PNG\r\n\x1a\n") {
+        Some(Kind::Png)
+    } else if starts(b"GIF87a") || starts(b"GIF89a") {
+        Some(Kind::Gif)
+    } else if h.len() >= 12 && &h[4..8] == b"ftyp" {
+        Some(Kind::Video)
+    } else if starts(b"%PDF-") {
+        Some(Kind::Pdf)
+    } else if starts(b"PK\x03\x04") || starts(b"PK\x05\x06") {
+        Some(Kind::Zip)
+    } else if starts(b"RIFF") {
+        Some(Kind::Riff)
+    } else if starts(b"SQLite format 3\0") {
+        Some(Kind::Sqlite)
+    } else if starts(&[0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1]) // older and protected Office files
+        || starts(&[0x1A, 0x45, 0xDF, 0xA3]) // MKV, WebM
+        || starts(b"RF64") || starts(b"BW64") // WAV over 4 GB
+        || starts(b"OggS")
+        || starts(b"fLaC")
+        || starts(b"ID3")
+        || starts(b"II*\0") || starts(b"MM\0*") // TIFF and camera raw
+        || starts(b"Rar!")
+        || starts(&[0x37, 0x7A, 0xBC, 0xAF, 0x27, 0x1C]) // 7z
+        || starts(&[0x1F, 0x8B, 0x08]) // gzip
+        || starts(&[0x30, 0x26, 0xB2, 0x75, 0x8E, 0x66, 0xCF, 0x11]) // WMV, WMA
+    {
+        Some(Kind::Other)
+    } else {
+        None
     }
 }
 
@@ -375,7 +458,10 @@ fn png(s: &mut Src) -> Report {
             left -= n as u64;
         }
         let Some(want) = s.take(4) else { return stop(s, data_ok, dims, CUT_SHORT, false) };
-        if be32(&want) != c ^ 0xFFFF_FFFF {
+        // A lowercase first letter marks an optional part (text, colour profile).
+        // Picture viewers ignore a bad checksum there, and so does this check.
+        let optional = kind[0].is_ascii_lowercase();
+        if be32(&want) != c ^ 0xFFFF_FFFF && !optional {
             s.pos = at;
             return stop(s, data_ok, dims, MIXED, true);
         }
@@ -437,7 +523,10 @@ fn gif(s: &mut Src) -> Report {
     }
     loop {
         match s.byte() {
+            // Some programs leave the end mark out; every picture before it is whole.
+            None if images > 0 => return Report::fine().with_dims(dims),
             None => return stop(s, images, CUT_SHORT, false),
+            Some(0) => {}
             Some(0x3B) => {
                 return if images > 0 {
                     Report::fine().with_dims(dims)
@@ -641,10 +730,22 @@ fn pdf(s: &mut Src) -> Report {
 /// file header inside the archive.
 fn zip(s: &mut Src) -> Report {
     let Some(head) = s.take(s.len.min(4) as usize) else { return Report::unchecked() };
-    if head != b"PK\x03\x04" {
-        // An empty archive is only the end record.
-        return if head == b"PK\x05\x06" { Report::fine() } else { Report::new(Status::Broken, NOT_THIS_KIND) };
+    if head == b"PK\x05\x06" {
+        return Report::fine(); // an empty archive is only the end record
     }
+    let r = zip_list(s);
+    if head == b"PK\x03\x04" {
+        return r;
+    }
+    // Something else sits in front (a self-extracting archive, a program's
+    // start-up script). It is an archive only if its list of contents proves it.
+    match r.status {
+        Status::Fine | Status::Unchecked => r,
+        _ => Report::new(Status::Broken, NOT_THIS_KIND),
+    }
+}
+
+fn zip_list(s: &mut Src) -> Report {
     const NO_LIST: &str = "the list of contents at the end is missing; some files inside may still be extractable";
     let tail_len = s.len.min(66 * 1024);
     let tail_at = s.len - tail_len;
@@ -717,7 +818,8 @@ fn riff(s: &mut Src) -> Report {
     if want <= 12 || want >= 0xFFFF_FFF0 {
         return Report::unchecked();
     }
-    if want > s.len {
+    // Some programs store the whole file's length here, eight bytes too many.
+    if want > s.len.saturating_add(8) {
         Report::new(Status::Partial, CUT_SHORT).with_percent(s.len, want)
     } else {
         Report::fine()
@@ -729,7 +831,8 @@ fn riff(s: &mut Src) -> Report {
 fn sqlite(s: &mut Src) -> Report {
     let Some(h) = s.take(32) else { return Report::new(Status::Broken, CUT_SHORT) };
     if &h[0..16] != b"SQLite format 3\0" {
-        return Report::new(Status::Broken, NOT_THIS_KIND);
+        // A password-protected database looks like random data from its first byte.
+        return Report::unchecked();
     }
     let page = match be16(&h[16..18]) {
         1 => 65536u64,
@@ -873,8 +976,14 @@ mod tests {
         v.push(0x3B);
         let r = check("gif", &v);
         assert_eq!((r.status, r.dims), (Status::Fine, Some((1, 1))));
-        assert_eq!(check("gif", &v[..v.len() - 1]).status, Status::Partial);
+        // No end mark: still whole. Cut inside the only picture: nothing to show.
+        assert_eq!(check("gif", &v[..v.len() - 1]).status, Status::Fine);
         assert_eq!(check("gif", &v[..v.len() - 4]).status, Status::Broken);
+        // A second picture that is cut off: the first one still opens.
+        let mut two = v[..v.len() - 1].to_vec();
+        two.extend([0x2Cu8, 0, 0, 0, 0, 1, 0, 1, 0, 0]);
+        two.extend([2u8, 2, 0x44]);
+        assert_eq!(check("gif", &two).status, Status::Partial);
     }
 
     fn bx(name: &[u8; 4], body: &[u8]) -> Vec<u8> {
@@ -963,6 +1072,52 @@ mod tests {
         shifted.extend([0u8; 60]);
         shifted.extend(&v);
         assert_eq!(check("zip", &shifted).status, Status::Fine);
+        // A start-up script in front (a runnable .jar): still a whole archive.
+        let mut script = b"#!/bin/sh\nexec java -jar \"$0\" \"$@\"\n".to_vec();
+        script.extend(&v);
+        assert_eq!(check("jar", &script).status, Status::Fine);
+    }
+
+    #[test]
+    fn whole_files_under_the_wrong_name_are_not_called_damaged() {
+        // A PNG saved as .jpg is checked as a PNG.
+        let r = check("jpg", &png_bytes());
+        assert_eq!((r.status, r.dims.is_some()), (Status::Fine, true));
+        assert_eq!(check("png", &jpeg_bytes()).status, Status::Fine);
+        // A cut-off PNG is still caught under the wrong name.
+        let p = png_bytes();
+        assert_ne!(check("jpg", &p[..p.len() - 6]).status, Status::Fine);
+        // Formats without a check here are left alone, whatever they are named.
+        let ole = [0xD0u8, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1, 0, 0, 0, 0, 0, 0, 0, 0];
+        assert_eq!(check("docx", &ole).status, Status::Unchecked);
+        assert_eq!(check("mp4", &[0x1A, 0x45, 0xDF, 0xA3, 1, 2, 3, 4]).status, Status::Unchecked);
+        assert_eq!(check("wav", b"RF64\xff\xff\xff\xffWAVEds64").status, Status::Unchecked);
+        assert_eq!(check("sqlite", &[0x5Au8; 64]).status, Status::Unchecked);
+        // An iPhone picture renamed .jpg: only a definite cut would be reported.
+        let mut heic = bx(b"ftyp", b"heic\0\0\0\0");
+        heic.extend(bx(b"meta", &[0u8; 8]));
+        assert_eq!(check("jpg", &heic).status, Status::Unchecked);
+    }
+
+    #[test]
+    fn small_slips_by_the_writing_program_are_forgiven() {
+        // WAV whose size field holds the whole file's length.
+        let mut wav = b"RIFF".to_vec();
+        wav.extend(48u32.to_le_bytes());
+        wav.extend(b"WAVE");
+        wav.extend([0u8; 36]);
+        assert_eq!(check("wav", &wav).status, Status::Fine);
+        // PNG with a bad checksum on an optional text part.
+        let mut p = b"\x89PNG\r\n\x1a\n".to_vec();
+        let whole = png_bytes();
+        let ihdr_end = 8 + 12 + 13;
+        p.extend(&whole[8..ihdr_end]);
+        let mut text = chunk(b"tEXt", b"note");
+        let last = text.len() - 1;
+        text[last] ^= 0xFF;
+        p.extend(&text);
+        p.extend(&whole[ihdr_end..]);
+        assert_eq!(check("png", &p).status, Status::Fine);
     }
 
     #[test]

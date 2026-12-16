@@ -49,13 +49,19 @@ pub fn tsk_name_for(filesystem: Option<&str>) -> Option<&'static str> {
     }
 }
 
+/// BitLocker's identifier (4967d63b-2e29-4ad8-8399-f6a339e3d001) as stored on disk.
+const BITLOCKER_ID: [u8; 16] =
+    [0x3B, 0xD6, 0x67, 0x49, 0x29, 0x2E, 0xD8, 0x4A, 0x83, 0x99, 0xF6, 0xA3, 0x39, 0xE3, 0xD0, 0x01];
+
 /// Recognise the file system from the first sector (at least 512 bytes).
 pub fn sniff_boot(sector: &[u8]) -> Option<BootFs> {
     if sector.len() < 512 {
         return None;
     }
     let oem = &sector[3..11];
-    if oem == b"-FVE-FS-" {
+    // A locked USB stick (BitLocker To Go) starts like a FAT drive; BitLocker's
+    // own mark sits further into the sector.
+    if oem == b"-FVE-FS-" || sector[424..440] == BITLOCKER_ID || sector[160..176] == BITLOCKER_ID {
         return Some(BootFs::BitLocker);
     }
     if oem == b"NTFS    " {
@@ -117,6 +123,14 @@ mod tests {
         assert_eq!(sniff_boot(&sector(b"NTFS    ")), Some(BootFs::Ntfs));
         assert_eq!(sniff_boot(&sector(b"EXFAT   ")), Some(BootFs::Exfat));
         assert_eq!(sniff_boot(&sector(b"-FVE-FS-")), Some(BootFs::BitLocker));
+        // A locked BitLocker To Go stick looks like FAT32 except for BitLocker's mark.
+        let mut togo = sector(b"MSWIN4.1");
+        togo[11..13].copy_from_slice(&512u16.to_le_bytes());
+        togo[13] = 8;
+        togo[82..87].copy_from_slice(b"FAT32");
+        assert_eq!(sniff_boot(&togo), Some(BootFs::Fat));
+        togo[424..440].copy_from_slice(&BITLOCKER_ID);
+        assert_eq!(sniff_boot(&togo), Some(BootFs::BitLocker));
     }
 
     #[test]

@@ -33,6 +33,22 @@ pub struct Drive {
     pub blocked: Option<String>,
     /// An encrypted iPhone backup: needs its password.
     pub encrypted: bool,
+    /// How likely recovery is on this drive, and why (None for phones).
+    pub chance: Option<Chance>,
+}
+
+/// The chances check: said before the scan, so nobody waits hours for nothing.
+#[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct Chance {
+    /// "good" | "fair" | "low" | "verylow" | "locked"
+    pub level: String,
+    /// Short verdict, e.g. "Good Chance".
+    pub headline: String,
+    /// Why, in one or two plain sentences.
+    pub reason: String,
+    /// What to do or check first.
+    pub tips: Vec<String>,
 }
 
 #[derive(Serialize, Clone, Debug, Default)]
@@ -78,6 +94,16 @@ pub struct ScanOptions {
     /// Encrypted iPhone backup: its password. Only kept in memory.
     #[serde(default)]
     pub password: Option<String>,
+    /// Check each recovered file's structure and set damaged ones aside.
+    #[serde(default = "yes")]
+    pub check_health: bool,
+    /// Set system and cache files (not anyone's own files) aside.
+    #[serde(default = "yes")]
+    pub hide_clutter: bool,
+}
+
+fn yes() -> bool {
+    true
 }
 
 #[derive(Serialize, Clone, Debug)]
@@ -114,6 +140,16 @@ pub struct Summary {
     pub erased: u64,
     /// Files found by a whole-drive search that are still on the drive, left out.
     pub still_on_drive: u64,
+    /// Files whose structure was checked (the health check).
+    pub health_checked: u64,
+    /// Damaged files that may still open with parts missing, set aside.
+    pub partly_damaged: u64,
+    pub partly_damaged_path: String,
+    /// Files that can't be opened as what they claim to be, set aside.
+    pub cant_open: u64,
+    pub cant_open_path: String,
+    /// System and cache files, set aside.
+    pub clutter: u64,
     pub stopped: bool,
     pub elapsed_secs: u64,
     pub sample_photos: Vec<String>,

@@ -10,6 +10,7 @@
 //! of file the user asked for are kept.
 
 use super::categories::{category_of, folder_name, has_exif, is_structure, previewable, ORDER};
+use super::health::{self, Report, Status};
 use super::progress::is_engine_report;
 use super::types::{CategoryCount, Summary};
 use chrono::{Datelike, NaiveDateTime};
@@ -27,6 +28,10 @@ pub struct OrgOptions {
     /// Where the scanned drive is mounted. When set, recovered files that are
     /// identical to a file still on the drive are left out (they were never lost).
     pub existing_roots: Vec<PathBuf>,
+    /// Read each file's structure and set damaged ones aside (see `health`).
+    pub check_health: bool,
+    /// Set system and cache files aside.
+    pub hide_clutter: bool,
 }
 
 impl OrgOptions {
@@ -41,6 +46,81 @@ const SMALL_IMAGE_BYTES: u64 = 25 * 1024;
 pub const ORIGINAL_NAMES: &str = "Original names";
 const SMALL_FOLDER: &str = "_Small images (probably thumbnails)";
 pub const ERASED_FOLDER: &str = "_Empty files (erased by the drive)";
+pub const PARTIAL_FOLDER: &str = "_Partly damaged (may open with parts missing)";
+pub const BROKEN_FOLDER: &str = "_Cannot be opened";
+const CLUTTER_FOLDER: &str = "_System and cache files";
+const DAMAGED_LIST: &str = "Damaged files.txt";
+/// Pictures no bigger than this on their longer side are previews, not photos.
+const SMALL_IMAGE_SIDE: u32 = 320;
+
+/// Files the system or an app made for itself, which nobody wants back: Finder
+/// and Explorer settings, thumbnail caches, search indexes. The Trash and the
+/// Recycle Bin are not in this list: what is in them is exactly what was lost.
+pub fn is_clutter(rel: &Path) -> bool {
+    const FOLDERS: [&str; 7] = [
+        "system volume information",
+        ".spotlight-v100",
+        ".fseventsd",
+        ".temporaryitems",
+        ".documentrevisions-v100",
+        ".thumbnails",
+        "$extend",
+    ];
+    const FILES: [&str; 6] =
+        [".ds_store", "thumbs.db", "ehthumbs.db", "desktop.ini", "indexervolumeguid", "wpsettings.dat"];
+    let mut parts: Vec<String> =
+        rel.components().map(|c| c.as_os_str().to_string_lossy().to_ascii_lowercase()).collect();
+    let Some(name) = parts.pop() else { return false };
+    name.starts_with("._") || FILES.contains(&name.as_str()) || parts.iter().any(|d| FOLDERS.contains(&d.as_str()))
+}
+
+/// Keeps the health check's findings: counts for the summary and one line per
+/// damaged file for the list saved next to the results.
+#[derive(Default)]
+struct Damage {
+    lines: Vec<String>,
+}
+
+impl Damage {
+    /// Where a damaged file goes, or None when the file is fine or wasn't checked.
+    fn folder(rep: &Report) -> Option<&'static str> {
+        match rep.status {
+            Status::Partial => Some(PARTIAL_FOLDER),
+            Status::Broken => Some(BROKEN_FOLDER),
+            Status::Fine | Status::Unchecked => None,
+        }
+    }
+    fn note(&mut self, session: &Path, dest: &Path, rep: &Report, summary: &mut Summary) {
+        match rep.status {
+            Status::Partial => summary.partly_damaged += 1,
+            _ => summary.cant_open += 1,
+        }
+        if self.lines.len() < 20_000 {
+            let shown = dest.strip_prefix(session).unwrap_or(dest).to_string_lossy().to_string();
+            let how_much = match (rep.status, rep.percent) {
+                (Status::Partial, Some(p)) => format!(" (about {p}% of it comes before the damage)"),
+                _ => String::new(),
+            };
+            self.lines.push(format!("{shown}\n    {}{how_much}", rep.reason));
+        }
+    }
+    fn save(&self, session: &Path) {
+        if self.lines.is_empty() {
+            return;
+        }
+        let mut t = String::from(
+            "RecovMe: damaged files\n======================\n\n\
+RecovMe read the structure of each recovered file. These did not pass and were set aside.\n\
+\"Partly damaged\" files may still open with parts missing. Files that passed can still have\n\
+damage only the eye can see, so open the important ones.\n\n",
+        );
+        for l in &self.lines {
+            t.push_str(l);
+            t.push_str("\n");
+        }
+        let _ = fs::write(session.join(DAMAGED_LIST), t);
+    }
+}
 
 /// True when every byte is 0x00 (or every byte 0xFF): what an SSD returns for
 /// space it has already wiped (TRIM). Small files are read fully, big ones sampled.
@@ -346,6 +426,16 @@ pub fn organize(
         original_names_path: session.join(ORIGINAL_NAMES).to_string_lossy().to_string(),
         ..Default::default()
     };
+    summary.partly_damaged_path = session.join(PARTIAL_FOLDER).to_string_lossy().to_string();
+    summary.cant_open_path = session.join(BROKEN_FOLDER).to_string_lossy().to_string();
+    let mut damage = Damage::default();
+    let inspect = |p: &Path, ext: &str| -> Report {
+        if opts.check_health {
+            health::inspect(p, ext)
+        } else {
+            Report::unchecked()
+        }
+    };
     let mut photos_for_preview: Vec<(u64, PathBuf)> = Vec::new();
     let mut done = 0u64;
 
@@ -366,6 +456,24 @@ pub fn organize(
             // Name survived but the drive already erased the content (typical on SSDs).
             if move_file(&src, &unique(session.join(ERASED_FOLDER).join(&rel))).is_ok() {
                 summary.erased += 1;
+            }
+            continue;
+        }
+        if opts.hide_clutter && is_clutter(&rel) {
+            if move_file(&src, &unique(session.join(CLUTTER_FOLDER).join(&rel))).is_ok() {
+                summary.clutter += 1;
+            }
+            continue;
+        }
+        // A name can outlive its content: the space may hold something else now.
+        let rep = inspect(&src, &ext_of(&src));
+        if rep.status != Status::Unchecked {
+            summary.health_checked += 1;
+        }
+        if let Some(folder) = Damage::folder(&rep) {
+            let dest = unique(session.join(folder).join(ORIGINAL_NAMES).join(&rel));
+            if move_file(&src, &dest).is_ok() {
+                damage.note(session, &dest, &rep, &mut summary);
             }
             continue;
         }
@@ -417,10 +525,27 @@ pub fn organize(
         let cat = category_of(&ext);
         let name = src.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
         let cat_dir = session.join(folder_name(cat));
+        let rep = inspect(&src, &ext);
+        if rep.status != Status::Unchecked {
+            summary.health_checked += 1;
+        }
+        // A preview is small in bytes, or small in pixels (read from its header).
+        let tiny = rep.dims.is_some_and(|(w, h)| w.max(h) <= SMALL_IMAGE_SIDE);
         let small = opts.skip_small
             && cat == "photos"
-            && size < SMALL_IMAGE_BYTES
-            && matches!(ext.as_str(), "jpg" | "jpeg" | "png" | "gif" | "bmp" | "ico");
+            && (tiny
+                || (size < SMALL_IMAGE_BYTES
+                    && matches!(ext.as_str(), "jpg" | "jpeg" | "png" | "gif" | "bmp" | "ico")));
+        if let Some(folder) = Damage::folder(&rep).filter(|_| !small) {
+            let dest = unique(session.join(folder).join(folder_name(cat)).join(&name));
+            if move_file(&src, &dest).is_ok() {
+                if opts.dedupe {
+                    dedupe.add(dest.clone(), size, hash);
+                }
+                damage.note(session, &dest, &rep, &mut summary);
+            }
+            continue;
+        }
         let dated = if matches!(cat, "photos" | "videos") { content_date(&src, &ext) } else { None };
         let dest = if small {
             summary.small_set_aside += 1;
@@ -454,6 +579,7 @@ pub fn organize(
         }
     }
     progress(total, total);
+    damage.save(session);
 
     for (key, label) in ORDER {
         if let Some((c, b)) = counts.get(key) {
@@ -512,6 +638,19 @@ pub fn write_report(session: &Path, s: &Summary, device_label: &str) {
     }
     if s.erased > 0 {
         t.push_str(&format!("Empty files (already erased by the drive): {}\n", s.erased));
+    }
+    if s.clutter > 0 {
+        t.push_str(&format!("System and cache files set aside: {}\n", s.clutter));
+    }
+    if s.health_checked > 0 {
+        t.push_str(&format!(
+            "\nHealth check: {} files had their structure read.\n  Partly damaged, set aside: {}\n  Cannot be opened, set aside: {}\n",
+            s.health_checked, s.partly_damaged, s.cant_open
+        ));
+        if s.partly_damaged + s.cant_open > 0 {
+            t.push_str(&format!("  The reason for each one is in \"{DAMAGED_LIST}\".\n"));
+        }
+        t.push_str("  A file that passed has a complete structure. Damage that only the eye can see is not found by this check.\n");
     }
     for n in &s.notes {
         t.push_str(&format!("\nNote: {n}\n"));

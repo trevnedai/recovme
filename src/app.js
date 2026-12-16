@@ -127,6 +127,8 @@
     phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="6" y="2.75" width="12" height="18.5" rx="2.5"/><path d="M10.5 18.25h3"/></svg>',
     trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M4 6.5h16M9.5 6.5V4.25h5V6.5M6 6.5l1 13.25a1.25 1.25 0 0 0 1.25 1.25h7.5A1.25 1.25 0 0 0 17 19.75L18 6.5"/><path d="M12 10.5v6M9.5 13l2.5-2.5 2.5 2.5"/></svg>',
     chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 5.25h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-9l-4.5 3.5v-3.5H4a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1Z"/><path d="M7.5 10.5h9M7.5 13.5h5.5"/></svg>',
+    damaged: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M6 2.75h8.5l4 4v14.5H6Z"/><path d="M14.5 2.75v4h4"/><path d="M6 14.5l3-2 2.5 2.5 3-2.5 4 2.5"/></svg>',
+    broken: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M6 2.75h8.5l4 4v14.5H6Z"/><path d="M14.5 2.75v4h4"/><path d="m9.5 12 5 5M14.5 12l-5 5"/></svg>',
     names: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M2.75 6.5a1.25 1.25 0 0 1 1.25-1.25h5l2 2.25h9a1.25 1.25 0 0 1 1.25 1.25v9.75A1.25 1.25 0 0 1 20 19.75H4a1.25 1.25 0 0 1-1.25-1.25Z"/><path d="m8.5 13.5 2.4 2.4 4.6-4.9"/></svg>',
   };
 
@@ -197,6 +199,8 @@
   }
 
   const isPhone = (d) => !!d && (d.kind === "android" || d.kind === "ios-backup");
+  // The chances check (see chance.rs): "good" | "fair" | "low" | "verylow" | "locked".
+  const lowChance = (d) => !!d && !!d.chance && ["low", "verylow", "locked"].includes(d.chance.level);
 
   // ── drives ──
   async function loadDrives() {
@@ -237,7 +241,9 @@
     const ico = isVol ? ICON.volume : ICON[d.kind] || ICON.external;
     const sel = state.selected && state.selected.id === d.id ? " sel" : "";
     const sub = isVol || isPhone(d) ? d.detail : `${fmtBytes(d.size)} · ${KIND_LABEL[d.kind] || "Drive"}`;
-    const flag = d.blocked ? '<span class="flag">Action Needed</span>' : !isVol && d.warning && !isPhone(d) ? '<span class="flag">Low Chance</span>' : "";
+    const flag = d.blocked ? '<span class="flag">Action Needed</span>'
+      : d.chance && d.chance.level === "locked" ? '<span class="flag">Locked</span>'
+      : !isVol && !isPhone(d) && (lowChance(d) || d.warning) ? '<span class="flag">Low Chance</span>' : "";
     return `<button class="drv${isVol ? " vol" : ""}${sel}" data-id="${esc(d.id)}" aria-current="${sel ? "true" : "false"}">
       <span class="ico">${ico}</span>
       <span class="txt"><span class="name">${esc(d.label)}</span><span class="sub">${esc(sub)}</span></span>
@@ -283,8 +289,13 @@
     }
     if (isPhone(d) && !(await confirmExpectations(d.kind))) return;
     if (state.selected && state.selected.id !== d.id) $("backupPassword").value = "";
-    if (d.warning && d.isSystem) {
-      const ok = await dialog("Scan This Drive Anyway?", `${d.warning} A scan of this drive can take a long time.`, "Scan Anyway");
+    if (d.chance && d.chance.level === "locked") {
+      await dialog(d.chance.headline, `${d.chance.reason} ${d.chance.tips[0] || ""}`, "OK", true);
+      return;
+    }
+    if (d.isSystem && (lowChance(d) || d.warning)) {
+      const why = d.chance ? d.chance.reason : d.warning;
+      const ok = await dialog("Scan This Drive Anyway?", `${why} A scan of this drive can take a long time.`, "Scan Anyway");
       if (!ok) return;
     }
     state.selected = d;
@@ -331,6 +342,20 @@
     $("driveMeta").textContent = bits.join(" · ");
     const warning = d.warning || (parent && parent.disk.warning);
     const chance = $("driveChance");
+    const box = $("chanceBox");
+    // The chances check: a verdict, the reason, and what to try first.
+    const ch = phone ? null : d.chance || null;
+    box.classList.toggle("hidden", !ch);
+    if (ch) {
+      const low = lowChance(d);
+      chance.textContent = ch.headline;
+      chance.className = low || ch.level === "fair" ? "chance low" : "chance";
+      box.className = low ? "chance-box low" : "chance-box";
+      $("chanceReason").textContent = ch.reason;
+      fillList($("chanceTips"), ch.tips || []);
+      $("driveWarn").classList.add("hidden");
+      return;
+    }
     if (phone) {
       chance.textContent = "";
     } else if (warning) {
@@ -423,6 +448,8 @@
       unmount: state.platform === "macos" && $("optUnmount").checked,
       places: [...state.places],
       password: encrypted && withPassword ? $("backupPassword").value : null,
+      checkHealth: $("optHealth").checked,
+      hideClutter: $("optClutter").checked,
     };
   }
 
@@ -622,6 +649,7 @@
     if (s.smallSetAside) bits.push(`${count(s.smallSetAside, "tiny thumbnail", "tiny thumbnails")} set aside`);
     if (s.erased) bits.push(`${count(s.erased, "empty file", "empty files")} set aside`);
     if (s.stillOnDrive) bits.push(`${count(s.stillOnDrive, "file", "files")} still on the drive left out`);
+    if (s.clutter) bits.push(`${count(s.clutter, "system file", "system files")} set aside`);
     $("doneSub").textContent = bits.join(" · ");
     $("doneNotes").innerHTML = (s.notes || []).map((n) => `<div class="note info">${esc(n)}</div>`).join("");
 
@@ -631,6 +659,13 @@
     }
     for (const c of s.categories || []) {
       rows.push({ icon: c.key, label: c.label, sub: fmtBytes(c.bytes), count: c.count, path: c.path });
+    }
+    // The health check sets damaged files aside, each with its reason in "Damaged files.txt".
+    if (s.partlyDamaged) {
+      rows.push({ icon: "damaged", label: "Partly Damaged", sub: "May open with parts missing", count: s.partlyDamaged, path: s.partlyDamagedPath });
+    }
+    if (s.cantOpen) {
+      rows.push({ icon: "broken", label: "Can't Be Opened", sub: "Cut off or overwritten", count: s.cantOpen, path: s.cantOpenPath });
     }
     $("results").innerHTML = rows.length
       ? rows
@@ -916,7 +951,8 @@
         case "list_drives":
           return [
             { disk: { id: "disk4", label: "SanDisk Extreme SD", detail: "64.0 GB · Card", size: 64e9, device: "/dev/rdisk4", kind: "removable", isWholeDisk: true, quickSupported: false, mountPoints: ["/Volumes/CAMERA"] },
-              volumes: [{ id: "disk4s1", label: "CAMERA", detail: "64.0 GB · ExFAT", size: 64e9, device: "/dev/rdisk4s1", kind: "removable", filesystem: "exfat", quickSupported: true, mountPoints: ["/Volumes/CAMERA"] }] },
+              volumes: [{ id: "disk4s1", label: "CAMERA", detail: "64.0 GB · ExFAT", size: 64e9, device: "/dev/rdisk4s1", kind: "removable", filesystem: "exfat", quickSupported: true, mountPoints: ["/Volumes/CAMERA"],
+                chance: { level: "good", headline: "Good Chance", reason: "Memory cards and USB sticks keep deleted files until something new is saved over them.", tips: ["Don't take new photos or copy anything onto it until you have your files back.", "After a format, files come back without their names. Keep “Search the whole drive” turned on."] } }] },
             { disk: { id: "disk6", label: "WD My Passport", detail: "2.0 TB · External", size: 2e12, device: "/dev/rdisk6", kind: "external", isWholeDisk: true, quickSupported: false, mountPoints: ["/Volumes/Backup"] },
               volumes: [{ id: "disk6s2", label: "Backup", detail: "2.0 TB · NTFS", size: 2e12, device: "/dev/rdisk6s2", kind: "external", filesystem: "ntfs", quickSupported: true, mountPoints: ["/Volumes/Backup"] }] },
             { disk: { id: "disk0", label: "Apple SSD", detail: "1.0 TB · Internal", size: 1e12, device: "/dev/rdisk0", kind: "internal", isWholeDisk: true, isSystem: true, quickSupported: false, warning: "Mac internal drive: it is encrypted and uses TRIM, so deleted files can't be carved back. Check Trash, Time Machine or iCloud instead.", mountPoints: ["/"] },
@@ -955,7 +991,7 @@
         } else {
           clearInterval(t);
           this.handler({ type: "progress", phase: "organize", label: "Organizing your files", percent: 100, filesFound: files, etaSecs: null, detail: "Sorting by type, naming photos by date, removing duplicates" });
-          setTimeout(() => this.handler({ type: "done", sessionDir: "/Users/you/Desktop/Recovered - CAMERA", originalNamesPath: "/x/Original names", total: 412, totalBytes: 2.9e9, originalNames: 58, duplicatesRemoved: 61, smallSetAside: 133, stopped: false, elapsedSecs: 1312, notes: [],
+          setTimeout(() => this.handler({ type: "done", sessionDir: "/Users/you/Desktop/Recovered - CAMERA", originalNamesPath: "/x/Original names", total: 412, totalBytes: 2.9e9, originalNames: 58, duplicatesRemoved: 61, smallSetAside: 133, stopped: false, elapsedSecs: 1312, notes: [], healthChecked: 371, partlyDamaged: 9, partlyDamagedPath: "/x/_Partly damaged", cantOpen: 4, cantOpenPath: "/x/_Cannot be opened",
             categories: [{ key: "photos", label: "Photos", count: 287, bytes: 1.9e9, path: "/x/Photos" }, { key: "videos", label: "Videos", count: 21, bytes: 8.1e8, path: "/x/Videos" }, { key: "documents", label: "Documents", count: 46, bytes: 1.2e8, path: "/x/Documents" }],
             samplePhotos: Array.from({ length: 16 }, (_, i) => svg(i * 3 + 1)) }), 500);
         }

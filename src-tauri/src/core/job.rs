@@ -10,11 +10,12 @@
 //!   Linux   – runs directly as root, otherwise through pkexec.
 //! Every runner writes the same status file, so one monitor loop drives the UI.
 
-use super::categories::{photorec_fileopt, previewable, quick_supported};
+use super::categories::{photorec_fileopt, previewable};
 use super::drives::check_output_not_on_source;
 use super::engines::Engines;
 use super::organize::{organize, write_report, OrgOptions};
 use super::progress::{count_tree, parse_deep, read_status, tail, DeepTracker, Screen};
+use super::sniff;
 use super::types::{FoundFile, ScanEvent, ScanMode, ScanOptions};
 use super::util::{human_size, safe_name};
 #[allow(unused_imports)]
@@ -65,11 +66,21 @@ pub fn start(opts: ScanOptions, engines: Engines, emit: Emit) -> Result<Job, Str
         return super::devices::start(opts, engines, emit);
     }
     // ── Decide which engines run ──
-    let fs_ok = quick_supported(opts.filesystem.as_deref())
-        && !matches!(opts.filesystem.as_deref(), Some("apfs") | Some("hfs"));
     let mut notes: Vec<String> = Vec::new();
     let want_quick = matches!(opts.mode, ScanMode::Smart | ScanMode::Quick);
     let want_deep = matches!(opts.mode, ScanMode::Smart | ScanMode::Deep);
+    // Quick Scan only ever reads FAT, exFAT or NTFS, and is told which one
+    // (see `sniff`). When the system didn't name the format, the first sector
+    // is looked at, if this program may read it (a disk image, or Windows).
+    let fs_known = opts.filesystem.as_deref().is_some_and(|f| !f.trim().is_empty());
+    let quick_fs: Option<&'static str> = if !want_quick {
+        None
+    } else if fs_known {
+        sniff::tsk_name_for(opts.filesystem.as_deref())
+    } else {
+        sniff::sniff_device(&opts.device).and_then(|b| b.tsk_name())
+    };
+    let fs_ok = quick_fs.is_some();
     let do_quick = want_quick && fs_ok && engines.tsk_recover.is_some();
     let do_deep = want_deep && engines.photorec.is_some();
     if opts.mode == ScanMode::Quick && !do_quick {
@@ -86,7 +97,21 @@ pub fn start(opts: ScanOptions, engines: Engines, emit: Emit) -> Result<Job, Str
         return Err("No recovery engine is available. Please reinstall the app.".into());
     }
     if want_quick && !do_quick && do_deep {
-        notes.push("This drive's file system doesn't keep deleted file names, so only Deep Scan ran.".into());
+        notes.push(if fs_known {
+            "This drive's file system doesn't keep deleted file names, so only Deep Scan ran.".to_string()
+        } else if Path::new(&opts.device).is_file() {
+            "This disk image holds a whole drive, not one volume, so Quick Scan (original names) was skipped. \
+Deep Scan still searched all of it."
+                .to_string()
+        } else if opts.is_whole_disk {
+            "Quick Scan reads one volume at a time, so it skipped this whole drive. \
+To get original names, scan a volume listed under the drive. Deep Scan still searched all of it."
+                .to_string()
+        } else {
+            "RecovMe couldn't tell which format this drive uses, so Quick Scan (original names) was skipped. \
+Deep Scan still searched it."
+                .to_string()
+        });
     }
 
     // The runner works inside the save folder, so image paths must be absolute.
@@ -157,7 +182,12 @@ so RecovMe searched the whole drive instead of only its free space."
         steps.push(Step {
             phase: "quick",
             program: engines.tsk_recover.clone().unwrap(),
-            args: vec![opts.device.clone(), out_arg(&quick_dir, "quick", false)],
+            args: vec![
+                "-f".into(),
+                quick_fs.unwrap_or("fat").to_string(),
+                opts.device.clone(),
+                out_arg(&quick_dir, "quick", false),
+            ],
             out: work.join("quick.out"),
             image: image.clone(),
         });
@@ -192,6 +222,16 @@ so RecovMe searched the whole drive instead of only its free space."
     let stop_flag = Arc::new(AtomicBool::new(false));
     let finished = Arc::new(AtomicBool::new(false));
     let launch_failed: Arc<std::sync::Mutex<Option<String>>> = Arc::new(Default::default());
+    // Set once permission was given and the runner was started.
+    let launched_at: Arc<std::sync::Mutex<Option<Instant>>> = Arc::new(Default::default());
+    // macOS asks the person once whether RecovMe may read a removable drive, and
+    // it asks the app they can see, not a tool started for it. Trying to open the
+    // drive here brings that question up before the scan (the open itself is
+    // expected to be refused: only the engines get the rights to read it).
+    #[cfg(target_os = "macos")]
+    if image.is_none() {
+        let _ = fs::File::open(&opts.device);
+    }
     emit(ScanEvent::Progress {
         phase: "starting".into(),
         label: "Getting ready…".into(),
@@ -201,7 +241,15 @@ so RecovMe searched the whole drive instead of only its free space."
         pass: None,
         detail: "Asking for permission to read the drive (read-only).".into(),
     });
-    if let Err(e) = launch(&steps, &work, &status_file, &stop_file, stop_flag.clone(), launch_failed.clone()) {
+    if let Err(e) = launch(
+        &steps,
+        &work,
+        &status_file,
+        &stop_file,
+        stop_flag.clone(),
+        launch_failed.clone(),
+        launched_at.clone(),
+    ) {
         remount_now(&remount);
         remove_if_empty(&session);
         return Err(e);
@@ -226,6 +274,8 @@ so RecovMe searched the whole drive instead of only its free space."
         } else {
             Vec::new()
         },
+        check_health: opts.check_health,
+        hide_clutter: opts.hide_clutter,
     };
     let label = opts.device_label.clone();
     let whole_disk = opts.is_whole_disk;
@@ -236,6 +286,7 @@ so RecovMe searched the whole drive instead of only its free space."
         let mut seen: HashSet<PathBuf> = HashSet::new();
         let mut last_files = Instant::now() - Duration::from_secs(10);
         let mut waiting_since: Option<Instant> = None;
+        let mut deep_since: Option<Instant> = None;
         let fail_msg: Option<String>;
         loop {
             std::thread::sleep(Duration::from_millis(700));
@@ -250,6 +301,18 @@ so RecovMe searched the whole drive instead of only its free space."
             if !st.started {
                 // The runner starts as soon as permission is given.
                 let w = waiting_since.get_or_insert_with(Instant::now);
+                // Permission was given, yet the runner never reported in: it was
+                // kept out of the save folder. Say so now instead of after ten
+                // silent minutes (and another password prompt on the next try).
+                let blocked = launched_at.lock().unwrap().is_some_and(|t| t.elapsed() > Duration::from_secs(60));
+                if blocked {
+                    let _ = fs::write(&stop_file, b"stop");
+                    remount_now(&remount);
+                    remove_if_empty(&session);
+                    emit(ScanEvent::Error { message: NOT_STARTED.into() });
+                    finished.store(true, Ordering::SeqCst);
+                    return;
+                }
                 if w.elapsed() > Duration::from_secs(600) {
                     // Make sure a late password entry can't start an unwatched scan.
                     let _ = fs::write(&stop_file, b"stop");
@@ -292,6 +355,8 @@ so RecovMe searched the whole drive instead of only its free space."
                             "Stopping…".into()
                         } else if let Some(p) = &p {
                             format!("Pass {} · {} of {} read", p.pass, human_size(p.sector * 512), human_size(p.total * 512))
+                        } else if deep_since.get_or_insert_with(Instant::now).elapsed() > Duration::from_secs(120) {
+                            NO_PROGRESS.into()
                         } else {
                             "Starting the deep search".into()
                         },
@@ -409,7 +474,17 @@ To get original names, scan a volume listed under the drive. Deep Scan still sea
                 failures[0]
             ));
         }
-        if summary.total == 0 && !summary.stopped {
+        let damaged = summary.partly_damaged + summary.cant_open;
+        if damaged > 0 {
+            summary.notes.push(format!(
+                "{damaged} file{} came back damaged and {} set aside in {} own folder{}. “Damaged files.txt” in the results folder says what is wrong with each one.",
+                if damaged == 1 { "" } else { "s" },
+                if damaged == 1 { "was" } else { "were" },
+                if damaged == 1 { "its" } else { "their" },
+                if damaged == 1 { "" } else { "s" },
+            ));
+        }
+        if summary.total == 0 && damaged == 0 && !summary.stopped {
             summary.notes.push(
                 "Nothing was found. If the drive was formatted, try again with “Search the whole drive” turned on."
                     .into(),
@@ -432,6 +507,24 @@ To get original names, scan a volume listed under the drive. Deep Scan still sea
     });
     Ok(job)
 }
+
+/// Shown when permission was given but the scan never reported in.
+const NOT_STARTED: &str = if cfg!(target_os = "macos") {
+    "Your password was accepted, but the scan couldn't start in the save folder. \
+Choose a save folder on this Mac's own drive (for example your home folder), or allow RecovMe in \
+System Settings → Privacy & Security → Full Disk Access, then try again. Nothing on the drive was changed."
+} else {
+    "Permission was given, but the scan couldn't start in the save folder. \
+Choose another save folder on this computer, then try again. Nothing on the drive was changed."
+};
+
+/// Shown while Deep Scan has run for two minutes without reading anything.
+const NO_PROGRESS: &str = if cfg!(target_os = "macos") {
+    "No progress yet. If this doesn't change in a few minutes, press Stop, check the cable, and allow RecovMe in \
+System Settings → Privacy & Security → Full Disk Access."
+} else {
+    "No progress yet. If this doesn't change in a few minutes, press Stop and check that the drive is still connected."
+};
 
 /// Checks the save folder and picks a fresh "Recovered - <drive> - <date>" folder in it
 /// (not created yet).
@@ -735,6 +828,7 @@ fn launch(
     stop: &Path,
     _stop_flag: Arc<AtomicBool>,
     launch_failed: Arc<std::sync::Mutex<Option<String>>>,
+    launched_at: Arc<std::sync::Mutex<Option<Instant>>>,
 ) -> Result<(), String> {
     // The script is handed straight to the root shell, never written to a file:
     // a file in a folder the user owns could be swapped by other software between
@@ -779,7 +873,7 @@ fn launch(
     std::thread::spawn(move || {
         let out = child.wait_with_output();
         match out {
-            Ok(o) if o.status.success() => {}
+            Ok(o) if o.status.success() => *launched_at.lock().unwrap() = Some(Instant::now()),
             Ok(o) => {
                 let err = String::from_utf8_lossy(&o.stderr).to_string();
                 let msg = if err.contains("-128") || err.to_lowercase().contains("cancel") || o.status.code() == Some(126) {
@@ -803,6 +897,7 @@ fn launch(
     stop: &Path,
     stop_flag: Arc<AtomicBool>,
     _launch_failed: Arc<std::sync::Mutex<Option<String>>>,
+    _launched_at: Arc<std::sync::Mutex<Option<Instant>>>,
 ) -> Result<(), String> {
     use std::io::Write;
     let steps: Vec<(String, PathBuf, Vec<String>, PathBuf)> = steps

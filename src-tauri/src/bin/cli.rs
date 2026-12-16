@@ -68,6 +68,8 @@ fn main() {
         unmount: false,
         places: flag("--places").map(|p| p.split(',').map(|x| x.to_string()).collect()).unwrap_or_default(),
         password: flag("--password"),
+        check_health: !args.iter().any(|a| a == "--no-health"),
+        hide_clutter: true,
     };
     let eng = engines::locate(None);
     eprintln!("engines: {eng:?}");

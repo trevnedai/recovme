@@ -75,6 +75,10 @@
           <span class="chance" id="driveChance"></span>
         </header>
         <div id="driveWarn" class="note warn hidden"></div>
+        <div id="chanceBox" class="chance-box hidden">
+          <p id="chanceReason"></p>
+          <ul id="chanceTips"></ul>
+        </div>
         <div id="driveInfo" class="note info hidden"></div>
 
         <div class="block expect hidden" id="expectBlock">
@@ -150,6 +154,8 @@
           <label class="toggle"><input type="checkbox" id="optDedupe" checked /><span class="switch"></span><span><b>Remove duplicates</b>Keep one copy of files that are identical.</span></label>
           <label class="toggle"><input type="checkbox" id="optRename" checked /><span class="switch"></span><span><b>Name photos by date taken</b>Sorted into month folders, like 2024-07.</span></label>
           <label class="toggle"><input type="checkbox" id="optSmall" checked /><span class="switch"></span><span><b>Set tiny thumbnails aside</b>Small preview images go into their own folder.</span></label>
+          <label class="toggle"><input type="checkbox" id="optHealth" checked /><span class="switch"></span><span><b>Check files for damage</b>Reads each file's structure. Files that are cut short or overwritten go into their own folders, with the reason.</span></label>
+          <label class="toggle"><input type="checkbox" id="optClutter" checked /><span class="switch"></span><span><b>Set system and cache files aside</b>Files the computer made for itself, like thumbnail caches and folder settings.</span></label>
           <label class="toggle mac-only"><input type="checkbox" id="optUnmount" checked /><span class="switch"></span><span><b>Protect the drive while scanning</b>Unmounts it so the Mac can't write to it. It comes back when the scan ends.</span></label>
         </details>
       </section>

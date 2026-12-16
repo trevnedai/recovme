@@ -1,5 +1,20 @@
 # What's New in RecovMe
 
+## Next Version (not released yet)
+
+- **Chances check.** Before a scan, RecovMe says how likely it is to find
+  anything on the drive you picked, why, and what to try first. It also tells
+  you when a drive is locked with BitLocker or comes from a NAS.
+- **Damage check.** RecovMe reads the structure of each recovered photo, video,
+  document and archive. Files that are cut short or overwritten go into their
+  own folders, and "Damaged files.txt" says what is wrong with each one.
+- System and cache files (folder settings, thumbnail caches) are set aside, and
+  small preview pictures are spotted by their size in pixels too.
+- Quick Scan now reads only the drive formats it is made for (FAT, exFAT and
+  NTFS) and is told which one, instead of guessing.
+- Mac: if a scan can't start after you enter your password, RecovMe says so
+  within a minute and tells you what to change, instead of waiting in silence.
+
 ## 0.3.4 (November 2026)
 
 - Security: scans are set up more carefully, and RecovMe checks each recovery

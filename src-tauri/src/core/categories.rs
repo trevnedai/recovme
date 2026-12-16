@@ -104,19 +104,15 @@ pub fn previewable(ext: &str) -> bool {
     matches!(ext, "jpg" | "jpeg" | "png" | "gif" | "bmp" | "webp" | "heic" | "avif")
 }
 
-/// Quick Scan (The Sleuth Kit) can undelete with original names on these file systems.
-/// ext2/3/4 is left out on purpose: deleting a file there wipes where its data lived,
-/// so Quick Scan would only promise names it can't deliver. Deep Scan covers it.
+/// Quick Scan (The Sleuth Kit) can undelete with original names on FAT, exFAT and
+/// NTFS, and is only ever run on those (see `sniff`). ext2/3/4 is left out on
+/// purpose: deleting a file there wipes where its data lived, so Quick Scan would
+/// only promise names it can't deliver. Deep Scan covers every other format.
 pub fn quick_supported(fs: Option<&str>) -> bool {
-    match fs.map(|s| s.to_ascii_lowercase()) {
-        None => true, // unknown: let TSK try to detect
-        Some(f) => {
-            f.contains("fat")
-                || f.contains("msdos")
-                || f.contains("ntfs")
-                || f.contains("exfat")
-                || f.contains("ufs")
-                || f.is_empty()
-        }
+    match fs {
+        // Not named by the system: the first sector is checked when the scan starts.
+        None => true,
+        Some(f) if f.trim().is_empty() => true,
+        Some(_) => super::sniff::tsk_name_for(fs).is_some(),
     }
 }

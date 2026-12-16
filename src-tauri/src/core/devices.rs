@@ -215,6 +215,9 @@ pub fn start(opts: ScanOptions, engines: Engines, emit: Emit) -> Result<Job, Str
             rename_photos: false,
             categories: opts.categories.clone(),
             existing_roots: Vec::new(),
+            // Files copied off a phone or out of a backup are whole copies.
+            check_health: false,
+            hide_clutter: false,
         };
         let em = emit.clone();
         let progress = move |done: u64, total: u64| {

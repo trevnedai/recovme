@@ -171,6 +171,12 @@ body.mac .main-drag { height: 30px; }
 .drive-head .meta { margin-top: 3px; }
 .chance { margin-left: auto; font-size: 13px; font-weight: 600; color: var(--accent); white-space: nowrap; }
 .chance.low { color: var(--warn); }
+.chance-box { border-radius: var(--r); padding: 12px 14px; font-size: 14px; margin-top: 16px; background: var(--accent-soft); color: var(--ink); }
+.chance-box.low { background: var(--warn-soft); }
+.chance-box p { margin: 0; max-width: 760px; }
+.chance-box ul { margin: 8px 0 0; padding-left: 18px; font-size: 13.5px; color: var(--ink-2); }
+.chance-box ul:empty { display: none; }
+.chance-box li + li { margin-top: 4px; }
 
 .block { margin-top: 30px; }
 .block > h2 { font-size: 15px; font-weight: 650; margin-bottom: 12px; }

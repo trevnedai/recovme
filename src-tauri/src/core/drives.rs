@@ -4,6 +4,7 @@
 //! cmdlets) and Linux (lsblk), and checks the output folder is on another drive.
 
 use super::categories::quick_supported;
+use super::chance;
 use super::types::{DiskGroup, Drive};
 use super::util::{human_size, run_capture};
 
@@ -15,6 +16,21 @@ const MAC_INTERNAL_WARNING: &str = "Mac internal drive: it is encrypted and uses
 files can't be carved back. Check Trash, Time Machine or iCloud instead.";
 
 pub fn list_drives() -> Result<Vec<DiskGroup>, String> {
+    let mut groups = list_platform()?;
+    // The chances check, for every drive and volume that doesn't have one yet
+    // (a locked or NAS drive gets its own while it is listed).
+    let env = chance::Env::current();
+    for g in &mut groups {
+        for d in std::iter::once(&mut g.disk).chain(g.volumes.iter_mut()) {
+            if d.chance.is_none() {
+                d.chance = chance::assess(d, &env);
+            }
+        }
+    }
+    Ok(groups)
+}
+
+fn list_platform() -> Result<Vec<DiskGroup>, String> {
     #[cfg(target_os = "macos")]
     return mac::list();
     #[cfg(windows)]
@@ -32,7 +48,7 @@ pub fn image_drive(path: &str) -> Result<Drive, String> {
         .file_name()
         .map(|n| n.to_string_lossy().to_string())
         .unwrap_or_else(|| path.to_string());
-    Ok(Drive {
+    let mut d = Drive {
         id: format!("image:{path}"),
         label: name,
         detail: format!("Disk image · {}", human_size(meta.len())),
@@ -49,7 +65,10 @@ pub fn image_drive(path: &str) -> Result<Drive, String> {
         quick_supported: true,
         blocked: None,
         encrypted: false,
-    })
+        chance: None,
+    };
+    d.chance = chance::assess(&d, &chance::Env { os: chance::Os::Linux, trim_off: None });
+    Ok(d)
 }
 
 fn detail_line(parts: &[Option<String>]) -> String {
@@ -194,6 +213,7 @@ mod mac {
 
             let mut volumes = Vec::new();
             let mut all_mounts = Vec::new();
+            let mut nas = false;
             let parts = d
                 .get("Partitions")
                 .and_then(|v| v.as_array())
@@ -234,6 +254,9 @@ mod mac {
                         }
                     });
                 let psize = n(p, "Size");
+                // A disk taken out of a NAS: Linux RAID or LVM partitions.
+                let member = content.contains("RAID") || content.contains("LVM");
+                nas |= member;
                 volumes.push(Drive {
                     id: pid.clone(),
                     label: vname,
@@ -256,6 +279,7 @@ mod mac {
                     warning: if internal { Some(MAC_INTERNAL_WARNING.into()) } else { None },
                     blocked: None,
                     encrypted: false,
+                    chance: member.then(chance::nas_member),
                 });
             }
 
@@ -292,6 +316,7 @@ mod mac {
                 warning: if internal { Some(MAC_INTERNAL_WARNING.into()) } else { None },
                 blocked: None,
                 encrypted: false,
+                chance: nas.then(chance::nas_member),
             };
             groups.push(DiskGroup { disk, volumes });
         }
@@ -315,7 +340,7 @@ $disks = @(Get-Disk | ForEach-Object { [pscustomobject]@{
 $phys = @(Get-PhysicalDisk | ForEach-Object { [pscustomobject]@{ Id="$($_.DeviceId)"; Media="$($_.MediaType)" } })
 $parts = @(Get-Partition | ForEach-Object {
   $l = ''; if ($_.DriveLetter -and [int][char]$_.DriveLetter -ne 0) { $l = "$($_.DriveLetter)" }
-  [pscustomobject]@{ Disk=[int]$_.DiskNumber; Num=[int]$_.PartitionNumber; Letter=$l; Size=[uint64]$_.Size; Type="$($_.Type)" } })
+  [pscustomobject]@{ Disk=[int]$_.DiskNumber; Num=[int]$_.PartitionNumber; Letter=$l; Size=[uint64]$_.Size; Type="$($_.Type)"; Gpt="$($_.GptType)" } })
 $vols = @(Get-Volume | Where-Object { $_.DriveLetter } | ForEach-Object { [pscustomobject]@{
   Letter="$($_.DriveLetter)"; Label="$($_.FileSystemLabel)"; Fs="$($_.FileSystem)" } })
 [pscustomobject]@{ disks=$disks; phys=$phys; parts=$parts; vols=$vols } | ConvertTo-Json -Depth 4 -Compress
@@ -409,9 +434,14 @@ $vols = @(Get-Volume | Where-Object { $_.DriveLetter } | ForEach-Object { [pscus
             let size = num(&d, "Size");
             let mut volumes = Vec::new();
             let mut mounts = Vec::new();
+            let mut nas = false;
             for p in parts.iter().filter(|p| num(p, "Disk") == number) {
                 let letter = st(p, "Letter");
                 let ptype = st(p, "Type");
+                // A disk taken out of a NAS: Linux RAID or LVM partitions.
+                let gpt = st(p, "Gpt").to_ascii_lowercase();
+                nas |= gpt.contains("a19d880f-05fc-4d3b-a006-743f0f84911e")
+                    || gpt.contains("e6d6d379-f507-44c2-a23c-238f2a3df928");
                 if ptype.contains("Reserved") || ptype.contains("System") && letter.is_empty() {
                     continue;
                 }
@@ -423,6 +453,11 @@ $vols = @(Get-Volume | Where-Object { $_.DriveLetter } | ForEach-Object { [pscus
                     continue; // engines address volumes by letter; whole-disk scan covers the rest
                 }
                 mounts.push(format!("{letter}:\\"));
+                // Windows names no format for a BitLocker drive that is still
+                // locked; its first sector says what it is.
+                let locked = fs.is_none()
+                    && super::super::sniff::sniff_device(&format!("\\\\.\\{letter}:"))
+                        == Some(super::super::sniff::BootFs::BitLocker);
                 volumes.push(Drive {
                     id: format!("vol:{letter}"),
                     label: match &label {
@@ -443,6 +478,7 @@ $vols = @(Get-Volume | Where-Object { $_.DriveLetter } | ForEach-Object { [pscus
                     warning: if trim_warn { Some(TRIM_WARNING.into()) } else { None },
                     blocked: None,
                     encrypted: false,
+                    chance: locked.then(chance::locked_bitlocker),
                 });
             }
             groups.push(DiskGroup {
@@ -473,6 +509,7 @@ $vols = @(Get-Volume | Where-Object { $_.DriveLetter } | ForEach-Object { [pscus
                     quick_supported: volumes.is_empty(),
                     blocked: None,
                     encrypted: false,
+                    chance: nas.then(chance::nas_member),
                 },
                 volumes,
             });
@@ -526,6 +563,7 @@ mod linux {
             let kind = if rm || tran == "usb" || t == "loop" { "external" } else { "internal" };
             let mut volumes = Vec::new();
             let mut mounts = Vec::new();
+            let mut nas = false;
             for p in d["children"].as_array().cloned().unwrap_or_default() {
                 let pp = st(&p, "path").unwrap_or_default();
                 let fs = st(&p, "fstype");
@@ -534,6 +572,9 @@ mod linux {
                     mounts.push(m.clone());
                 }
                 let s = sz(&p);
+                // A disk taken out of a NAS: Linux RAID or LVM members.
+                let member = fs.as_deref().is_some_and(|f| f.contains("raid") || f.contains("LVM"));
+                nas |= member;
                 volumes.push(Drive {
                     id: pp.clone(),
                     label: st(&p, "label").unwrap_or_else(|| pp.clone()),
@@ -546,6 +587,7 @@ mod linux {
                     filesystem: fs,
                     mount_points: m.into_iter().collect(),
                     is_system: kind == "internal",
+                    chance: member.then(chance::nas_member),
                     ..Default::default()
                 });
             }
@@ -573,6 +615,7 @@ mod linux {
                     } else {
                         None
                     },
+                    chance: nas.then(chance::nas_member),
                     ..Default::default()
                 },
                 volumes,

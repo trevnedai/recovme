@@ -34,6 +34,19 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends build-essential pkg-config libssl-dev libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libayatana-appindicator3-dev libxdo-dev
       - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
+      # TEMPORARY, removed in the next commit: let cargo complete Cargo.lock and
+      # print what it changed, so the committed lock is exactly cargo's own.
+      - name: Show the lock file changes cargo makes (temporary)
+        working-directory: src-tauri
+        shell: bash
+        run: |
+          cargo fetch
+          if [ "$RUNNER_OS" = Linux ]; then
+            echo "=====LOCKDIFF-BEGIN====="
+            git diff --no-color -- Cargo.lock
+            echo "=====LOCKDIFF-END====="
+            sha256sum Cargo.lock
+          fi
       - name: Run the tests
         working-directory: src-tauri
         run: cargo test --locked --lib

@@ -12,7 +12,7 @@
   <a href="https://github.com/trevnedai/recovme/releases/latest"><img src="https://img.shields.io/github/v/release/trevnedai/recovme?label=download&color=f2a33a" alt="Latest release"></a>
   <img src="https://img.shields.io/badge/macOS-11%2B%20(Apple%20silicon)-0e3b39" alt="macOS 11 or later, Apple silicon">
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0e3b39" alt="Windows 10 and 11">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-0b7a6b" alt="GPL-3.0 license"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-0b7a6b" alt="GPL-3.0-or-later license"></a>
 </p>
 
 <p align="center">
@@ -35,7 +35,7 @@
 Bring back deleted and formatted photos, videos, music, recordings, CCTV and dashcam footage
 and documents from SD cards, USB sticks, external drives and hard disks, and copy what still
 survives on Android phones and in iPhone or iPad backups. Free, open source,
-private (nothing leaves your computer) and **read-only** on the drive you scan.
+private (your files never leave your computer) and **read-only** on the drive you scan.
 
 Runs on **macOS 11 or later (Apple silicon)** and **Windows 10/11 (64-bit)**.
 
@@ -184,10 +184,12 @@ cargo run --bin recovme-cli -- /path/to/card.img /path/to/save smart photos,vide
 ## Licenses
 
 RecovMe is GPL-3.0-or-later, with the additional terms in [NOTICE.md](NOTICE.md). It bundles, unmodified and as separate programs:
-PhotoRec © Christophe Grenier, CGSecurity (GPL-2.0-or-later) and The Sleuth Kit © Brian Carrier
+PhotoRec © Christophe Grenier, CGSecurity (GPL-2.0-or-later; on Mac built unchanged from the 7.3
+development source, on Windows the official 7.2), The Sleuth Kit 4.15.0 © Brian Carrier
 and contributors (IBM Public License / Common Public License and others — see `licenses/`
-in the engine folder), and Android's adb from the Android SDK Platform-Tools © Google
+in the engine folder), and Android's adb from the Android SDK Platform-Tools 37.0.3 © Google
 (Apache-2.0, from the Android Open Source Project; see `NOTICE.txt` in the `adb` engine folder).
+[NOTICE.md](NOTICE.md) lists where their source code is and how to get it.
 
 ## Name, trademark and official downloads
 

@@ -59,5 +59,6 @@ them.
   Source Project (see `NOTICE.txt` in its engine folder). Source:
   https://android.googlesource.com/platform/packages/modules/adb
 
-The complete source code of these programs is at the links above. If you can't get it there,
-write to support@dcegno.com and you'll get the source of the versions in your copy of RecovMe.
+The complete source code of these programs is at the links above. For at least three years after
+each RecovMe release, anyone can also get the complete source code of the versions in that release,
+at no charge, by writing to support@dcegno.com.

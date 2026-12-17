@@ -1,0 +1,28 @@
+<h2>Qui crée RecovMe</h2>
+<p>RecovMe est créé par <strong>Dhan Denvert Asuncion</strong>, un développeur indépendant. J’écris l’application, le site et les guides, et je signe chaque version Mac avec mon propre Apple Developer ID : « Dhan Denvert Asuncion (GH6TUBY83F) ».</p>
+<p>J’ai créé RecovMe parce que perdre des photos et des fichiers est déjà assez stressant sans qu’on vous demande de payer pour les récupérer. La plupart des logiciels de récupération « gratuits » analysent gratuitement, puis font payer l’enregistrement de ce qu’ils ont trouvé. Je voulais une application simple, honnête sur ce qu’elle peut et ne peut pas faire, et gratuite jusqu’au bout.</p>
+
+<h2>Comment fonctionne RecovMe</h2>
+<p>RecovMe n’invente pas sa propre méthode de récupération. Il utilise deux moteurs open source reconnus et fait tout le travail de rangement autour :</p>
+<ul>
+  <li><a href="https://www.sleuthkit.org" rel="noopener">The Sleuth Kit</a>, de Brian Carrier et ses contributeurs, récupère les fichiers supprimés récemment avec leurs noms et dossiers d’origine, sur les disques FAT, exFAT et NTFS (la plupart des cartes, clés USB et disques Windows). Sur les autres disques, les fichiers reviennent triés par type, avec de nouveaux noms.</li>
+  <li><a href="https://www.cgsecurity.org/wiki/PhotoRec" rel="noopener">PhotoRec</a>, de Christophe Grenier (CGSecurity), reconnaît plus de 480 types de fichiers à leur contenu, même après un formatage.</li>
+  <li>Pour les téléphones Android, il utilise adb, l’outil de Google inclus dans Android SDK Platform-Tools ; pour les iPhone et iPad, il lit les sauvegardes sur votre ordinateur.</li>
+</ul>
+<p>RecovMe trie ensuite les résultats, nomme les photos et vidéos d’après leur date de prise de vue et supprime les doublons. Il ne fait que lire le disque que vous analysez et n’y enregistre jamais rien.</p>
+
+<h2>Comment faire confiance à votre copie</h2>
+<ul>
+  <li><strong>Open source.</strong> Chaque ligne de code est publique sur <a href="https://github.com/trevnedai/recovme" rel="noopener">GitHub</a>, sous licence GPL-3.0-or-later.</li>
+  <li><strong>Compilé en public.</strong> Les versions sont compilées par GitHub Actions à partir de ce code source.</li>
+  <li><strong>Signature du code.</strong> L’application Mac est signée et notarisée par Apple. Le programme d’installation Windows n’est pas encore signé ; RecovMe a demandé à rejoindre le programme gratuit de la SignPath Foundation. Voir la <a href="/code-signing.html">politique de signature du code</a> (en anglais).</li>
+  <li><strong>Sommes de contrôle.</strong> Chaque version publie les sommes SHA-256 dans <code>SHA256SUMS.txt</code>, pour que vous puissiez vérifier qu’un téléchargement est bien l’officiel.</li>
+  <li><strong>Mises à jour signées.</strong> RecovMe refuse toute mise à jour qui n’est pas signée avec sa propre clé.</li>
+  <li><strong>Une seule source officielle.</strong> Téléchargez RecovMe uniquement sur recovme.app ou sur sa <a href="https://github.com/trevnedai/recovme/releases" rel="noopener">page des versions sur GitHub</a>. Le nom et le logo sont protégés pour qu’aucune copie ne puisse se faire passer pour lui (<a href="https://github.com/trevnedai/recovme/blob/main/TRADEMARKS.md" rel="noopener">règles sur le nom et le logo</a>, en anglais).</li>
+</ul>
+
+<h2>Contact</h2>
+<p>Pour vos questions, rapports de bug et résultats de récupération (bons ou mauvais), écrivez à <a href="mailto:support@dcegno.com">support@dcegno.com</a> ou ouvrez un ticket (issue) sur <a href="https://github.com/trevnedai/recovme/issues" rel="noopener">GitHub</a>. Par l’un ou l’autre, vous pouvez aussi signaler une copie qui se fait passer pour RecovMe. Problèmes de sécurité : voir la <a href="https://github.com/trevnedai/recovme/security/policy" rel="noopener">politique de sécurité</a> (en anglais).</p>
+
+<h2>Crédits</h2>
+<p>PhotoRec © Christophe Grenier, CGSecurity (GPL-2.0-or-later). The Sleuth Kit © Brian Carrier et ses contributeurs. Android Debug Bridge (adb), issu d’Android SDK Platform-Tools © Google (Apache-2.0).</p>

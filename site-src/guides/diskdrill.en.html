@@ -1,9 +1,9 @@
 <div class="chance" data-level="high">
   <p class="label">Short answer</p>
-  <p>Disk Drill’s free version recovers up to 100 MB on Windows, and on a Mac it scans and previews but only recovers files that its Recovery Vault was already protecting. RecovMe is a free, open-source alternative for Apple silicon Macs and Windows with no recovery limit. Disk Drill still has features RecovMe doesn’t, listed below.</p>
+  <p>Disk Drill’s free version recovers up to 100 MB on Windows (checked 17 December 2026), and on a Mac it scans and previews but only recovers files that its Recovery Vault was already protecting. RecovMe is a free, open-source alternative for Apple silicon Macs and Windows with no recovery limit. Disk Drill still has features RecovMe doesn’t, listed below.</p>
 </div>
 
-<p class="disclosure">Written by Dhan Denvert Asuncion, who makes RecovMe. Disk Drill’s limits and prices were checked on <a href="https://www.cleverfiles.com/fr/free-data-recovery.html" rel="noopener">CleverFiles’ free-version page</a> (updated 22 March 2026) and <a href="https://www.cleverfiles.com/disk-drill-windows-pro.html" rel="noopener">its Pro page</a> on 30 October 2026. CleverFiles’ English page has also shown a “Limited Time” 500 MB offer for Windows.</p>
+<p class="disclosure">Written by Dhan Denvert Asuncion, who makes RecovMe. Disk Drill’s free limits were checked on <a href="https://www.cleverfiles.com/fr/free-data-recovery.html" rel="noopener">CleverFiles’ free-version page</a> (updated 22 March 2026) on 17 December 2026, and its prices on <a href="https://www.cleverfiles.com/disk-drill-windows-pro.html" rel="noopener">its Pro page</a> on 30 October 2026. CleverFiles has at times shown a time-limited 500 MB offer for Windows.</p>
 
 <h2>Disk Drill free vs RecovMe</h2>
 <div class="table">
@@ -13,7 +13,7 @@
       <tr><th scope="row">Free recovery on Windows</th><td>Up to 100 MB</td><td>No limit</td></tr>
       <tr><th scope="row">Free recovery on Mac</th><td>Scan and preview; recovery only of files Recovery Vault protected before deletion</td><td>No limit</td></tr>
       <tr><th scope="row">To recover more</th><td>Disk Drill Pro, $89 a year or $149 for a lifetime license</td><td>Nothing to buy</td></tr>
-      <tr><th scope="row">Source code</th><td>Closed</td><td>Open (GPL-3.0)</td></tr>
+      <tr><th scope="row">Source code</th><td>Closed</td><td>Open (GPL-3.0-or-later)</td></tr>
       <tr><th scope="row">Macs supported</th><td>Intel and Apple silicon</td><td>Apple silicon only</td></tr>
       <tr><th scope="row">Recovery engine</th><td>Disk Drill’s own</td><td>PhotoRec and The Sleuth Kit, two open-source engines used by recovery professionals</td></tr>
       <tr><th scope="row">Extras</th><td>Drive backups, disk health monitoring, Recovery Vault protection</td><td>Copies what survives on Android phones and in iPhone or iPad backups</td></tr>
@@ -24,12 +24,13 @@
 <h2>When Disk Drill is the better choice</h2>
 <ul>
   <li>You have an <strong>Intel Mac</strong>: RecovMe needs Apple silicon.</li>
+  <li>You need <strong>names back from a Mac-formatted drive</strong> (APFS or HFS+): RecovMe keeps names only on FAT, exFAT and NTFS.</li>
   <li>You want <strong>Recovery Vault</strong>, which keeps track of files before you delete them, or <strong>drive health monitoring</strong>.</li>
   <li>You want a company’s <strong>paid support</strong> behind the app.</li>
 </ul>
 
 <h2>When RecovMe is enough</h2>
-<p>For deleted or formatted photos, videos and documents on SD cards, USB sticks and external drives, RecovMe runs PhotoRec, the same open-source engine whose official site recommends Disk Drill to people who want a graphical interface, plus The Sleuth Kit to bring back original names. Then it sorts everything and lets you save it all, however much there is.</p>
+<p>For deleted or formatted photos, videos and documents on SD cards, USB sticks and external drives, RecovMe runs PhotoRec, the same open-source engine whose official site recommends Disk Drill to people who want a graphical interface, plus The Sleuth Kit to bring back original names on FAT, exFAT and NTFS drives. Then it sorts everything and lets you save it all, however much there is.</p>
 
 <h2>Questions</h2>
 <div class="faq">
@@ -39,7 +40,7 @@
   </details>
   <details>
     <summary>Can RecovMe recover what Disk Drill found in its free scan?</summary>
-    <p>Usually, yes: both search the same drive, and RecovMe saves everything it finds. Stop using the drive in the meantime, so nothing new overwrites the files.</p>
+    <p>Often, not always: they use different engines, and RecovMe keeps names only on FAT, exFAT and NTFS drives. Stop using the drive in the meantime, so nothing new overwrites the files.</p>
   </details>
   <details>
     <summary>Can either app recover a Mac’s internal drive?</summary>
@@ -50,3 +51,5 @@
     <p>Yes, 100%. There’s no trial, no size limit and nothing to unlock after the scan. It’s open source, and donations are optional.</p>
   </details>
 </div>
+
+<p class="disclosure">Disk Drill and PhotoRec are trademarks of their owners. RecovMe is not affiliated with or endorsed by them or by CGSecurity.</p>

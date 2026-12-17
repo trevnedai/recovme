@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self'; connect-src https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <title>RecovMe: Kostenlose Datenrettung für Fotos und Dateien auf Mac und Windows</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="RecovMe stellt gelöschte und formatierte Fotos, Videos, Kameraaufnahmen und Dokumente von SD-Karten, USB-Sticks und Festplatten wieder her. 100 % kostenlos für Mac und Windows.">
@@ -143,7 +144,7 @@
      "name": "Ist die Installation sicher?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Die Mac-App ist mit einer Apple Developer ID signiert und von Apple geprüft (notarisiert), daher öffnet sie sich ohne Warnungen. Die Windows-Version ist noch nicht signiert, daher kann Windows ein blaues SmartScreen-Fenster zeigen: Wähle „Weitere Informationen“ und dann „Trotzdem ausführen“. Die Code-Signierung für Windows stellt SignPath.io kostenlos bereit, mit einem Zertifikat der SignPath Foundation. Der gesamte Quellcode ist öffentlich auf GitHub. Siehe die Richtlinie zur Code-Signierung (Englisch)."
+      "text": "Die Mac-App ist mit einer Apple Developer ID signiert und von Apple geprüft (notarisiert); macOS fragt dich einmal, ob du sie wirklich öffnen willst. Das Windows-Installationsprogramm ist noch nicht code-signiert; RecovMe hat sich für das kostenlose Programm der SignPath Foundation beworben. Bis dahin kann Windows ein blaues SmartScreen-Fenster zeigen: Wähle „Weitere Informationen“ und dann „Trotzdem ausführen“. Der gesamte Quellcode ist öffentlich auf GitHub. Siehe die Richtlinie zur Code-Signierung (Englisch)."
      }
     },
     {
@@ -502,7 +503,7 @@ html[lang="en"] .hero h1 { font-size: clamp(40px, 4.8vw, 72px); }
             Für Windows herunterladen
           </a>
         </div>
-        <p class="req">Mac mit Apple silicon, macOS 11 oder neuer · Windows 10 oder 11, 64 Bit</p>
+        <p class="req">Mac mit Apple silicon, macOS 11 oder neuer · Windows 10 oder 11, 64 Bit · App auf Englisch</p>
       </div>
       <div class="hero-art"><img src="/assets/app-scan.webp" width="2240" height="1560" fetchpriority="high" alt="Der laufende Scan mit Prozentanzeige, Restzeit und Fotos, die erscheinen, sobald sie gefunden werden."></div>
     </div>
@@ -511,8 +512,8 @@ html[lang="en"] .hero h1 { font-size: clamp(40px, 4.8vw, 72px); }
     <div class="wrap">
       <div><b>100 % kostenlos</b><span>Jede gefundene Datei darfst du speichern. Keine Größengrenze, keine Bezahlschranke am Ende.</span></div>
       <div><b>480+ Dateitypen</b><span>Fotos, RAW, Videos, Musik, Aufnahmen, Dokumente, Archive.</span></div>
-      <div><b>Nur lesend</b><span>Auf das gescannte Laufwerk wird nie geschrieben.</span></div>
-      <div><b>Open Source</b><span>Der gesamte Code ist öffentlich (GPL-3.0).</span></div>
+      <div><b>Nur lesend</b><span>RecovMe schreibt nie auf das Laufwerk, das du scannst.</span></div>
+      <div><b>Open Source</b><span>Der gesamte Code ist öffentlich (GPL-3.0-or-later).</span></div>
     </div>
   </section>
 
@@ -528,12 +529,10 @@ html[lang="en"] .hero h1 { font-size: clamp(40px, 4.8vw, 72px); }
           <tbody>
             <tr><th scope="row">Gefundene Dateien speichern</th><td class="them">Erst bezahlen, meist eine Lizenz oder ein Jahresabo</td><td class="us">Kostenlos, immer</td></tr>
             <tr><th scope="row">Wie viel du wiederherstellen kannst</th><td class="them">Gratis-Grenze von 100 MB bis 2 GB</td><td class="us">Keine Grenze</td></tr>
-            <tr><th scope="row">Konto oder Anmeldung</th><td class="them">Oft nötig</td><td class="us">Keine</td></tr>
-            <tr><th scope="row">Deine Dateien</th><td class="them">Unterschiedlich; viele sammeln Nutzungsdaten</td><td class="us">Verlassen nie deinen Computer</td></tr>
             <tr><th scope="row">Kannst du den Code prüfen?</th><td class="them">Nein, geschlossener Quellcode</td><td class="us">Ja, Open Source auf GitHub</td></tr>
-            <tr><th scope="row">Werbung, Upsells, gebündelte Software</th><td class="them">Häufig</td><td class="us">Keine</td></tr>
           </tbody>
         </table>
+        <p class="fine">Deine Dateien verlassen nie deinen Computer: RecovMe hat kein Konto, keine Werbung und kein Tracking.</p>
         <p class="fine">Spenden sind freiwillig und ändern nichts an der App.</p>
       </div>
     </div>
@@ -544,12 +543,12 @@ html[lang="en"] .hero h1 { font-size: clamp(40px, 4.8vw, 72px); }
       <h2 id="diff-title">Was es anders macht</h2>
       <p class="lead2">Es nutzt PhotoRec und The Sleuth Kit, zwei kostenlose Werkzeuge, mit denen auch Datenrettungslabore arbeiten, und sortiert dann, was sie finden. Von Hand dauert dieses Sortieren Stunden.</p>
       <div class="cards">
-        <article><h3>Zwei Engines in einem Scan</h3><p>The Sleuth Kit holt kürzlich gelöschte Dateien mit ihren ursprünglichen Namen und Ordnern zurück. Danach durchsucht PhotoRec jeden Block des Laufwerks nach Dateien, die es an ihrem Inhalt erkennt, sodass sie sogar nach einer Formatierung zurückkommen.</p></article>
+        <article><h3>Zwei Engines in einem Scan</h3><p>The Sleuth Kit holt auf FAT-, exFAT- und NTFS-Laufwerken (den meisten Karten, USB-Sticks und Windows-Laufwerken) kürzlich gelöschte Dateien mit ihren ursprünglichen Namen und Ordnern zurück. Danach durchsucht PhotoRec jeden Block des Laufwerks nach Dateien, die es an ihrem Inhalt erkennt, sodass sie sogar nach einer Formatierung zurückkommen.</p></article>
         <article><h3>Für dich sortiert</h3><p>Die Ergebnisse werden nach Typ abgelegt. Fotos und Videos werden nach ihrem Aufnahmedatum benannt und sortiert und behalten dieses Datum auf deinem Computer. Duplikate werden entfernt und winzige Vorschaubilder beiseitegelegt.</p></article>
         <article><h3>Gemacht für Kamerakarten</h3><p>Überwachungskameras und Dashcams füllen ihre Karten mit Aufnahmen. RecovMe durchsucht standardmäßig die ganze Karte und lässt Dateien weg, die nie gelöscht wurden, sodass du nur bekommst, was verloren war.</p></article>
         <article><h3>Sicher für dein Laufwerk</h3><p>Es liest das gescannte Laufwerk nur und speichert nichts darauf. Auf dem Mac kann es das Laufwerk während des Scans auswerfen, damit nichts anderes darauf schreibt.</p></article>
         <article><h3>Ehrlich zu deinen Chancen</h3><p>SSDs und moderne Macs löschen gelöschte Dateien selbstständig endgültig. RecovMe sagt dir das vorab und zeigt dir Dateien, die das Laufwerk schon gelöscht hat, statt dir falsche Hoffnungen zu verkaufen.</p></article>
-        <article><h3>Nichts verlässt deinen Computer</h3><p>Es gibt kein Konto und keine Cloud, und die App sendet nie etwas über deine Dateien. Die Mac-App ist von Apple signiert und geprüft, und jeder kann den Quellcode lesen.</p></article>
+        <article><h3>Deine Dateien verlassen nie deinen Computer</h3><p>Es gibt kein Konto und keine Cloud, und die App sendet nie etwas über deine Dateien. Die Mac-App ist von Apple signiert und geprüft, und jeder kann den Quellcode lesen.</p></article>
       </div>
     </div>
   </section>
@@ -709,7 +708,7 @@ html[lang="en"] .hero h1 { font-size: clamp(40px, 4.8vw, 72px); }
         </details>
         <details>
           <summary>Ist die Installation sicher?</summary>
-          <p>Die Mac-App ist mit einer Apple Developer ID signiert und von Apple geprüft (notarisiert), daher öffnet sie sich ohne Warnungen. Die Windows-Version ist noch nicht signiert, daher kann Windows ein blaues SmartScreen-Fenster zeigen: Wähle „Weitere Informationen“ und dann „Trotzdem ausführen“. Die Code-Signierung für Windows stellt SignPath.io kostenlos bereit, mit einem Zertifikat der SignPath Foundation. Der gesamte Quellcode ist öffentlich auf GitHub. Siehe die <a href="/code-signing.html">Richtlinie zur Code-Signierung</a> (Englisch).</p>
+          <p>Die Mac-App ist mit einer Apple Developer ID signiert und von Apple geprüft (notarisiert); macOS fragt dich einmal, ob du sie wirklich öffnen willst. Das Windows-Installationsprogramm ist noch nicht code-signiert; RecovMe hat sich für das kostenlose Programm der SignPath Foundation beworben. Bis dahin kann Windows ein blaues SmartScreen-Fenster zeigen: Wähle „Weitere Informationen“ und dann „Trotzdem ausführen“. Der gesamte Quellcode ist öffentlich auf GitHub. Siehe die <a href="/code-signing.html">Richtlinie zur Code-Signierung</a> (Englisch).</p>
         </details>
         <details>
           <summary>Die Karte wurde formatiert. Ist es zu spät?</summary>
@@ -748,7 +747,7 @@ html[lang="en"] .hero h1 { font-size: clamp(40px, 4.8vw, 72px); }
         <div class="links">
           <a class="btn btn-line" href="https://github.com/trevnedai/recovme" target="_blank" rel="noopener">Quellcode auf GitHub</a>
           <a class="btn btn-line" href="https://github.com/trevnedai/recovme/issues" target="_blank" rel="noopener">Problem melden</a>
-          <a class="btn btn-line" href="/about/" hreflang="en">Über RecovMe</a>
+          <a class="btn btn-line" href="/de/ueber-recovme/">Über RecovMe</a>
         </div>
       </div>
     </div>
@@ -759,124 +758,48 @@ html[lang="en"] .hero h1 { font-size: clamp(40px, 4.8vw, 72px); }
   <div class="wrap">
     <div class="big"><img src="/assets/icon-256.png?v=3" alt="">RecovMe</div>
     <div class="row">
-      <p class="credits">© 2026 Dhan Denvert Asuncion. Kostenlos und Open Source unter der GPL-3.0. Wiederherstellungs-Engines: <a href="https://www.cgsecurity.org/wiki/PhotoRec" target="_blank" rel="noopener">PhotoRec</a> von CGSecurity und <a href="https://www.sleuthkit.org" target="_blank" rel="noopener">The Sleuth Kit</a>. Kostenlose Code-Signierung für Windows von <a href="https://signpath.io" target="_blank" rel="noopener">SignPath.io</a>, Zertifikat von <a href="https://signpath.org" target="_blank" rel="noopener">SignPath Foundation</a>.</p>
-      <p><a href="/de/anleitungen/">Anleitungen</a> · <a href="/about/" hreflang="en">Über RecovMe</a> · <a href="/privacy/" hreflang="en">Datenschutz</a> · <a href="/terms/" hreflang="en">Nutzungsbedingungen</a> · <a href="/press/">Presse</a> · <a href="/code-signing.html">Richtlinie zur Code-Signierung</a> · <a href="https://github.com/trevnedai/recovme" target="_blank" rel="noopener">Quellcode auf GitHub</a></p>
+      <p class="credits">© 2026 Dhan Denvert Asuncion. Kostenlos und Open Source unter der GPL-3.0-or-later. Wiederherstellungs-Engines: <a href="https://www.cgsecurity.org/wiki/PhotoRec" target="_blank" rel="noopener">PhotoRec</a> von CGSecurity und <a href="https://www.sleuthkit.org" target="_blank" rel="noopener">The Sleuth Kit</a>, dazu <a href="https://developer.android.com/tools/releases/platform-tools" target="_blank" rel="noopener">adb</a> (Android SDK Platform-Tools, Apache-2.0) für Android-Handys.</p>
+      <p><a href="/de/anleitungen/">Anleitungen</a> · <a href="/de/ueber-recovme/">Über RecovMe</a> · <a href="/de/datenschutz/">Datenschutz</a> · <a href="/de/nutzungsbedingungen/">Nutzungsbedingungen</a> · <a href="/press/">Presse</a> · <a href="/code-signing.html">Richtlinie zur Code-Signierung</a> · <a href="https://github.com/trevnedai/recovme" target="_blank" rel="noopener">Quellcode auf GitHub</a></p>
       <p class="langs"><!--langs--><a href="/" hreflang="en" lang="en">English</a> · <a href="/it/" hreflang="it" lang="it">Italiano</a> · <a href="/es/" hreflang="es" lang="es">Español</a> · <a href="/pt/" hreflang="pt" lang="pt">Português</a> · <b>Deutsch</b> · <a href="/fr/" hreflang="fr" lang="fr">Français</a><!--/langs--></p>
     </div>
   </div>
 </footer>
 
-<script>
-(() => {
-  // Highlight the download that matches this computer.
-  const ua = navigator.userAgent || "";
-  const mac = document.getElementById("dl-mac"), win = document.getElementById("dl-win");
-  if (/Windows/i.test(ua)) {
-    mac.classList.replace("btn-amber", "btn-ghost");
-    win.classList.replace("btn-ghost", "btn-amber");
-    win.parentNode.insertBefore(win, mac);
-  }
-
-  // Point the buttons straight at the newest installers. If nothing has been
-  // released yet, say so instead of sending people to an empty page. On any
-  // other error the buttons keep linking to the releases page.
-  const label = (btn, text) => { btn.lastChild.textContent = " " + text; };
-  fetch("https://api.github.com/repos/trevnedai/recovme/releases/latest", { headers: { Accept: "application/vnd.github+json" } })
-    .then((r) => (r.status === 404 ? null : r.ok ? r.json() : Promise.reject(r.status)))
-    .then((rel) => {
-      if (!rel) {
-        for (const [btn, name] of [[mac, "Mac"], [win, "Windows"]]) {
-          btn.removeAttribute("href");
-          btn.setAttribute("aria-disabled", "true");
-          label(btn, `${name}: Demnächst`);
-        }
-        return;
-      }
-      const find = (re) => (rel.assets || []).find((a) => re.test(a.name));
-      const dmg = find(/\.dmg$/i);
-      const exe = find(/setup\.exe$/i) || find(/\.exe$/i);
-      const soon = (btn, name) => {
-        btn.removeAttribute("href");
-        btn.setAttribute("aria-disabled", "true");
-        label(btn, `${name}: Demnächst`);
-      };
-      if (dmg) mac.href = dmg.browser_download_url; else soon(mac, "Mac");
-      if (exe) win.href = exe.browser_download_url; else soon(win, "Windows");
-      const ver = (rel.tag_name || "").replace(/^v/, "");
-      const req = document.querySelector(".req");
-      if (ver && req) req.textContent = `Version ${ver} ·${req.textContent}`;
-    })
-    .catch(() => {});
-
-  // Honest chance checker.
-  const V = {
-    good: (why, todo) => ({ level: "high", label: "Gute Chancen", why, todo }),
-    mid: (why, todo) => ({ level: "mid", label: "Kommt darauf an", why, todo }),
-    low: (why, todo) => ({ level: "low", label: "Geringe Chancen", why, todo }),
-    stop: (why, todo) => ({ level: "stop", label: "Stopp. Nicht scannen.", why, todo }),
-  };
-  const STOP = V.stop(
-    "Ein Laufwerk, das klickt, verschwindet oder nicht erkannt wird, ist physisch defekt. Jede Software kann es noch schlimmer machen.",
-    "Steck es ab und lass es aus. Ein Datenrettungslabor ist die sichere Wahl für Dateien, die wirklich wichtig sind."
-  );
-  const FORMAT_OK = (what) => V.good(
-    "Eine Schnellformatierung löscht nur das Verzeichnis. Die Fotos und Dateien selbst bleiben meist erhalten, bis neue darüber gespeichert werden.",
-    `Benutze ${what} nicht mehr. Starte einen Deep Scan, der standardmäßig das ganze Laufwerk durchsucht. Namen können verloren gehen, aber Fotos und Videos kommen nach Datum benannt zurück.`
-  );
-  const RAW_OK = (what) => V.good(
-    "Wenn ein Laufwerk leer erscheint oder formatiert werden will, ist sein Verzeichnis beschädigt, aber die Dateien sind meist noch da.",
-    `Formatiere ${what} nicht. Starte einen Deep Scan, der standardmäßig das ganze Laufwerk durchsucht.`
-  );
-  const table = {
-    sd: {
-      del: V.good("Kameras und Kartenleser löschen gelöschte Dateien nicht endgültig, sie bleiben also auf der Karte, bis etwas Neues darüber gespeichert wird.", "Mach keine Fotos mehr mit dieser Karte. Starte einen Smart Scan und speichere die Ergebnisse auf deinem Computer."),
-      fmt: FORMAT_OK("die Karte"), raw: RAW_OK("die Karte"),
-    },
-    usb: {
-      del: V.good("USB-Sticks behalten gelöschte Dateien, bis neue Daten darüber geschrieben werden.", "Kopiere nichts auf den Stick. Starte einen Smart Scan und speichere die Ergebnisse auf deinem Computer."),
-      fmt: FORMAT_OK("den Stick"), raw: RAW_OK("den Stick"),
-    },
-    hdd: {
-      del: V.good("Festplatten lassen gelöschte Dateien liegen, bis der Platz wiederverwendet wird.", "Speichere nichts mehr auf dem Laufwerk. Starte einen Smart Scan und speichere die Ergebnisse auf einem anderen Laufwerk."),
-      fmt: FORMAT_OK("das Laufwerk"), raw: RAW_OK("das Laufwerk"),
-    },
-    pchdd: {
-      del: V.good("Festplatten lassen gelöschte Dateien liegen, aber ein laufender Computer schreibt ständig auf sein eigenes Laufwerk.", "Schau zuerst in den Papierkorb. Schließe dann die Festplatte an einen anderen Computer an, oder scanne sofort und speichere die Ergebnisse auf einem USB-Laufwerk."),
-      fmt: FORMAT_OK("das Laufwerk"), raw: RAW_OK("das Laufwerk"),
-    },
-    essd: {
-      del: V.mid("Manche externen SSDs löschen gelöschte Dateien innerhalb von Minuten endgültig, andere behalten sie. Das hängt vom Format und vom Gehäuse ab: Als exFAT formatierte Laufwerke behalten sie meist.", "Steck sie jetzt ab und öffne sie vor dem Scan nicht wieder. Starte dann einen Smart Scan."),
-      fmt: V.mid("Eine Formatierung kann eine externe SSD auch anweisen, die alten Daten zu löschen. Als exFAT formatierte Laufwerke behalten sie oft.", "Scanne sie, bevor du sie wieder benutzt."),
-      raw: RAW_OK("die SSD"),
-    },
-    pcssd: {
-      del: V.low("Windows weist interne SSDs an, gelöschte Dateien endgültig zu löschen, meist innerhalb von Sekunden bis Minuten. Namen können überleben, der Inhalt selten.", "Prüfe zuerst den Papierkorb, Vorgängerversionen (Rechtsklick auf den Ordner) und OneDrive. RecovMe kann es trotzdem versuchen und zeigt dir, welche Dateien leer sind."),
-      fmt: V.low("Das Formatieren einer internen SSD löscht ihren Inhalt meist sofort.", "Backups und Cloud-Kopien sind der realistische Weg zurück."),
-      raw: V.mid("Wenn die SSD ihre Partition verloren hat, können die Daten unberührt sein, weil nichts die SSD angewiesen hat, sie zu löschen.", "Nicht initialisieren oder formatieren. Starte einen Deep Scan."),
-    },
-    mac: {
-      del: V.low("Jeder Mac mit Apple silicon verschlüsselt sein Laufwerk und löscht gelöschte Dateien selbst endgültig, daher kann keine App sie per Scan zurückholen.", "Schau in „Zuletzt gelöscht“, in den Papierkorb, in Time Machine und iCloud. Wenn Time Machine eingeschaltet ist, behält der Mac auch lokale Snapshots von etwa den letzten 24 Stunden, selbst wenn das Backup-Laufwerk nicht angeschlossen ist."),
-      fmt: V.stop("Das Löschen eines Macs zerstört seinen Verschlüsselungsschlüssel, daher kann niemand die alten Daten lesen.", "Nur ein Backup kann diese Dateien zurückbringen: Time Machine oder iCloud."),
-      raw: V.low("Das interne Laufwerk des Macs ist verschlüsselt, daher findet ein Scan keine gelöschten Dateien.", "Nutze Time Machine oder iCloud. Wenn der Mac nicht startet, kann ein Apple Store helfen, bevor etwas gelöscht wird."),
-    },
-  };
-
-  const level = document.getElementById("v-level"), why = document.getElementById("v-why"), todo = document.getElementById("v-todo");
-  const box = document.getElementById("verdict");
-  const form = document.getElementById("checker");
-  function update() {
-    const dev = form.querySelector('input[name="dev"]:checked').value;
-    const what = form.querySelector('input[name="what"]:checked').value;
-    const v = what === "dead" ? STOP : table[dev][what];
-    box.dataset.level = v.level;
-    level.textContent = v.label;
-    why.textContent = v.why;
-    todo.textContent = v.todo;
-  }
-  form.addEventListener("change", update);
-  form.addEventListener("submit", (e) => e.preventDefault());
-  update();
-})();
+<script type="application/json" id="home-text">
+{
+ "soon": "${name}: Demnächst",
+ "version": "Version ${ver} · ",
+ "levels": {
+  "high": "Gute Chancen",
+  "mid": "Kommt darauf an",
+  "low": "Geringe Chancen",
+  "stop": "Stopp. Nicht scannen."
+ },
+ "what": {
+  "card": "die Karte",
+  "stick": "den Stick",
+  "drive": "das Laufwerk",
+  "ssd": "die SSD"
+ },
+ "verdicts": {
+  "dead": ["Ein Laufwerk, das klickt, verschwindet oder nicht erkannt wird, ist physisch defekt. Jede Software kann es noch schlimmer machen.", "Steck es ab und lass es aus. Ein Datenrettungslabor ist die sichere Wahl für Dateien, die wirklich wichtig sind."],
+  "formatOk": ["Eine Schnellformatierung löscht nur das Verzeichnis. Die Fotos und Dateien selbst bleiben meist erhalten, bis neue darüber gespeichert werden.", "Benutze ${what} nicht mehr. Starte einen Deep Scan, der standardmäßig das ganze Laufwerk durchsucht. Namen können verloren gehen, aber Fotos und Videos kommen nach Datum benannt zurück."],
+  "rawOk": ["Wenn ein Laufwerk leer erscheint oder formatiert werden will, ist sein Verzeichnis beschädigt, aber die Dateien sind meist noch da.", "Formatiere ${what} nicht. Starte einen Deep Scan, der standardmäßig das ganze Laufwerk durchsucht."],
+  "sd.del": ["Kameras und Kartenleser löschen gelöschte Dateien nicht endgültig, sie bleiben also auf der Karte, bis etwas Neues darüber gespeichert wird.", "Mach keine Fotos mehr mit dieser Karte. Starte einen Smart Scan und speichere die Ergebnisse auf deinem Computer."],
+  "usb.del": ["USB-Sticks behalten gelöschte Dateien, bis neue Daten darüber geschrieben werden.", "Kopiere nichts auf den Stick. Starte einen Smart Scan und speichere die Ergebnisse auf deinem Computer."],
+  "hdd.del": ["Festplatten lassen gelöschte Dateien liegen, bis der Platz wiederverwendet wird.", "Speichere nichts mehr auf dem Laufwerk. Starte einen Smart Scan und speichere die Ergebnisse auf einem anderen Laufwerk."],
+  "pchdd.del": ["Festplatten lassen gelöschte Dateien liegen, aber ein laufender Computer schreibt ständig auf sein eigenes Laufwerk.", "Schau zuerst in den Papierkorb. Schließe dann die Festplatte an einen anderen Computer an, oder scanne sofort und speichere die Ergebnisse auf einem USB-Laufwerk."],
+  "essd.del": ["Manche externen SSDs löschen gelöschte Dateien innerhalb von Minuten endgültig, andere behalten sie. Das hängt vom Format und vom Gehäuse ab: Als exFAT formatierte Laufwerke behalten sie meist.", "Steck sie jetzt ab und öffne sie vor dem Scan nicht wieder. Starte dann einen Smart Scan."],
+  "essd.fmt": ["Eine Formatierung kann eine externe SSD auch anweisen, die alten Daten zu löschen. Als exFAT formatierte Laufwerke behalten sie oft.", "Scanne sie, bevor du sie wieder benutzt."],
+  "pcssd.del": ["Windows weist interne SSDs an, gelöschte Dateien endgültig zu löschen, meist innerhalb von Sekunden bis Minuten. Namen können überleben, der Inhalt selten.", "Prüfe zuerst den Papierkorb, Vorgängerversionen (Rechtsklick auf den Ordner) und OneDrive. RecovMe kann es trotzdem versuchen und zeigt dir, welche Dateien leer sind."],
+  "pcssd.fmt": ["Das Formatieren einer internen SSD löscht ihren Inhalt meist sofort.", "Backups und Cloud-Kopien sind der realistische Weg zurück."],
+  "pcssd.raw": ["Wenn die SSD ihre Partition verloren hat, können die Daten unberührt sein, weil nichts die SSD angewiesen hat, sie zu löschen.", "Nicht initialisieren oder formatieren. Starte einen Deep Scan."],
+  "mac.del": ["Jeder Mac mit Apple silicon verschlüsselt sein Laufwerk und löscht gelöschte Dateien selbst endgültig, daher kann keine App sie per Scan zurückholen.", "Schau in „Zuletzt gelöscht“, in den Papierkorb, in Time Machine und iCloud. Wenn Time Machine eingeschaltet ist, behält der Mac auch lokale Snapshots von etwa den letzten 24 Stunden, selbst wenn das Backup-Laufwerk nicht angeschlossen ist."],
+  "mac.fmt": ["Das Löschen eines Macs zerstört seinen Verschlüsselungsschlüssel, daher kann niemand die alten Daten lesen.", "Nur ein Backup kann diese Dateien zurückbringen: Time Machine oder iCloud."],
+  "mac.raw": ["Das interne Laufwerk des Macs ist verschlüsselt, daher findet ein Scan keine gelöschten Dateien.", "Nutze Time Machine oder iCloud. Wenn der Mac nicht startet, kann ein Apple Store helfen, bevor etwas gelöscht wird."]
+ }
+}
 </script>
+<script src="/assets/home.js" defer></script>
 </body>
 </html>

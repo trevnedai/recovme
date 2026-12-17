@@ -4,6 +4,7 @@
     {
       "id": "sd-photos",
       "published": "2026-10-29",
+      "updated": "2026-12-17",
       "en": {
         "slug": "recover-deleted-photos-sd-card",
         "short": "Deleted photos on an SD card",
@@ -22,7 +23,6 @@
         "lede": "Hai cancellato le foto sbagliate dalla scheda della fotocamera, del telefono o del drone? Quasi sempre sono ancora sulla scheda. Ecco come recuperarle gratis su Mac o PC Windows.",
         "card": "Le schede di fotocamere, telefoni e droni conservano le foto cancellate finché non ne salvi di nuove sopra."
       },
-      "updated": "2026-10-30",
       "es": {
         "slug": "recuperar-fotos-borradas-tarjeta-sd",
         "short": "Fotos borradas de una tarjeta SD",
@@ -412,65 +412,67 @@
       "id": "photorec-gui",
       "kind": "compare",
       "published": "2026-10-30",
+      "updated": "2026-12-17",
       "en": {
         "slug": "photorec-gui-mac-windows",
         "short": "PhotoRec GUI",
         "title": "PhotoRec GUI for Mac (Apple Silicon) and Windows | RecovMe",
-        "description": "Want PhotoRec without Terminal? RecovMe runs PhotoRec and The Sleuth Kit in a free, open-source app for Apple silicon Macs and Windows, and keeps file names.",
+        "description": "Want PhotoRec without Terminal? RecovMe runs PhotoRec and The Sleuth Kit in a free, open-source app for Apple silicon Macs and Windows, and keeps file names on FAT, exFAT and NTFS drives.",
         "h1": "PhotoRec With a Real Interface, for Mac and Windows",
         "lede": "PhotoRec is one of the best free recovery tools ever made, but it’s a text-mode program and its official Mac build is for Intel. RecovMe runs PhotoRec, together with The Sleuth Kit, inside a normal app for Apple silicon Macs and Windows. Here’s what that changes, and what it doesn’t.",
-        "card": "The same open-source engine, without Terminal, with file names kept and results sorted."
+        "card": "The same open-source engine without Terminal: names kept on FAT, exFAT and NTFS drives, results sorted."
       },
       "it": {
         "slug": "photorec-interfaccia-grafica-mac-windows",
         "short": "PhotoRec con interfaccia grafica",
         "title": "PhotoRec con interfaccia grafica per Mac e Windows | RecovMe",
-        "description": "Vuoi PhotoRec senza Terminale? RecovMe usa PhotoRec e The Sleuth Kit in un’app gratuita e open source per Mac con chip Apple e Windows, e mantiene i nomi dei file.",
+        "description": "Vuoi PhotoRec senza Terminale? RecovMe usa PhotoRec e The Sleuth Kit in un’app gratuita e open source per Mac con chip Apple e Windows, e mantiene i nomi dei file sulle unità FAT, exFAT e NTFS.",
         "h1": "PhotoRec con una vera interfaccia, per Mac e Windows",
         "lede": "PhotoRec è uno dei migliori programmi di recupero gratuiti mai creati, ma funziona in modalità testo e la versione ufficiale per Mac è per processori Intel. RecovMe usa PhotoRec, insieme a The Sleuth Kit, dentro una normale app per Mac con chip Apple e Windows. Ecco cosa cambia e cosa no.",
-        "card": "Lo stesso motore open source, senza Terminale, con i nomi dei file e i risultati in ordine."
+        "card": "Lo stesso motore open source senza Terminale: nomi dei file mantenuti sulle unità FAT, exFAT e NTFS, risultati in ordine."
       },
       "es": {
         "slug": "photorec-interfaz-grafica-mac-windows",
         "short": "PhotoRec con interfaz gráfica",
         "title": "PhotoRec con interfaz gráfica para Mac (Apple silicon) y Windows | RecovMe",
-        "description": "¿Quieres PhotoRec sin Terminal? RecovMe ejecuta PhotoRec y The Sleuth Kit en una app gratuita y de código abierto para Mac con Apple silicon y Windows, y conserva los nombres.",
+        "description": "¿Quieres PhotoRec sin Terminal? RecovMe ejecuta PhotoRec y The Sleuth Kit en una app gratuita y de código abierto para Mac con Apple silicon y Windows, y conserva los nombres en discos FAT, exFAT y NTFS.",
         "h1": "PhotoRec con una interfaz de verdad, para Mac y Windows",
         "lede": "PhotoRec es una de las mejores herramientas de recuperación gratuitas que existen, pero funciona en modo texto y su versión oficial para Mac es para Intel. RecovMe ejecuta PhotoRec, junto con The Sleuth Kit, dentro de una app normal para Mac con Apple silicon y Windows. Esto es lo que cambia, y lo que no.",
-        "card": "El mismo motor de código abierto, sin Terminal, con los nombres conservados y los resultados ordenados."
+        "card": "El mismo motor de código abierto sin Terminal: nombres conservados en discos FAT, exFAT y NTFS, resultados ordenados."
       },
       "pt": {
         "slug": "photorec-interface-grafica-mac-windows",
         "short": "PhotoRec com interface gráfica",
         "title": "PhotoRec com interface gráfica para Mac (Apple silicon) e Windows | RecovMe",
-        "description": "Quer o PhotoRec sem Terminal? O RecovMe roda o PhotoRec e o The Sleuth Kit em um app grátis e de código aberto para Macs com Apple silicon e Windows, e mantém os nomes dos arquivos.",
+        "description": "Quer o PhotoRec sem Terminal? O RecovMe roda o PhotoRec e o The Sleuth Kit em um app grátis e de código aberto para Macs com Apple silicon e Windows, e mantém os nomes dos arquivos em discos FAT, exFAT e NTFS.",
         "h1": "PhotoRec com uma interface de verdade, para Mac e Windows",
         "lede": "O PhotoRec é uma das melhores ferramentas de recuperação grátis já feitas, mas é um programa em modo texto e a versão oficial para Mac é para Intel. O RecovMe roda o PhotoRec, junto com o The Sleuth Kit, dentro de um app normal para Macs com Apple silicon e Windows. Veja o que isso muda, e o que não muda.",
-        "card": "O mesmo motor de código aberto, sem Terminal, com nomes mantidos e resultados organizados."
+        "card": "O mesmo motor de código aberto sem Terminal: nomes mantidos em discos FAT, exFAT e NTFS, resultados organizados."
       },
       "de": {
         "slug": "photorec-grafische-oberflaeche-mac-windows",
         "short": "PhotoRec mit grafischer Oberfläche",
         "title": "PhotoRec mit grafischer Oberfläche für Mac (Apple silicon) und Windows | RecovMe",
-        "description": "PhotoRec ohne Terminal? RecovMe führt PhotoRec und The Sleuth Kit in einer kostenlosen Open-Source-App für Macs mit Apple silicon und Windows aus und behält Dateinamen.",
+        "description": "PhotoRec ohne Terminal? RecovMe führt PhotoRec und The Sleuth Kit in einer kostenlosen Open-Source-App für Macs mit Apple silicon und Windows aus und behält Dateinamen auf FAT-, exFAT- und NTFS-Laufwerken.",
         "h1": "PhotoRec mit echter Oberfläche, für Mac und Windows",
         "lede": "PhotoRec ist eines der besten kostenlosen Datenrettungs-Werkzeuge überhaupt, aber ein Programm im Textmodus, und die offizielle Mac-Version ist für Intel. RecovMe führt PhotoRec zusammen mit The Sleuth Kit in einer normalen App für Macs mit Apple silicon und Windows aus. Das ändert sich dadurch, und das nicht.",
-        "card": "Dieselbe Open-Source-Engine, ohne Terminal, mit erhaltenen Dateinamen und sortierten Ergebnissen."
+        "card": "Dieselbe Open-Source-Engine ohne Terminal: Dateinamen bleiben auf FAT-, exFAT- und NTFS-Laufwerken erhalten, Ergebnisse werden sortiert."
       },
       "fr": {
         "slug": "photorec-interface-graphique-mac-windows",
         "short": "PhotoRec avec interface graphique",
         "title": "PhotoRec avec interface graphique pour Mac (puce Apple) et Windows | RecovMe",
-        "description": "PhotoRec sans Terminal ? RecovMe lance PhotoRec et The Sleuth Kit dans une application gratuite et open source pour Mac à puce Apple et Windows, et garde les noms de fichiers.",
+        "description": "PhotoRec sans Terminal ? RecovMe lance PhotoRec et The Sleuth Kit dans une application gratuite et open source pour Mac à puce Apple et Windows, et garde les noms de fichiers sur les disques FAT, exFAT et NTFS.",
         "h1": "PhotoRec avec une vraie interface, pour Mac et Windows",
         "lede": "PhotoRec est l’un des meilleurs outils de récupération gratuits jamais créés, mais c’est un programme en mode texte et sa version Mac officielle est pour Intel. RecovMe lance PhotoRec, avec The Sleuth Kit, dans une application normale pour Mac à puce Apple et Windows. Voici ce que cela change, et ce que cela ne change pas.",
-        "card": "Le même moteur open source, sans Terminal, avec les noms conservés et les résultats triés."
+        "card": "Le même moteur open source sans Terminal : noms conservés sur les disques FAT, exFAT et NTFS, résultats triés."
       }
     },
     {
       "id": "recuva-mac",
       "kind": "compare",
       "published": "2026-10-30",
+      "updated": "2026-12-17",
       "en": {
         "slug": "recuva-for-mac",
         "short": "Recuva for Mac",
@@ -530,65 +532,67 @@
       "id": "diskdrill",
       "kind": "compare",
       "published": "2026-10-30",
+      "updated": "2026-12-17",
       "en": {
         "slug": "disk-drill-free-alternative",
         "short": "Disk Drill alternative",
         "title": "Free Disk Drill Alternative With No Recovery Limit | RecovMe",
-        "description": "Hit Disk Drill’s free limit (100 MB on Windows, preview only on Mac)? A free, open-source alternative with no limit, and when Disk Drill is still the better pick.",
+        "description": "Hit Disk Drill’s free limit (100 MB on Windows, preview only on Mac, checked 17 December 2026)? A free, open-source alternative with no limit, and when Disk Drill is still the better pick.",
         "h1": "A Free Alternative to Disk Drill, With No Recovery Limit",
         "lede": "Disk Drill is a polished app, but its free version only goes so far. If you’ve hit that wall, here’s what RecovMe does differently, and where Disk Drill is still the better choice.",
-        "card": "Disk Drill free stops at 100 MB on Windows and previews only on Mac. What to use instead."
+        "card": "Disk Drill free stops at 100 MB on Windows and previews only on Mac (checked 17 December 2026). What to use instead."
       },
       "it": {
         "slug": "alternativa-gratuita-disk-drill",
         "short": "Alternativa a Disk Drill",
         "title": "Alternativa gratuita a Disk Drill, senza limiti | RecovMe",
-        "description": "Hai raggiunto il limite gratuito di Disk Drill (100 MB su Windows, solo anteprima su Mac)? Un’alternativa gratuita e open source senza limiti, e quando Disk Drill resta meglio.",
+        "description": "Hai raggiunto il limite gratuito di Disk Drill (100 MB su Windows, solo anteprima su Mac, verificato il 17 dicembre 2026)? Un’alternativa gratuita e open source senza limiti, e quando Disk Drill resta meglio.",
         "h1": "Un’alternativa gratuita a Disk Drill, senza limiti di recupero",
         "lede": "Disk Drill è un’app curata, ma la sua versione gratuita arriva fino a un certo punto. Se ti sei fermato lì, ecco cosa fa di diverso RecovMe e in quali casi Disk Drill resta la scelta migliore.",
-        "card": "Disk Drill gratis si ferma a 100 MB su Windows e su Mac mostra solo l’anteprima. Cosa usare invece."
+        "card": "Disk Drill gratis si ferma a 100 MB su Windows e su Mac mostra solo l’anteprima (verificato il 17 dicembre 2026). Cosa usare invece."
       },
       "es": {
         "slug": "alternativa-gratis-disk-drill",
         "short": "Alternativa a Disk Drill",
         "title": "Alternativa gratis a Disk Drill sin límite de recuperación | RecovMe",
-        "description": "¿Llegaste al límite gratuito de Disk Drill (100 MB en Windows, solo vista previa en Mac)? Una alternativa gratuita y de código abierto sin límite, y cuándo Disk Drill sigue siendo mejor.",
+        "description": "¿Llegaste al límite gratuito de Disk Drill (100 MB en Windows, solo vista previa en Mac; comprobado el 17 de diciembre de 2026)? Una alternativa gratuita y de código abierto sin límite, y cuándo Disk Drill sigue siendo mejor.",
         "h1": "Una alternativa gratis a Disk Drill, sin límite de recuperación",
         "lede": "Disk Drill es una app muy cuidada, pero su versión gratuita se queda corta. Si has chocado con ese límite, esto es lo que RecovMe hace distinto, y dónde Disk Drill sigue siendo la mejor opción.",
-        "card": "Disk Drill gratis se detiene en 100 MB en Windows y solo previsualiza en Mac. Qué usar en su lugar."
+        "card": "Disk Drill gratis se detiene en 100 MB en Windows y solo previsualiza en Mac (comprobado el 17 de diciembre de 2026). Qué usar en su lugar."
       },
       "pt": {
         "slug": "alternativa-gratis-disk-drill",
         "short": "Alternativa ao Disk Drill",
         "title": "Alternativa grátis ao Disk Drill sem limite de recuperação | RecovMe",
-        "description": "Bateu no limite grátis do Disk Drill (100 MB no Windows, só prévia no Mac)? Uma alternativa grátis e de código aberto sem limite, e quando o Disk Drill ainda é a melhor escolha.",
+        "description": "Bateu no limite grátis do Disk Drill (100 MB no Windows, só prévia no Mac; conferido em 17 de dezembro de 2026)? Uma alternativa grátis e de código aberto sem limite, e quando o Disk Drill ainda é a melhor escolha.",
         "h1": "Uma alternativa grátis ao Disk Drill, sem limite de recuperação",
         "lede": "O Disk Drill é um app caprichado, mas a versão grátis vai só até certo ponto. Se você bateu nesse limite, veja o que o RecovMe faz de diferente, e onde o Disk Drill ainda é a melhor escolha.",
-        "card": "O Disk Drill grátis para em 100 MB no Windows e só mostra prévia no Mac. O que usar no lugar."
+        "card": "O Disk Drill grátis para em 100 MB no Windows e só mostra prévia no Mac (conferido em 17 de dezembro de 2026). O que usar no lugar."
       },
       "de": {
         "slug": "kostenlose-disk-drill-alternative",
         "short": "Disk-Drill-Alternative",
         "title": "Kostenlose Disk-Drill-Alternative ohne Wiederherstellungsgrenze | RecovMe",
-        "description": "An die Gratis-Grenze von Disk Drill gestoßen (100 MB unter Windows, nur Vorschau auf dem Mac)? Eine kostenlose Open-Source-Alternative ohne Grenze, und wann Disk Drill trotzdem besser ist.",
+        "description": "An die Gratis-Grenze von Disk Drill gestoßen (100 MB unter Windows, nur Vorschau auf dem Mac; geprüft am 17. Dezember 2026)? Eine kostenlose Open-Source-Alternative ohne Grenze, und wann Disk Drill trotzdem besser ist.",
         "h1": "Eine kostenlose Alternative zu Disk Drill, ohne Wiederherstellungsgrenze",
         "lede": "Disk Drill ist eine ausgereifte App, aber ihre Gratisversion reicht nur so weit. Wenn du an diese Grenze gestoßen bist, erfährst du hier, was RecovMe anders macht und wo Disk Drill trotzdem die bessere Wahl ist.",
-        "card": "Disk Drill gratis endet bei 100 MB unter Windows und zeigt auf dem Mac nur eine Vorschau. Was du stattdessen nutzt."
+        "card": "Disk Drill gratis endet bei 100 MB unter Windows und zeigt auf dem Mac nur eine Vorschau (geprüft am 17. Dezember 2026). Was du stattdessen nutzt."
       },
       "fr": {
         "slug": "alternative-gratuite-disk-drill",
         "short": "Alternative à Disk Drill",
         "title": "Alternative gratuite à Disk Drill sans limite de récupération | RecovMe",
-        "description": "Bloqué par la limite gratuite de Disk Drill (100 Mo sous Windows, aperçu seulement sur Mac) ? Une alternative gratuite et open source sans limite, et quand Disk Drill reste le meilleur choix.",
+        "description": "Bloqué par la limite gratuite de Disk Drill (100 Mo sous Windows, aperçu seulement sur Mac ; vérifié le 17 décembre 2026) ? Une alternative gratuite et open source sans limite, et quand Disk Drill reste le meilleur choix.",
         "h1": "Une alternative gratuite à Disk Drill, sans limite de récupération",
         "lede": "Disk Drill est une application soignée, mais sa version gratuite a ses limites. Si vous êtes bloqué, voici ce que RecovMe fait différemment, et là où Disk Drill reste le meilleur choix.",
-        "card": "Disk Drill gratuit s’arrête à 100 Mo sous Windows et n’offre qu’un aperçu sur Mac. Que choisir à la place."
+        "card": "Disk Drill gratuit s’arrête à 100 Mo sous Windows et n’offre qu’un aperçu sur Mac (vérifié le 17 décembre 2026). Que choisir à la place."
       }
     },
     {
       "id": "best-free",
       "kind": "compare",
       "published": "2026-10-30",
+      "updated": "2026-12-17",
       "en": {
         "slug": "best-free-data-recovery-software",
         "short": "Free recovery software compared",

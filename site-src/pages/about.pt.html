@@ -1,0 +1,28 @@
+<h2>Quem faz o RecovMe</h2>
+<p>O RecovMe é feito por <strong>Dhan Denvert Asuncion</strong>, um desenvolvedor independente. Eu escrevo o app, o site e os guias, e assino cada versão para Mac com o meu próprio Apple Developer ID: “Dhan Denvert Asuncion (GH6TUBY83F)”.</p>
+<p>Criei o RecovMe porque perder fotos e arquivos já é estressante o bastante sem alguém pedir dinheiro só para você tê-los de volta. A maioria dos apps de recuperação “grátis” faz a varredura de graça e depois cobra para salvar o que encontrou. Eu queria um app simples, honesto sobre o que pode e o que não pode fazer, e grátis do começo ao fim.</p>
+
+<h2>Como o RecovMe funciona</h2>
+<p>O RecovMe não inventa um método próprio de recuperação. Ele usa dois motores de código aberto muito respeitados e faz o trabalho de organização em volta deles:</p>
+<ul>
+  <li>O <a href="https://www.sleuthkit.org" rel="noopener">The Sleuth Kit</a>, de Brian Carrier e colaboradores, recupera arquivos apagados recentemente com seus nomes e pastas originais, em discos FAT, exFAT e NTFS (a maioria dos cartões, pen drives e discos do Windows). Em outros discos, os arquivos voltam organizados por tipo e com nomes novos.</li>
+  <li>O <a href="https://www.cgsecurity.org/wiki/PhotoRec" rel="noopener">PhotoRec</a>, de Christophe Grenier (CGSecurity), encontra mais de 480 tipos de arquivo pelo conteúdo, mesmo depois de uma formatação.</li>
+  <li>Para celulares Android, ele usa o adb, a ferramenta do Google incluída no Android SDK Platform-Tools; para iPhone e iPad, ele lê os backups no seu computador.</li>
+</ul>
+<p>Depois o RecovMe organiza os resultados, renomeia fotos e vídeos com a data em que foram feitos e remove as duplicatas. Ele só lê o disco que você escaneia e nunca salva nada nele.</p>
+
+<h2>Como confiar na sua cópia</h2>
+<ul>
+  <li><strong>Código aberto.</strong> Cada linha de código é pública no <a href="https://github.com/trevnedai/recovme" rel="noopener">GitHub</a>, sob a licença GPL-3.0-or-later.</li>
+  <li><strong>Feito em público.</strong> As versões são compiladas pelo GitHub Actions a partir desse código-fonte.</li>
+  <li><strong>Assinatura de código.</strong> O app para Mac é assinado e notarizado pela Apple. O instalador para Windows ainda não tem assinatura de código; o RecovMe se candidatou ao programa gratuito da SignPath Foundation. Veja a <a href="/code-signing.html">política de assinatura de código</a> (em inglês).</li>
+  <li><strong>Checksums.</strong> Cada versão traz os checksums SHA-256 em <code>SHA256SUMS.txt</code>, para você conferir se um download é o oficial.</li>
+  <li><strong>Atualizações assinadas.</strong> O RecovMe recusa qualquer atualização que não esteja assinada com a sua própria chave.</li>
+  <li><strong>Uma única fonte oficial.</strong> Baixe o RecovMe só em recovme.app ou na <a href="https://github.com/trevnedai/recovme/releases" rel="noopener">página de versões no GitHub</a>. O nome e o logo são protegidos para que cópias não possam se passar por ele (<a href="https://github.com/trevnedai/recovme/blob/main/TRADEMARKS.md" rel="noopener">política de nome e logo</a>, em inglês).</li>
+</ul>
+
+<h2>Contato</h2>
+<p>Para dúvidas, bugs e resultados de recuperação (bons ou ruins), escreva para <a href="mailto:support@dcegno.com">support@dcegno.com</a> ou abra uma issue no <a href="https://github.com/trevnedai/recovme/issues" rel="noopener">GitHub</a>. Pelos dois canais você também pode avisar sobre uma cópia que se passa pelo RecovMe. Problemas de segurança: veja a <a href="https://github.com/trevnedai/recovme/security/policy" rel="noopener">política de segurança</a> (em inglês).</p>
+
+<h2>Créditos</h2>
+<p>PhotoRec © Christophe Grenier, CGSecurity (GPL-2.0-or-later). The Sleuth Kit © Brian Carrier e colaboradores. Android Debug Bridge (adb), do Android SDK Platform-Tools © Google (Apache-2.0).</p>

@@ -1,10 +1,10 @@
 # RecovMe
 
-> RecovMe is a free, open-source (GPL-3.0) file and photo recovery app for Mac (Apple silicon, macOS 11 or later) and Windows 10/11. It recovers deleted and formatted photos, videos, music, recordings, CCTV and dashcam footage and documents from SD cards, USB sticks, external drives and PC hard drives, and copies what still survives on Android phones and in iPhone or iPad backups. It has no trial, no size limit and no paywall after the scan, needs no account, and nothing leaves the computer.
+> RecovMe is a free, open-source (GPL-3.0-or-later) file and photo recovery app for Mac (Apple silicon, macOS 11 or later) and Windows 10/11. It recovers deleted and formatted photos, videos, music, recordings, CCTV and dashcam footage and documents from SD cards, USB sticks, external drives and PC hard drives, and copies what still survives on Android phones and in iPhone or iPad backups. It has no trial, no size limit and no paywall after the scan, needs no account, and your files never leave the computer.
 
-Made by Dhan Denvert Asuncion. It runs two open-source recovery engines in one scan: The Sleuth Kit (recently deleted files with their original names) and PhotoRec (480+ file types found by content, even after a format), then sorts the results by type, names photos and videos by the date they were taken and removes duplicates. It only reads the drive it scans and refuses to save onto it.
+Made by Dhan Denvert Asuncion. It runs two open-source recovery engines in one scan: The Sleuth Kit (recently deleted files with their original names, on FAT, exFAT and NTFS drives) and PhotoRec (480+ file types found by content, even after a format), then sorts the results by type, names photos and videos by the date they were taken and removes duplicates. It only reads the drive it scans and refuses to save onto it.
 
-Honest limits: no app can recover files deleted from internal SSDs with TRIM or from an Apple silicon Mac's internal drive (encrypted, wiped by the Mac); on phones only copies that still exist (trash folders, chat apps, previews, backups) can come back; Intel Macs are not supported.
+Honest limits: once TRIM has run, files deleted from internal SSDs are usually gone for any app, and so are files deleted from an Apple silicon Mac's internal drive (encrypted, wiped by the Mac); on phones only copies that still exist (trash folders, chat apps, previews, backups) can come back; Intel Macs are not supported.
 
 ## Download
 
@@ -24,9 +24,9 @@ Honest limits: no app can recover files deleted from internal SSDs with TRIM or 
 
 ## Comparisons
 
-- [PhotoRec With a Real Interface, for Mac and Windows](https://recovme.app/guides/photorec-gui-mac-windows/): The same open-source engine, without Terminal, with file names kept and results sorted.
+- [PhotoRec With a Real Interface, for Mac and Windows](https://recovme.app/guides/photorec-gui-mac-windows/): The same open-source engine without Terminal: names kept on FAT, exFAT and NTFS drives, results sorted.
 - [Looking for Recuva for Mac? Here’s a Free Alternative](https://recovme.app/guides/recuva-for-mac/): Recuva is Windows-only. The real Mac options and their free limits, checked October 2026.
-- [A Free Alternative to Disk Drill, With No Recovery Limit](https://recovme.app/guides/disk-drill-free-alternative/): Disk Drill free stops at 100 MB on Windows and previews only on Mac. What to use instead.
+- [A Free Alternative to Disk Drill, With No Recovery Limit](https://recovme.app/guides/disk-drill-free-alternative/): Disk Drill free stops at 100 MB on Windows and previews only on Mac (checked 17 December 2026). What to use instead.
 - [Free Data Recovery Software in 2026: How Free Is Each One?](https://recovme.app/guides/best-free-data-recovery-software/): Every app’s free limit, checked on its maker’s site: from 100 MB to no limit at all.
 
 ## About

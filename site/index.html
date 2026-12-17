@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self'; connect-src https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <title>RecovMe: Free File &amp; Photo Recovery for Mac and Windows</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="RecovMe brings back deleted and formatted photos, videos, CCTV footage and documents from SD cards, USB sticks and hard drives. 100% free for Mac and Windows.">
@@ -142,7 +143,7 @@
      "name": "Is it safe to install?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "The Mac app is signed with an Apple Developer ID and checked by Apple (notarized), so it opens without warnings. The Windows version isn't signed yet, so Windows may show a blue SmartScreen window: choose More info and then Run anyway. Windows code signing is provided free by SignPath.io, with a certificate by SignPath Foundation. The full source code is public on GitHub. See the code signing policy."
+      "text": "The Mac app is signed with an Apple Developer ID and checked by Apple (notarized); macOS asks once to confirm you want to open it. The Windows installer isn't code-signed yet; RecovMe has applied to the SignPath Foundation's free program. Until then, Windows may show a blue SmartScreen window: choose More info and then Run anyway. The full source code is public on GitHub. See the code signing policy."
      }
     },
     {
@@ -510,8 +511,8 @@ html[lang="en"] .hero h1 { font-size: clamp(40px, 4.8vw, 72px); }
     <div class="wrap">
       <div><b>100% Free</b><span>Every file it finds is yours to save. No size cap, no paywall at the end.</span></div>
       <div><b>480+ File Types</b><span>Photos, RAW, videos, music, recordings, documents, archives.</span></div>
-      <div><b>Read-Only</b><span>The drive you scan is never written to.</span></div>
-      <div><b>Open Source</b><span>Every line of code is public (GPL-3.0).</span></div>
+      <div><b>Read-Only</b><span>RecovMe never writes to the drive you scan.</span></div>
+      <div><b>Open Source</b><span>Every line of code is public (GPL-3.0-or-later).</span></div>
     </div>
   </section>
 
@@ -527,12 +528,10 @@ html[lang="en"] .hero h1 { font-size: clamp(40px, 4.8vw, 72px); }
           <tbody>
             <tr><th scope="row">Saving the files it finds</th><td class="them">Pay first, usually for a license or yearly subscription</td><td class="us">Free, always</td></tr>
             <tr><th scope="row">How much you can recover</th><td class="them">Free limit of 100 MB to 2 GB</td><td class="us">No limit</td></tr>
-            <tr><th scope="row">Account or sign-up</th><td class="them">Often required</td><td class="us">None</td></tr>
-            <tr><th scope="row">Your files</th><td class="them">Varies; many collect usage data</td><td class="us">Never leave your computer</td></tr>
             <tr><th scope="row">Can you check the code?</th><td class="them">No, closed source</td><td class="us">Yes, open source on GitHub</td></tr>
-            <tr><th scope="row">Ads, upsells, bundled software</th><td class="them">Common</td><td class="us">None</td></tr>
           </tbody>
         </table>
+        <p class="fine">Your files never leave your computer: RecovMe has no account, no ads and no tracking.</p>
         <p class="fine">Donations are optional and change nothing in the app.</p>
       </div>
     </div>
@@ -543,12 +542,12 @@ html[lang="en"] .hero h1 { font-size: clamp(40px, 4.8vw, 72px); }
       <h2 id="diff-title">What It Does Differently</h2>
       <p class="lead2">It runs PhotoRec and The Sleuth Kit, two free tools that data recovery labs use too, then sorts what they find. By hand, that sorting takes hours.</p>
       <div class="cards">
-        <article><h3>Two Engines in One Scan</h3><p>The Sleuth Kit brings back recently deleted files with their original names and folders. PhotoRec then searches every block of the drive for files recognized by what is inside them, so they come back even after a format.</p></article>
+        <article><h3>Two Engines in One Scan</h3><p>The Sleuth Kit brings back recently deleted files with their original names and folders, on FAT, exFAT and NTFS drives (most cards, USB sticks and Windows drives). PhotoRec then searches every block of the drive for files recognized by what is inside them, so they come back even after a format.</p></article>
         <article><h3>Sorted for You</h3><p>Results are filed by type. Photos and videos are named and sorted by the date they were taken, and keep that date on your computer. Duplicates are removed and tiny thumbnails are set aside.</p></article>
         <article><h3>Made for Camera Cards</h3><p>CCTV cameras and dashcams fill their cards with recording files. RecovMe searches the whole card by default, then leaves out files that were never deleted, so you only get what was lost.</p></article>
         <article><h3>Safe for Your Drive</h3><p>It only reads the drive you scan and won't save onto it. On a Mac it can unmount the drive during the scan so nothing else writes to it.</p></article>
         <article><h3>Honest About Your Chances</h3><p>SSDs and modern Macs wipe deleted files by themselves. RecovMe tells you up front, and points out files the drive already erased, instead of selling you false hope.</p></article>
-        <article><h3>Nothing Leaves Your Computer</h3><p>There is no account and no cloud, and the app never sends anything about your files. The Mac app is signed and checked by Apple, and anyone can read the source code.</p></article>
+        <article><h3>Your Files Never Leave Your Computer</h3><p>There is no account and no cloud, and the app never sends anything about your files. The Mac app is signed and checked by Apple, and anyone can read the source code.</p></article>
       </div>
     </div>
   </section>
@@ -708,7 +707,7 @@ html[lang="en"] .hero h1 { font-size: clamp(40px, 4.8vw, 72px); }
         </details>
         <details>
           <summary>Is it safe to install?</summary>
-          <p>The Mac app is signed with an Apple Developer ID and checked by Apple (notarized), so it opens without warnings. The Windows version isn't signed yet, so Windows may show a blue SmartScreen window: choose More info and then Run anyway. Windows code signing is provided free by SignPath.io, with a certificate by SignPath Foundation. The full source code is public on GitHub. See the <a href="code-signing.html">code signing policy</a>.</p>
+          <p>The Mac app is signed with an Apple Developer ID and checked by Apple (notarized); macOS asks once to confirm you want to open it. The Windows installer isn't code-signed yet; RecovMe has applied to the SignPath Foundation's free program. Until then, Windows may show a blue SmartScreen window: choose More info and then Run anyway. The full source code is public on GitHub. See the <a href="code-signing.html">code signing policy</a>.</p>
         </details>
         <details>
           <summary>The card was formatted. Is it too late?</summary>
@@ -758,124 +757,48 @@ html[lang="en"] .hero h1 { font-size: clamp(40px, 4.8vw, 72px); }
   <div class="wrap">
     <div class="big"><img src="assets/icon-256.png?v=3" alt="">RecovMe</div>
     <div class="row">
-      <p class="credits">© 2026 Dhan Denvert Asuncion. Free and open source under GPL-3.0. Recovery engines: <a href="https://www.cgsecurity.org/wiki/PhotoRec" target="_blank" rel="noopener">PhotoRec</a> by CGSecurity and <a href="https://www.sleuthkit.org" target="_blank" rel="noopener">The Sleuth Kit</a>. Free code signing for Windows provided by <a href="https://signpath.io" target="_blank" rel="noopener">SignPath.io</a>, certificate by <a href="https://signpath.org" target="_blank" rel="noopener">SignPath Foundation</a>.</p>
+      <p class="credits">© 2026 Dhan Denvert Asuncion. Free and open source under GPL-3.0-or-later. Recovery engines: <a href="https://www.cgsecurity.org/wiki/PhotoRec" target="_blank" rel="noopener">PhotoRec</a> by CGSecurity and <a href="https://www.sleuthkit.org" target="_blank" rel="noopener">The Sleuth Kit</a>, plus <a href="https://developer.android.com/tools/releases/platform-tools" target="_blank" rel="noopener">adb</a> (Android SDK Platform-Tools, Apache-2.0) for Android phones.</p>
       <p><a href="/guides/">Guides</a> · <a href="/it/" hreflang="it" lang="it">Italiano</a> · <a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="/press/">Press</a> · <a href="code-signing.html">Code Signing Policy</a> · <a href="https://github.com/trevnedai/recovme" target="_blank" rel="noopener">Source Code on GitHub</a></p>
       <p class="langs"><!--langs--><b>English</b> · <a href="/it/" hreflang="it" lang="it">Italiano</a> · <a href="/es/" hreflang="es" lang="es">Español</a> · <a href="/pt/" hreflang="pt" lang="pt">Português</a> · <a href="/de/" hreflang="de" lang="de">Deutsch</a> · <a href="/fr/" hreflang="fr" lang="fr">Français</a><!--/langs--></p>
     </div>
   </div>
 </footer>
 
-<script>
-(() => {
-  // Highlight the download that matches this computer.
-  const ua = navigator.userAgent || "";
-  const mac = document.getElementById("dl-mac"), win = document.getElementById("dl-win");
-  if (/Windows/i.test(ua)) {
-    mac.classList.replace("btn-amber", "btn-ghost");
-    win.classList.replace("btn-ghost", "btn-amber");
-    win.parentNode.insertBefore(win, mac);
-  }
-
-  // Point the buttons straight at the newest installers. If nothing has been
-  // released yet, say so instead of sending people to an empty page. On any
-  // other error the buttons keep linking to the releases page.
-  const label = (btn, text) => { btn.lastChild.textContent = " " + text; };
-  fetch("https://api.github.com/repos/trevnedai/recovme/releases/latest", { headers: { Accept: "application/vnd.github+json" } })
-    .then((r) => (r.status === 404 ? null : r.ok ? r.json() : Promise.reject(r.status)))
-    .then((rel) => {
-      if (!rel) {
-        for (const [btn, name] of [[mac, "Mac"], [win, "Windows"]]) {
-          btn.removeAttribute("href");
-          btn.setAttribute("aria-disabled", "true");
-          label(btn, `${name}: Coming Soon`);
-        }
-        return;
-      }
-      const find = (re) => (rel.assets || []).find((a) => re.test(a.name));
-      const dmg = find(/\.dmg$/i);
-      const exe = find(/setup\.exe$/i) || find(/\.exe$/i);
-      const soon = (btn, name) => {
-        btn.removeAttribute("href");
-        btn.setAttribute("aria-disabled", "true");
-        label(btn, `${name}: Coming Soon`);
-      };
-      if (dmg) mac.href = dmg.browser_download_url; else soon(mac, "Mac");
-      if (exe) win.href = exe.browser_download_url; else soon(win, "Windows");
-      const ver = (rel.tag_name || "").replace(/^v/, "");
-      const req = document.querySelector(".req");
-      if (ver && req) req.textContent = `Version ${ver} · ${req.textContent}`;
-    })
-    .catch(() => {});
-
-  // Honest chance checker.
-  const V = {
-    good: (why, todo) => ({ level: "high", label: "Good Chance", why, todo }),
-    mid: (why, todo) => ({ level: "mid", label: "It Depends", why, todo }),
-    low: (why, todo) => ({ level: "low", label: "Low Chance", why, todo }),
-    stop: (why, todo) => ({ level: "stop", label: "Stop. Don't Scan It.", why, todo }),
-  };
-  const STOP = V.stop(
-    "A drive that clicks, disappears or isn't detected is failing physically. Running any software on it can make it worse.",
-    "Unplug it and keep it off. A data recovery lab is the safe option for files that really matter."
-  );
-  const FORMAT_OK = (what) => V.good(
-    "A quick format only clears the index. The photos and files themselves usually stay until new ones are saved over them.",
-    `Stop using the ${what}. Run a Deep Scan, which searches the whole drive by default. Names may be lost, but photos and videos come back named by date.`
-  );
-  const RAW_OK = (what) => V.good(
-    "When a drive shows as empty or asks to be formatted, its index is damaged but the files are usually still there.",
-    `Don't format the ${what}. Run a Deep Scan, which searches the whole drive by default.`
-  );
-  const table = {
-    sd: {
-      del: V.good("Cameras and card readers don't wipe deleted files, so they stay on the card until something new is saved over them.", "Stop taking photos with that card. Run a Smart Scan and save the results to your computer."),
-      fmt: FORMAT_OK("card"), raw: RAW_OK("card"),
-    },
-    usb: {
-      del: V.good("USB sticks keep deleted files until new data is written over them.", "Don't copy anything onto the stick. Run a Smart Scan and save the results to your computer."),
-      fmt: FORMAT_OK("stick"), raw: RAW_OK("stick"),
-    },
-    hdd: {
-      del: V.good("Hard drives leave deleted files in place until the space is reused.", "Stop saving to the drive. Run a Smart Scan and save the results to another drive."),
-      fmt: FORMAT_OK("drive"), raw: RAW_OK("drive"),
-    },
-    pchdd: {
-      del: V.good("Hard drives leave deleted files in place, but a running computer keeps writing to its own drive.", "Check the Recycle Bin first. Then connect the drive to another computer, or scan right away and save the results to a USB drive."),
-      fmt: FORMAT_OK("drive"), raw: RAW_OK("drive"),
-    },
-    essd: {
-      del: V.mid("Some external SSDs wipe deleted files within minutes, others keep them. It depends on the format and the enclosure: drives formatted as exFAT usually keep them.", "Unplug it now and don't open it again before scanning. Then run a Smart Scan."),
-      fmt: V.mid("A format on an external SSD may also tell it to wipe the old data. Drives formatted as exFAT often keep it.", "Scan it before using it again."),
-      raw: RAW_OK("SSD"),
-    },
-    pcssd: {
-      del: V.low("Windows tells internal SSDs to wipe deleted files, usually within seconds to minutes. Names can survive, but the contents rarely do.", "Check the Recycle Bin, Previous Versions (right-click the folder) and OneDrive first. RecovMe can still try, and will tell you which files are empty."),
-      fmt: V.low("Formatting an internal SSD usually wipes its contents straight away.", "Backups and cloud copies are the realistic way back."),
-      raw: V.mid("If the SSD lost its partition, the data itself may be untouched because nothing told the drive to wipe it.", "Don't initialize or format it. Run a Deep Scan."),
-    },
-    mac: {
-      del: V.low("Every Mac with Apple silicon encrypts its drive and wipes deleted files on its own, so no app can scan them back.", "Check Recently Deleted, the Trash, Time Machine and iCloud. If Time Machine is turned on, the Mac also keeps local snapshots of about the last 24 hours, even when the backup drive is not connected."),
-      fmt: V.stop("Erasing a Mac destroys its encryption key, so the old data can't be read by anyone.", "Only a backup can bring those files back: Time Machine or iCloud."),
-      raw: V.low("The Mac's own drive is encrypted, so scanning it can't find deleted files.", "Use Time Machine or iCloud. If the Mac won't start, an Apple Store can help before anything is erased."),
-    },
-  };
-
-  const level = document.getElementById("v-level"), why = document.getElementById("v-why"), todo = document.getElementById("v-todo");
-  const box = document.getElementById("verdict");
-  const form = document.getElementById("checker");
-  function update() {
-    const dev = form.querySelector('input[name="dev"]:checked').value;
-    const what = form.querySelector('input[name="what"]:checked').value;
-    const v = what === "dead" ? STOP : table[dev][what];
-    box.dataset.level = v.level;
-    level.textContent = v.label;
-    why.textContent = v.why;
-    todo.textContent = v.todo;
-  }
-  form.addEventListener("change", update);
-  form.addEventListener("submit", (e) => e.preventDefault());
-  update();
-})();
+<script type="application/json" id="home-text">
+{
+ "soon": "${name}: Coming Soon",
+ "version": "Version ${ver} · ",
+ "levels": {
+  "high": "Good Chance",
+  "mid": "It Depends",
+  "low": "Low Chance",
+  "stop": "Stop. Don't Scan It."
+ },
+ "what": {
+  "card": "card",
+  "stick": "stick",
+  "drive": "drive",
+  "ssd": "SSD"
+ },
+ "verdicts": {
+  "dead": ["A drive that clicks, disappears or isn't detected is failing physically. Running any software on it can make it worse.", "Unplug it and keep it off. A data recovery lab is the safe option for files that really matter."],
+  "formatOk": ["A quick format only clears the index. The photos and files themselves usually stay until new ones are saved over them.", "Stop using the ${what}. Run a Deep Scan, which searches the whole drive by default. Names may be lost, but photos and videos come back named by date."],
+  "rawOk": ["When a drive shows as empty or asks to be formatted, its index is damaged but the files are usually still there.", "Don't format the ${what}. Run a Deep Scan, which searches the whole drive by default."],
+  "sd.del": ["Cameras and card readers don't wipe deleted files, so they stay on the card until something new is saved over them.", "Stop taking photos with that card. Run a Smart Scan and save the results to your computer."],
+  "usb.del": ["USB sticks keep deleted files until new data is written over them.", "Don't copy anything onto the stick. Run a Smart Scan and save the results to your computer."],
+  "hdd.del": ["Hard drives leave deleted files in place until the space is reused.", "Stop saving to the drive. Run a Smart Scan and save the results to another drive."],
+  "pchdd.del": ["Hard drives leave deleted files in place, but a running computer keeps writing to its own drive.", "Check the Recycle Bin first. Then connect the drive to another computer, or scan right away and save the results to a USB drive."],
+  "essd.del": ["Some external SSDs wipe deleted files within minutes, others keep them. It depends on the format and the enclosure: drives formatted as exFAT usually keep them.", "Unplug it now and don't open it again before scanning. Then run a Smart Scan."],
+  "essd.fmt": ["A format on an external SSD may also tell it to wipe the old data. Drives formatted as exFAT often keep it.", "Scan it before using it again."],
+  "pcssd.del": ["Windows tells internal SSDs to wipe deleted files, usually within seconds to minutes. Names can survive, but the contents rarely do.", "Check the Recycle Bin, Previous Versions (right-click the folder) and OneDrive first. RecovMe can still try, and will tell you which files are empty."],
+  "pcssd.fmt": ["Formatting an internal SSD usually wipes its contents straight away.", "Backups and cloud copies are the realistic way back."],
+  "pcssd.raw": ["If the SSD lost its partition, the data itself may be untouched because nothing told the drive to wipe it.", "Don't initialize or format it. Run a Deep Scan."],
+  "mac.del": ["Every Mac with Apple silicon encrypts its drive and wipes deleted files on its own, so no app can scan them back.", "Check Recently Deleted, the Trash, Time Machine and iCloud. If Time Machine is turned on, the Mac also keeps local snapshots of about the last 24 hours, even when the backup drive is not connected."],
+  "mac.fmt": ["Erasing a Mac destroys its encryption key, so the old data can't be read by anyone.", "Only a backup can bring those files back: Time Machine or iCloud."],
+  "mac.raw": ["The Mac's own drive is encrypted, so scanning it can't find deleted files.", "Use Time Machine or iCloud. If the Mac won't start, an Apple Store can help before anything is erased."]
+ }
+}
 </script>
+<script src="/assets/home.js" defer></script>
 </body>
 </html>

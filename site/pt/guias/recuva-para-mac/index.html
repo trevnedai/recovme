@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Recuva para Mac? Uma alternativa grátis e sem limite | RecovMe</title>
 <meta name="description" content="O Recuva é só para Windows. Estas são as opções grátis de verdade para Mac, com o limite grátis de cada app conferido no próprio site, e uma de código aberto sem limite.">
 <meta name="author" content="Dhan Denvert Asuncion">
@@ -38,7 +39,7 @@
    "description": "O Recuva é só para Windows. Estas são as opções grátis de verdade para Mac, com o limite grátis de cada app conferido no próprio site, e uma de código aberto sem limite.",
    "inLanguage": "pt",
    "datePublished": "2026-10-30",
-   "dateModified": "2026-10-30",
+   "dateModified": "2026-12-17",
    "author": {
     "@id": "https://recovme.app/#maker"
    },
@@ -164,7 +165,7 @@
     <div class="head">
       <h1>Procurando o Recuva para Mac? Aqui está uma alternativa grátis</h1>
       <p class="lede">O Recuva não existe para Mac: ele só roda no Windows. A maioria das páginas de “Recuva para Mac” recomenda depois um app pago com um limite grátis pequeno. Estas são as opções honestas, com cada limite conferido no site do fabricante.</p>
-      <p class="meta"><a href="/about/">Por Dhan Denvert Asuncion</a><span>Atualizado em 30 de outubro de 2026</span><span>Mac e Windows</span></p>
+      <p class="meta"><a href="/pt/sobre/">Por Dhan Denvert Asuncion</a><span>Atualizado em 17 de dezembro de 2026</span><span>Mac e Windows</span></p>
     </div>
     <article>
 <div class="chance" data-level="high">
@@ -191,7 +192,7 @@
 <p>Os limites grátis mudam com frequência, então confira a página do fabricante antes de contar com um deles.</p>
 
 <h2>O que quem usava o Recuva vai reconhecer</h2>
-<p>O charme do Recuva é o assistente simples: escolha o tipo de arquivo, escolha onde ele estava, escaneie. O RecovMe funciona do mesmo jeito em três telas: escolha o disco, escolha o que procurar e abra seus arquivos recuperados. Como o Recuva, ele traz de volta arquivos apagados recentemente com os nomes originais quando o disco ainda os tem. Diferente do Recuva, ele também faz uma busca profunda que encontra arquivos depois de uma formatação, e organiza fotos e vídeos pela data em que foram feitos.</p>
+<p>O charme do Recuva é o assistente simples: escolha o tipo de arquivo, escolha onde ele estava, escaneie. O RecovMe funciona do mesmo jeito em três telas: escolha o disco, escolha o que procurar e abra seus arquivos recuperados. Como o Recuva, ele traz de volta arquivos apagados recentemente com os nomes originais quando o disco ainda os tem, em discos FAT, exFAT e NTFS (a maioria dos cartões, pen drives e discos do Windows). Como a verificação profunda (Deep Scan) do Recuva, ele procura no disco inteiro e encontra arquivos depois de uma formatação; além disso, organiza fotos e vídeos pela data em que foram feitos.</p>
 
 <h2>Uma coisa que nenhum app de Mac consegue fazer</h2>
 <p>Todo Mac com Apple silicon criptografa o próprio disco e apaga sozinho os arquivos excluídos, então nenhum app, nem o RecovMe, consegue vasculhar o disco interno do Mac atrás de arquivos apagados. Para isso, use o Lixo, o Time Machine ou o iCloud. Apps de recuperação para Mac funcionam no que você conecta: <a href="/pt/guias/recuperar-fotos-apagadas-cartao-sd/">cartões SD</a>, <a href="/pt/guias/recuperar-cartao-sd-pen-drive-formatado/">pen drives</a> e <a href="/pt/guias/recuperar-arquivos-apagados-hd-externo/">discos externos</a>.</p>
@@ -215,6 +216,8 @@
     <p>Sim, 100%. Não há teste, nem limite de tamanho, nem nada para desbloquear depois da varredura. Ele é de código aberto, e doações são opcionais.</p>
   </details>
 </div>
+
+<p class="disclosure">Disk Drill, Recuva, EaseUS, Stellar, Recoverit e PhotoRec são marcas de seus respectivos donos. O RecovMe não é afiliado a eles nem à CGSecurity, nem é endossado por eles.</p>
     </article>
 <section class="get-box" id="download" aria-labelledby="download-title">
   <img src="/assets/icon-256.png?v=3" width="76" height="76" alt="">
@@ -223,14 +226,14 @@
     <a class="btn btn-amber" data-dl="mac" href="https://github.com/trevnedai/recovme/releases/latest"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9-.7 0-1.8-.8-3-.8-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.3.9-1.3 1.3-2.6 1.3-2.6s-2.5-1-2.5-3.8ZM14.1 5.9c.6-.8 1.1-1.8 1-2.9-.9 0-2.1.6-2.7 1.4-.6.7-1.1 1.8-1 2.8 1 .1 2.1-.5 2.7-1.3Z"/></svg>Baixar para Mac</a>
     <a class="btn btn-ghost" data-dl="win" href="https://github.com/trevnedai/recovme/releases/latest"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.5 10 4.5v7H3zm8-1.1L21 3v8.5H11zM3 12.5h7v7L3 18.5zm8 0h10V21l-10-1.4z"/></svg>Baixar para Windows</a>
   </div>
-  <p class="req">Mac com Apple silicon, macOS 11 ou posterior · Windows 10 ou 11, 64 bits</p>
+  <p class="req">Mac com Apple silicon, macOS 11 ou posterior · Windows 10 ou 11, 64 bits · App em inglês</p>
 </section>
 
     <section class="related" aria-labelledby="more-title">
       <h2 id="more-title">Mais comparações</h2>
       <ul class="cards">
-<li><a href="/pt/guias/photorec-interface-grafica-mac-windows/"><b>PhotoRec com uma interface de verdade, para Mac e Windows</b><span>O mesmo motor de código aberto, sem Terminal, com nomes mantidos e resultados organizados.</span><span class="tag">Ler a comparação →</span></a></li>
-<li><a href="/pt/guias/alternativa-gratis-disk-drill/"><b>Uma alternativa grátis ao Disk Drill, sem limite de recuperação</b><span>O Disk Drill grátis para em 100 MB no Windows e só mostra prévia no Mac. O que usar no lugar.</span><span class="tag">Ler a comparação →</span></a></li>
+<li><a href="/pt/guias/photorec-interface-grafica-mac-windows/"><b>PhotoRec com uma interface de verdade, para Mac e Windows</b><span>O mesmo motor de código aberto sem Terminal: nomes mantidos em discos FAT, exFAT e NTFS, resultados organizados.</span><span class="tag">Ler a comparação →</span></a></li>
+<li><a href="/pt/guias/alternativa-gratis-disk-drill/"><b>Uma alternativa grátis ao Disk Drill, sem limite de recuperação</b><span>O Disk Drill grátis para em 100 MB no Windows e só mostra prévia no Mac (conferido em 17 de dezembro de 2026). O que usar no lugar.</span><span class="tag">Ler a comparação →</span></a></li>
 <li><a href="/pt/guias/melhores-programas-recuperacao-dados-gratis/"><b>Programas de recuperação de dados grátis em 2026: quão grátis é cada um?</b><span>O limite grátis de cada app, conferido no site do fabricante: de 100 MB a nenhum limite.</span><span class="tag">Ler a comparação →</span></a></li>
 <li><a href="/pt/guias/recuperar-fotos-apagadas-cartao-sd/"><b>Como recuperar fotos apagadas de um cartão SD</b><span>Cartões de câmeras, celulares e drones guardam as fotos apagadas até que outras sejam salvas por cima.</span><span class="tag">Ler o guia →</span></a></li>
 <li><a href="/pt/guias/recuperar-cartao-sd-pen-drive-formatado/"><b>Como recuperar arquivos de um cartão SD ou pen drive formatado</b><span>Uma formatação normal só apaga o índice. Quais formatações dá para desfazer, e como.</span><span class="tag">Ler o guia →</span></a></li>
@@ -241,8 +244,8 @@
 </main>
 <footer class="foot">
   <div class="wrap">
-    <p>© 2026 Dhan Denvert Asuncion. Grátis e de código aberto sob a licença GPL-3.0.</p>
-    <p><a href="/pt/">Início</a> · <a href="/pt/guias/">Guias</a> · <a href="/about/" hreflang="en">Sobre</a> · <a href="/privacy/" hreflang="en">Privacidade</a> · <a href="/terms/" hreflang="en">Termos</a> · <a href="/press/">Imprensa</a> · <a href="/code-signing.html">Política de assinatura de código</a> · <a href="https://github.com/trevnedai/recovme" rel="noopener">Código-fonte no GitHub</a></p>
+    <p>© 2026 Dhan Denvert Asuncion. Grátis e de código aberto sob a licença GPL-3.0-or-later.</p>
+    <p><a href="/pt/">Início</a> · <a href="/pt/guias/">Guias</a> · <a href="/pt/sobre/">Sobre</a> · <a href="/pt/privacidade/">Privacidade</a> · <a href="/pt/termos/">Termos</a> · <a href="/press/">Imprensa</a> · <a href="/code-signing.html">Política de assinatura de código</a> · <a href="https://github.com/trevnedai/recovme" rel="noopener">Código-fonte no GitHub</a></p>
   </div>
 </footer>
 <script src="/assets/guide.js" defer></script>

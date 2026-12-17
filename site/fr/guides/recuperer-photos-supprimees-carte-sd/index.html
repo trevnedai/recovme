@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Récupérer des photos supprimées d’une carte SD gratuitement | RecovMe</title>
 <meta name="description" content="Photos supprimées d’une carte SD ou d’appareil photo ? Elles sont généralement encore là. Récupérez-les gratuitement sur Mac ou Windows, pas à pas, sans rien payer après l’analyse.">
 <meta name="author" content="Dhan Denvert Asuncion">
@@ -38,7 +39,7 @@
    "description": "Photos supprimées d’une carte SD ou d’appareil photo ? Elles sont généralement encore là. Récupérez-les gratuitement sur Mac ou Windows, pas à pas, sans rien payer après l’analyse.",
    "inLanguage": "fr",
    "datePublished": "2026-10-29",
-   "dateModified": "2026-10-30",
+   "dateModified": "2026-12-17",
    "author": {
     "@id": "https://recovme.app/#maker"
    },
@@ -144,7 +145,7 @@
      "name": "Est-ce que ça marche avec la carte de mon appareil photo ?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Oui, avec les cartes SD, microSD et autres cartes mémoire que votre ordinateur peut lire avec un lecteur, quel que soit l’appareil photo, le téléphone, le drone ou la dashcam."
+      "text": "Oui, avec les cartes SD, microSD et autres cartes mémoire que votre ordinateur peut lire avec un lecteur, quel que soit l’appareil photo, le téléphone, le drone ou la dashcam. Seule exception : une carte qu’un téléphone a chiffrée, comme une carte Android configurée en mémoire interne (« stockage adoptable ») ou une carte SD chiffrée ; un ordinateur ne peut pas la lire."
      }
     },
     {
@@ -180,7 +181,7 @@
     <div class="head">
       <h1>Comment récupérer des photos supprimées d’une carte SD</h1>
       <p class="lede">Vous avez supprimé les mauvaises photos de la carte d’un appareil photo, d’un téléphone ou d’un drone ? Elles sont presque toujours encore sur la carte. Voici comment les récupérer gratuitement sur Mac ou PC Windows.</p>
-      <p class="meta"><a href="/about/">Par Dhan Denvert Asuncion</a><span>Mis à jour le 30 octobre 2026</span><span>Mac et Windows</span></p>
+      <p class="meta"><a href="/fr/a-propos/">Par Dhan Denvert Asuncion</a><span>Mis à jour le 17 décembre 2026</span><span>Mac et Windows</span></p>
     </div>
     <article>
 <div class="chance" data-level="high">
@@ -214,7 +215,7 @@
   <li><b>Choisissez quoi chercher</b>
     <p>Sous <span class="ui">Look For</span>, Photos, Videos et Documents sont cochés par défaut. Gardez Photos et décochez ce dont vous n’avez pas besoin pour une analyse plus rapide. Les photos RAW sont incluses : CR2, CR3, NEF, ARW, RAF, ORF et DNG.</p></li>
   <li><b>Gardez Smart Scan</b>
-    <p><span class="ui">Smart Scan</span> est le choix recommandé. Il récupère d’abord les photos supprimées récemment avec leur nom d’origine, puis cherche le reste dans chaque bloc de la carte.</p>
+    <p><span class="ui">Smart Scan</span> est le choix recommandé. Il récupère d’abord les photos supprimées récemment avec leur nom d’origine (si la carte utilise FAT, exFAT ou NTFS, comme la plupart des cartes), puis cherche le reste dans chaque bloc de la carte.</p>
     <figure class="shot">
       <img src="/assets/app-setup.webp" width="2240" height="1560" loading="lazy" alt="RecovMe avec une carte d’appareil photo choisie, Photos, Videos et Documents cochés et Smart Scan recommandé.">
       <figcaption>Choisissez la carte, quoi chercher et où enregistrer.</figcaption>
@@ -259,7 +260,7 @@
   </details>
   <details>
     <summary>Est-ce que ça marche avec la carte de mon appareil photo ?</summary>
-    <p>Oui, avec les cartes SD, microSD et autres cartes mémoire que votre ordinateur peut lire avec un lecteur, quel que soit l’appareil photo, le téléphone, le drone ou la dashcam.</p>
+    <p>Oui, avec les cartes SD, microSD et autres cartes mémoire que votre ordinateur peut lire avec un lecteur, quel que soit l’appareil photo, le téléphone, le drone ou la dashcam. Seule exception : une carte qu’un téléphone a chiffrée, comme une carte Android configurée en mémoire interne (« stockage adoptable ») ou une carte SD chiffrée ; un ordinateur ne peut pas la lire.</p>
   </details>
   <details>
     <summary>Peut-il endommager la carte ?</summary>
@@ -274,7 +275,7 @@
     <a class="btn btn-amber" data-dl="mac" href="https://github.com/trevnedai/recovme/releases/latest"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9-.7 0-1.8-.8-3-.8-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.3.9-1.3 1.3-2.6 1.3-2.6s-2.5-1-2.5-3.8ZM14.1 5.9c.6-.8 1.1-1.8 1-2.9-.9 0-2.1.6-2.7 1.4-.6.7-1.1 1.8-1 2.8 1 .1 2.1-.5 2.7-1.3Z"/></svg>Télécharger pour Mac</a>
     <a class="btn btn-ghost" data-dl="win" href="https://github.com/trevnedai/recovme/releases/latest"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.5 10 4.5v7H3zm8-1.1L21 3v8.5H11zM3 12.5h7v7L3 18.5zm8 0h10V21l-10-1.4z"/></svg>Télécharger pour Windows</a>
   </div>
-  <p class="req">Mac avec puce Apple, macOS 11 ou ultérieur · Windows 10 ou 11, 64 bits</p>
+  <p class="req">Mac avec puce Apple, macOS 11 ou ultérieur · Windows 10 ou 11, 64 bits · Application en anglais</p>
 </section>
 
     <section class="related" aria-labelledby="more-title">
@@ -292,8 +293,8 @@
 </main>
 <footer class="foot">
   <div class="wrap">
-    <p>© 2026 Dhan Denvert Asuncion. Gratuit et open source sous licence GPL-3.0.</p>
-    <p><a href="/fr/">Accueil</a> · <a href="/fr/guides/">Guides</a> · <a href="/about/" hreflang="en">À propos</a> · <a href="/privacy/" hreflang="en">Confidentialité</a> · <a href="/terms/" hreflang="en">Conditions</a> · <a href="/press/">Presse</a> · <a href="/code-signing.html">Politique de signature du code</a> · <a href="https://github.com/trevnedai/recovme" rel="noopener">Code source sur GitHub</a></p>
+    <p>© 2026 Dhan Denvert Asuncion. Gratuit et open source sous licence GPL-3.0-or-later.</p>
+    <p><a href="/fr/">Accueil</a> · <a href="/fr/guides/">Guides</a> · <a href="/fr/a-propos/">À propos</a> · <a href="/fr/confidentialite/">Confidentialité</a> · <a href="/fr/conditions/">Conditions</a> · <a href="/press/">Presse</a> · <a href="/code-signing.html">Politique de signature du code</a> · <a href="https://github.com/trevnedai/recovme" rel="noopener">Code source sur GitHub</a></p>
   </div>
 </footer>
 <script src="/assets/guide.js" defer></script>

@@ -3,13 +3,13 @@
   {
    "id": "about",
    "type": "AboutPage",
-   "updated": "2026-10-30",
+   "updated": "2026-12-17",
    "en": {
     "path": "/about/",
     "short": "About",
     "title": "About RecovMe and Its Maker | RecovMe",
     "h1": "About RecovMe",
-    "description": "Who makes RecovMe, how it recovers files with PhotoRec and The Sleuth Kit, and how to check you have the genuine, signed app.",
+    "description": "Who makes RecovMe, how it recovers files with PhotoRec and The Sleuth Kit, and how to check you have the genuine app.",
     "lede": "RecovMe is a free, open-source recovery app made by one independent developer, built on two respected open-source engines."
    },
    "it": {
@@ -17,14 +17,46 @@
     "short": "Chi sono",
     "title": "Chi crea RecovMe | RecovMe",
     "h1": "Chi crea RecovMe",
-    "description": "Chi crea RecovMe, come recupera i file con PhotoRec e The Sleuth Kit, e come verificare di avere l’app originale e firmata.",
+    "description": "Chi crea RecovMe, come recupera i file con PhotoRec e The Sleuth Kit, e come verificare di avere l’app originale.",
     "lede": "RecovMe è un’app di recupero gratuita e open source creata da uno sviluppatore indipendente, basata su due motori open source molto apprezzati."
+   },
+   "es": {
+    "path": "/es/acerca-de/",
+    "short": "Acerca de",
+    "title": "Acerca de RecovMe y su creador | RecovMe",
+    "h1": "Acerca de RecovMe",
+    "description": "Quién hace RecovMe, cómo recupera archivos con PhotoRec y The Sleuth Kit, y cómo comprobar que tienes la app original.",
+    "lede": "RecovMe es una app de recuperación gratuita y de código abierto, hecha por un desarrollador independiente y basada en dos motores de código abierto muy respetados."
+   },
+   "pt": {
+    "path": "/pt/sobre/",
+    "short": "Sobre",
+    "title": "Sobre o RecovMe e quem o faz | RecovMe",
+    "h1": "Sobre o RecovMe",
+    "description": "Quem faz o RecovMe, como ele recupera arquivos com o PhotoRec e o The Sleuth Kit, e como conferir se você tem o app original.",
+    "lede": "O RecovMe é um app de recuperação grátis e de código aberto, feito por um desenvolvedor independente e baseado em dois motores de código aberto muito respeitados."
+   },
+   "de": {
+    "path": "/de/ueber-recovme/",
+    "short": "Über RecovMe",
+    "title": "Über RecovMe und seinen Entwickler | RecovMe",
+    "h1": "Über RecovMe",
+    "description": "Wer RecovMe entwickelt, wie es Dateien mit PhotoRec und The Sleuth Kit wiederherstellt und wie du prüfst, ob du die echte App hast.",
+    "lede": "RecovMe ist eine kostenlose Open-Source-App zur Datenrettung, entwickelt von einem unabhängigen Entwickler und aufgebaut auf zwei angesehenen Open-Source-Engines."
+   },
+   "fr": {
+    "path": "/fr/a-propos/",
+    "short": "À propos",
+    "title": "À propos de RecovMe et de son créateur | RecovMe",
+    "h1": "À propos de RecovMe",
+    "description": "Qui crée RecovMe, comment il récupère les fichiers avec PhotoRec et The Sleuth Kit, et comment vérifier que vous avez l’application officielle.",
+    "lede": "RecovMe est une application de récupération gratuite et open source, créée par un développeur indépendant et fondée sur deux moteurs open source reconnus."
    }
   },
   {
    "id": "privacy",
    "type": "WebPage",
-   "updated": "2026-11-11",
+   "updated": "2026-12-17",
    "en": {
     "path": "/privacy/",
     "short": "Privacy",
@@ -38,25 +70,81 @@
     "title": "Informativa sulla privacy | RecovMe",
     "h1": "Informativa sulla privacy",
     "description": "RecovMe non raccoglie nulla: niente account, statistiche o tracciamento, e i tuoi file non lasciano mai il computer. Questo sito non usa cookie né statistiche."
+   },
+   "es": {
+    "path": "/es/privacidad/",
+    "short": "Privacidad",
+    "title": "Política de privacidad | RecovMe",
+    "h1": "Política de privacidad",
+    "description": "RecovMe no recoge nada: sin cuenta, sin estadísticas, sin rastreo, y tus archivos nunca salen de tu ordenador. Esta web no usa cookies ni estadísticas."
+   },
+   "pt": {
+    "path": "/pt/privacidade/",
+    "short": "Privacidade",
+    "title": "Política de privacidade | RecovMe",
+    "h1": "Política de privacidade",
+    "description": "O RecovMe não coleta nada: sem conta, sem estatísticas, sem rastreamento, e seus arquivos nunca saem do seu computador. Este site não usa cookies nem estatísticas."
+   },
+   "de": {
+    "path": "/de/datenschutz/",
+    "short": "Datenschutz",
+    "title": "Datenschutzerklärung | RecovMe",
+    "h1": "Datenschutzerklärung",
+    "description": "RecovMe sammelt nichts: kein Konto, keine Statistiken, kein Tracking, und deine Dateien verlassen nie deinen Computer. Diese Website nutzt keine Cookies und keine Statistiken."
+   },
+   "fr": {
+    "path": "/fr/confidentialite/",
+    "short": "Confidentialité",
+    "title": "Politique de confidentialité | RecovMe",
+    "h1": "Politique de confidentialité",
+    "description": "RecovMe ne collecte rien : pas de compte, pas de statistiques, pas de pistage, et vos fichiers ne quittent jamais votre ordinateur. Ce site n’utilise ni cookies ni statistiques."
    }
   },
   {
    "id": "terms",
    "type": "WebPage",
-   "updated": "2026-11-11",
+   "updated": "2026-12-17",
    "en": {
     "path": "/terms/",
     "short": "Terms",
     "title": "Terms of Use | RecovMe",
     "h1": "Terms of Use",
-    "description": "RecovMe’s license (GPL-3.0 with additional terms), name and logo policy, no-warranty notice, official downloads and website content terms."
+    "description": "RecovMe’s license (GPL-3.0-or-later with additional terms), name and logo policy, no-warranty and liability notice, official downloads and website content terms."
    },
    "it": {
     "path": "/it/termini/",
     "short": "Termini",
     "title": "Termini d’uso | RecovMe",
     "h1": "Termini d’uso",
-    "description": "La licenza di RecovMe (GPL-3.0 con termini aggiuntivi), la politica su nome e logo, l’assenza di garanzia, i download ufficiali e i termini del sito."
+    "description": "La licenza di RecovMe (GPL-3.0-or-later con termini aggiuntivi), la politica su nome e logo, l’assenza di garanzia e i limiti di responsabilità, i download ufficiali e i termini del sito."
+   },
+   "es": {
+    "path": "/es/condiciones/",
+    "short": "Condiciones",
+    "title": "Condiciones de uso | RecovMe",
+    "h1": "Condiciones de uso",
+    "description": "La licencia de RecovMe (GPL-3.0-or-later con términos adicionales), la política de nombre y logo, la ausencia de garantía y los límites de responsabilidad, las descargas oficiales y los términos de la web."
+   },
+   "pt": {
+    "path": "/pt/termos/",
+    "short": "Termos",
+    "title": "Termos de uso | RecovMe",
+    "h1": "Termos de uso",
+    "description": "A licença do RecovMe (GPL-3.0-or-later com termos adicionais), a política de nome e logo, a ausência de garantia e os limites de responsabilidade, os downloads oficiais e os termos do site."
+   },
+   "de": {
+    "path": "/de/nutzungsbedingungen/",
+    "short": "Nutzungsbedingungen",
+    "title": "Nutzungsbedingungen | RecovMe",
+    "h1": "Nutzungsbedingungen",
+    "description": "Die Lizenz von RecovMe (GPL-3.0-or-later mit zusätzlichen Bedingungen), die Regeln zu Name und Logo, der Ausschluss der Gewährleistung und die Haftung, offizielle Downloads und die Bedingungen der Website."
+   },
+   "fr": {
+    "path": "/fr/conditions/",
+    "short": "Conditions",
+    "title": "Conditions d’utilisation | RecovMe",
+    "h1": "Conditions d’utilisation",
+    "description": "La licence de RecovMe (GPL-3.0-or-later avec des conditions supplémentaires), la politique sur le nom et le logo, l’absence de garantie et la responsabilité, les téléchargements officiels et les conditions du site."
    }
   }
  ]

@@ -44,11 +44,11 @@ const L = {
     by: "By Dhan Denvert Asuncion", updated: "Updated", platforms: "Mac and Windows",
     date: (d) => new Date(d + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }),
     getTitle: "Get RecovMe. It’s free.",
-    getText: "No trial, no size limit, no paywall after the scan. Nothing leaves your computer.",
+    getText: "No trial, no size limit, no paywall after the scan. Your files never leave your computer.",
     mac: "Download for Mac", win: "Download for Windows",
     req: "Mac with Apple silicon, macOS 11 or later · Windows 10 or 11, 64-bit",
     more: "More guides", moreCompare: "More comparisons", moreLink: "All guides",
-    foot: "© 2026 Dhan Denvert Asuncion. Free and open source under GPL-3.0.",
+    foot: "© 2026 Dhan Denvert Asuncion. Free and open source under GPL-3.0-or-later.",
     signing: "Code Signing Policy", source: "Source Code on GitHub", press: "Press",
     hubTitle: "File Recovery Guides | RecovMe",
     hubH1: "File Recovery Guides",
@@ -65,9 +65,9 @@ const L = {
     getTitle: "Scarica RecovMe. È gratis.",
     getText: "Nessuna prova, nessun limite di dimensione, niente da pagare dopo la scansione. I tuoi file non lasciano mai il computer.",
     mac: "Scarica per Mac", win: "Scarica per Windows",
-    req: "Mac con Apple silicon, macOS 11 o successivo · Windows 10 o 11, 64 bit",
+    req: "Mac con Apple silicon, macOS 11 o successivo · Windows 10 o 11, 64 bit · App in inglese",
     more: "Altre guide", moreCompare: "Altri confronti", moreLink: "Tutte le guide",
-    foot: "© 2026 Dhan Denvert Asuncion. Gratis e open source con licenza GPL-3.0.",
+    foot: "© 2026 Dhan Denvert Asuncion. Gratis e open source con licenza GPL-3.0-or-later.",
     signing: "Firma del codice", source: "Codice sorgente su GitHub", press: "Stampa",
     hubTitle: "Guide al recupero dati gratis | RecovMe",
     hubH1: "Guide al recupero dei file",
@@ -84,9 +84,9 @@ const L = {
     getTitle: "Descarga RecovMe. Es gratis.",
     getText: "Sin prueba, sin límite de tamaño y sin pagar después del escaneo. Tus archivos nunca salen de tu ordenador.",
     mac: "Descargar para Mac", win: "Descargar para Windows",
-    req: "Mac con Apple silicon, macOS 11 o posterior · Windows 10 u 11, 64 bits",
+    req: "Mac con Apple silicon, macOS 11 o posterior · Windows 10 u 11, 64 bits · App en inglés",
     more: "Más guías", moreCompare: "Más comparativas", moreLink: "Todas las guías",
-    foot: "© 2026 Dhan Denvert Asuncion. Gratis y de código abierto con licencia GPL-3.0.",
+    foot: "© 2026 Dhan Denvert Asuncion. Gratis y de código abierto con licencia GPL-3.0-or-later.",
     signing: "Política de firma de código", source: "Código fuente en GitHub", press: "Prensa",
     pageNames: { about: "Acerca de", privacy: "Privacidad", terms: "Condiciones" },
     hubTitle: "Guías gratis de recuperación de archivos | RecovMe",
@@ -104,9 +104,9 @@ const L = {
     getTitle: "Baixe o RecovMe. É grátis.",
     getText: "Sem teste, sem limite de tamanho e nada a pagar depois da varredura. Seus arquivos nunca saem do seu computador.",
     mac: "Baixar para Mac", win: "Baixar para Windows",
-    req: "Mac com Apple silicon, macOS 11 ou posterior · Windows 10 ou 11, 64 bits",
+    req: "Mac com Apple silicon, macOS 11 ou posterior · Windows 10 ou 11, 64 bits · App em inglês",
     more: "Mais guias", moreCompare: "Mais comparações", moreLink: "Todos os guias",
-    foot: "© 2026 Dhan Denvert Asuncion. Grátis e de código aberto sob a licença GPL-3.0.",
+    foot: "© 2026 Dhan Denvert Asuncion. Grátis e de código aberto sob a licença GPL-3.0-or-later.",
     signing: "Política de assinatura de código", source: "Código-fonte no GitHub", press: "Imprensa",
     pageNames: { about: "Sobre", privacy: "Privacidade", terms: "Termos" },
     hubTitle: "Guias grátis de recuperação de arquivos | RecovMe",
@@ -124,9 +124,9 @@ const L = {
     getTitle: "Hol dir RecovMe. Kostenlos.",
     getText: "Keine Testversion, keine Größengrenze, keine Bezahlschranke nach dem Scan. Deine Dateien verlassen nie deinen Computer.",
     mac: "Für Mac herunterladen", win: "Für Windows herunterladen",
-    req: "Mac mit Apple silicon, macOS 11 oder neuer · Windows 10 oder 11, 64 Bit",
+    req: "Mac mit Apple silicon, macOS 11 oder neuer · Windows 10 oder 11, 64 Bit · App auf Englisch",
     more: "Weitere Anleitungen", moreCompare: "Weitere Vergleiche", moreLink: "Alle Anleitungen",
-    foot: "© 2026 Dhan Denvert Asuncion. Kostenlos und Open Source unter der GPL-3.0.",
+    foot: "© 2026 Dhan Denvert Asuncion. Kostenlos und Open Source unter der GPL-3.0-or-later.",
     signing: "Richtlinie zur Code-Signierung", source: "Quellcode auf GitHub", press: "Presse",
     pageNames: { about: "Über RecovMe", privacy: "Datenschutz", terms: "Nutzungsbedingungen" },
     hubTitle: "Kostenlose Anleitungen zur Datenrettung | RecovMe",
@@ -144,9 +144,9 @@ const L = {
     getTitle: "Téléchargez RecovMe. C’est gratuit.",
     getText: "Pas d’essai, pas de limite de taille, rien à payer après l’analyse. Vos fichiers ne quittent jamais votre ordinateur.",
     mac: "Télécharger pour Mac", win: "Télécharger pour Windows",
-    req: "Mac avec puce Apple, macOS 11 ou ultérieur · Windows 10 ou 11, 64 bits",
+    req: "Mac avec puce Apple, macOS 11 ou ultérieur · Windows 10 ou 11, 64 bits · Application en anglais",
     more: "Plus de guides", moreCompare: "Plus de comparatifs", moreLink: "Tous les guides",
-    foot: "© 2026 Dhan Denvert Asuncion. Gratuit et open source sous licence GPL-3.0.",
+    foot: "© 2026 Dhan Denvert Asuncion. Gratuit et open source sous licence GPL-3.0-or-later.",
     signing: "Politique de signature du code", source: "Code source sur GitHub", press: "Presse",
     pageNames: { about: "À propos", privacy: "Confidentialité", terms: "Conditions" },
     hubTitle: "Guides gratuits de récupération de fichiers | RecovMe",
@@ -172,6 +172,12 @@ const ICON_MAC = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true
 const ICON_WIN = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.5 10 4.5v7H3zm8-1.1L21 3v8.5H11zM3 12.5h7v7L3 18.5zm8 0h10V21l-10-1.4z"/></svg>';
 const RELEASES = "https://github.com/trevnedai/recovme/releases/latest";
 
+// Content-Security-Policy of every generated page. They load only /assets/guide.css,
+// /assets/guide.js (which asks GitHub's API for the newest release), images and the
+// manifest from recovme.app; the JSON-LD block is data and never runs. No inline
+// styles or scripts, no fonts (the system's own), no forms.
+const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'";
+
 // Who makes RecovMe, shared by every page's structured data.
 const person = {
   "@type": "Person", "@id": SITE + "/#maker", name: "Dhan Denvert Asuncion",
@@ -194,6 +200,7 @@ function head({ lang, title, desc, canonical, alternates, type, ld }) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="${CSP}">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 <meta name="author" content="Dhan Denvert Asuncion">
@@ -453,8 +460,19 @@ ${getBox("en")}
 // to the English page never slips through untranslated without a warning.
 const homeLangs = LANGS.filter((l) => l === "en" || existsSync(src(`home.${l}.json`)));
 const homeFile = (l) => l === "en" ? out("index.html") : out(l, "index.html");
+// The words of /assets/home.js live in each home page as JSON. A translation that
+// breaks that JSON, or leaves out a word, would break the download buttons and the
+// chance checker, so the build stops instead.
+const homeText = (html, file) => {
+  const m = html.match(/<script type="application\/json" id="home-text">([\s\S]*?)<\/script>/);
+  if (!m) throw new Error(file + ' is missing <script type="application/json" id="home-text">');
+  try { return JSON.parse(m[1]); } catch (e) { throw new Error(`${file}: the home-text JSON is broken (${e.message})`); }
+};
+const shape = (x) => Array.isArray(x) ? x.map(shape) : x && typeof x === "object"
+  ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, shape(v)])) : typeof x;
 {
   const en = readFileSync(out("index.html"), "utf8");
+  const enShape = JSON.stringify(shape(homeText(en, homeFile("en"))));
   for (const lang of homeLangs.filter((l) => l !== "en")) {
     const { pairs } = JSON.parse(readFileSync(src(`home.${lang}.json`), "utf8"));
     let html = en;
@@ -470,6 +488,9 @@ const homeFile = (l) => l === "en" ? out("index.html") : out(l, "index.html");
     if (missing.length) {
       console.warn(`\n${NAMES[lang]} home page: ${missing.length} English snippet(s) not found. Update site-src/home.${lang}.json:`);
       for (const m of missing) console.warn("  - " + m.slice(0, 110));
+    }
+    if (JSON.stringify(shape(homeText(html, homeFile(lang)))) !== enShape) {
+      throw new Error(`${homeFile(lang)}: the home-text JSON doesn't have the same words as the English page`);
     }
     write(homeFile(lang), html);
   }
@@ -545,11 +566,11 @@ ${sitemap.map(([loc, lastmod, alts]) => `  <url>
     .map((g) => `- [${g[lang].h1}](${url(lang, g[lang].slug)}): ${strip(g[lang].card)}`).join("\n");
   write(out("llms.txt"), `# RecovMe
 
-> RecovMe is a free, open-source (GPL-3.0) file and photo recovery app for Mac (Apple silicon, macOS 11 or later) and Windows 10/11. It recovers deleted and formatted photos, videos, music, recordings, CCTV and dashcam footage and documents from SD cards, USB sticks, external drives and PC hard drives, and copies what still survives on Android phones and in iPhone or iPad backups. It has no trial, no size limit and no paywall after the scan, needs no account, and nothing leaves the computer.
+> RecovMe is a free, open-source (GPL-3.0-or-later) file and photo recovery app for Mac (Apple silicon, macOS 11 or later) and Windows 10/11. It recovers deleted and formatted photos, videos, music, recordings, CCTV and dashcam footage and documents from SD cards, USB sticks, external drives and PC hard drives, and copies what still survives on Android phones and in iPhone or iPad backups. It has no trial, no size limit and no paywall after the scan, needs no account, and your files never leave the computer.
 
-Made by Dhan Denvert Asuncion. It runs two open-source recovery engines in one scan: The Sleuth Kit (recently deleted files with their original names) and PhotoRec (480+ file types found by content, even after a format), then sorts the results by type, names photos and videos by the date they were taken and removes duplicates. It only reads the drive it scans and refuses to save onto it.
+Made by Dhan Denvert Asuncion. It runs two open-source recovery engines in one scan: The Sleuth Kit (recently deleted files with their original names, on FAT, exFAT and NTFS drives) and PhotoRec (480+ file types found by content, even after a format), then sorts the results by type, names photos and videos by the date they were taken and removes duplicates. It only reads the drive it scans and refuses to save onto it.
 
-Honest limits: no app can recover files deleted from internal SSDs with TRIM or from an Apple silicon Mac's internal drive (encrypted, wiped by the Mac); on phones only copies that still exist (trash folders, chat apps, previews, backups) can come back; Intel Macs are not supported.
+Honest limits: once TRIM has run, files deleted from internal SSDs are usually gone for any app, and so are files deleted from an Apple silicon Mac's internal drive (encrypted, wiped by the Mac); on phones only copies that still exist (trash folders, chat apps, previews, backups) can come back; Intel Macs are not supported.
 
 ## Download
 

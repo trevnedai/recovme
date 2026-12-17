@@ -3,12 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Informativa sulla privacy | RecovMe</title>
 <meta name="description" content="RecovMe non raccoglie nulla: niente account, statistiche o tracciamento, e i tuoi file non lasciano mai il computer. Questo sito non usa cookie né statistiche.">
 <meta name="author" content="Dhan Denvert Asuncion">
 <link rel="canonical" href="https://recovme.app/it/privacy/">
 <link rel="alternate" hreflang="en" href="https://recovme.app/privacy/">
 <link rel="alternate" hreflang="it" href="https://recovme.app/it/privacy/">
+<link rel="alternate" hreflang="es" href="https://recovme.app/es/privacidad/">
+<link rel="alternate" hreflang="pt" href="https://recovme.app/pt/privacidade/">
+<link rel="alternate" hreflang="de" href="https://recovme.app/de/datenschutz/">
+<link rel="alternate" hreflang="fr" href="https://recovme.app/fr/confidentialite/">
 <link rel="alternate" hreflang="x-default" href="https://recovme.app/privacy/">
 <link rel="icon" href="/assets/favicon.png?v=3" sizes="64x64" type="image/png">
 <link rel="icon" href="/assets/icon-192.png?v=3" sizes="192x192" type="image/png">
@@ -34,7 +39,7 @@
    "description": "RecovMe non raccoglie nulla: niente account, statistiche o tracciamento, e i tuoi file non lasciano mai il computer. Questo sito non usa cookie né statistiche.",
    "url": "https://recovme.app/it/privacy/",
    "inLanguage": "it",
-   "dateModified": "2026-11-11",
+   "dateModified": "2026-12-17",
    "about": {
     "@type": "SoftwareApplication",
     "@id": "https://recovme.app/#app",
@@ -80,7 +85,7 @@
     <nav aria-label="Site">
       <a href="/it/guide/">Guide</a>
       <a href="/it/#questions">Domande</a>
-      <details class="langs"><summary aria-label="Italiano (Lingua)" data-short="IT">Italiano</summary><div><a href="/privacy/" hreflang="en" lang="en">English</a><a href="/es/" hreflang="es" lang="es">Español</a><a href="/pt/" hreflang="pt" lang="pt">Português</a><a href="/de/" hreflang="de" lang="de">Deutsch</a><a href="/fr/" hreflang="fr" lang="fr">Français</a></div></details>
+      <details class="langs"><summary aria-label="Italiano (Lingua)" data-short="IT">Italiano</summary><div><a href="/privacy/" hreflang="en" lang="en">English</a><a href="/es/privacidad/" hreflang="es" lang="es">Español</a><a href="/pt/privacidade/" hreflang="pt" lang="pt">Português</a><a href="/de/datenschutz/" hreflang="de" lang="de">Deutsch</a><a href="/fr/confidentialite/" hreflang="fr" lang="fr">Français</a></div></details>
       <a class="get" href="#download">Scarica</a>
     </nav>
   </div>
@@ -92,7 +97,7 @@
     <div class="head">
       <h1>Informativa sulla privacy</h1>
       
-      <p class="meta"><span>Aggiornata il 11 novembre 2026</span></p>
+      <p class="meta"><span>Aggiornata il 17 dicembre 2026</span></p>
     </div>
     <article>
 <p><strong>In breve:</strong> RecovMe non raccoglie nulla su di te. L’app non ha account, strumenti di analisi né tracciamento, e i tuoi file non lasciano mai il tuo computer. Questo sito non ha cookie, strumenti di analisi né pubblicità.</p>
@@ -101,7 +106,7 @@
 <ul>
   <li><strong>I tuoi file e le tue scansioni</strong> restano sul tuo computer. RecovMe legge l’unità, il telefono o il backup che scegli e salva i risultati in una cartella che scegli tu. Non viene caricato nulla.</li>
   <li><strong>Nessun account, nessuno strumento di analisi, nessuna segnalazione dei crash.</strong> RecovMe non invia dati di utilizzo da nessuna parte.</li>
-  <li><strong>Controllo degli aggiornamenti.</strong> Per avvisarti delle nuove versioni, RecovMe chiede a GitHub se esiste una versione più recente, e la scarica da GitHub quando scegli <em>Update and Restart</em> (Aggiorna e riavvia). GitHub vede questa richiesta, come qualsiasi visita a un sito web. Puoi disattivare il controllo da <em>Check for Updates</em> (Controlla aggiornamenti), in fondo alla barra laterale.</li>
+  <li><strong>Controllo degli aggiornamenti.</strong> Quando RecovMe si apre, chiede a GitHub se esiste una versione più recente, e scarica l’aggiornamento da GitHub solo quando scegli <em>Update and Restart</em> (Aggiorna e riavvia). GitHub riceve il tuo indirizzo IP e i dettagli di questa richiesta, come per qualsiasi visita a un sito web, e nulla sui tuoi file. Per disattivare il controllo, scegli <em>Check for Updates</em> (Controlla aggiornamenti) in fondo alla barra laterale e disattiva <em>Check for updates when RecovMe opens</em> (Controlla gli aggiornamenti all’apertura di RecovMe).</li>
   <li><strong>Telefoni.</strong> I telefoni Android vengono letti tramite il cavo USB collegato al tuo computer. I backup di iPhone e iPad vengono letti sul tuo computer. La password di un backup codificato viene usata solo in memoria durante la scansione e non viene mai salvata.</li>
   <li><strong>Link.</strong> RecovMe apre un sito web (come recovme.app, GitHub o la pagina facoltativa per le donazioni con PayPal) solo quando fai clic su un link che porta lì.</li>
 </ul>
@@ -109,10 +114,13 @@
 <h2>Questo sito</h2>
 <ul>
   <li><strong>Hosting.</strong> recovme.app è ospitato da GitHub Pages. Come qualsiasi servizio di hosting, GitHub può registrare dati tecnici come gli indirizzi IP per far funzionare e proteggere il servizio; vedi l’<a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">informativa sulla privacy di GitHub</a>.</li>
-  <li><strong>Niente cookie, strumenti di analisi o tracker.</strong> Il sito non imposta cookie e non usa strumenti di analisi, pubblicità o widget dei social network. I font vengono forniti direttamente da recovme.app.</li>
-  <li><strong>Pulsanti di download.</strong> Per portarti direttamente al programma di installazione più recente, i pulsanti di download chiedono l’ultima versione all’API pubblica di GitHub, dal tuo browser.</li>
-  <li><strong>Donazioni.</strong> Il pulsante “Offrimi un caffè” e il codice QR aprono PayPal. Lì si applica l’informativa sulla privacy di PayPal. Se fai una donazione, PayPal mi mostra ciò che mostra a chiunque riceva un pagamento (di solito nome, indirizzo email e importo). Lo uso solo per registrare la donazione e ringraziarti, e lo conservo solo per il tempo richiesto dalla legge contabile italiana.</li>
+  <li><strong>Niente cookie, strumenti di analisi o tracker.</strong> Il sito non imposta cookie e non usa strumenti di analisi, pubblicità o widget dei social network. Usa i font del tuo dispositivo e non carica nulla da altri siti, tranne la richiesta a GitHub descritta qui sotto.</li>
+  <li><strong>Pulsanti di download.</strong> Quando si apre una pagina con i pulsanti di download, il tuo browser chiede all’API di GitHub l’ultima versione; GitHub riceve il tuo indirizzo IP e i dati del browser. Così i pulsanti portano direttamente al programma di installazione più recente.</li>
+  <li><strong>Donazioni.</strong> Il pulsante “Offrimi un caffè” e il codice QR aprono PayPal. Lì si applica l’<a href="https://www.paypal.com/it/legalhub/privacy-full" rel="noopener">informativa sulla privacy di PayPal</a>. Se fai una donazione, PayPal mi mostra ciò che mostra a chiunque riceva un pagamento (di solito nome, indirizzo email e importo). Lo uso solo per registrare la donazione e ringraziarti, e lo conservo solo per il tempo richiesto dalla legge contabile italiana.</li>
 </ul>
+
+<h2>Dati fuori dall’UE</h2>
+<p>GitHub (che ospita questo sito, risponde al controllo degli aggiornamenti e fornisce i download) e PayPal (per le donazioni) possono trattare dati negli Stati Uniti. GitHub dichiara di basarsi sull’EU-U.S. Data Privacy Framework e sulle clausole contrattuali tipo della Commissione europea; vedi l’<a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">informativa sulla privacy di GitHub</a>. PayPal dichiara di basarsi su norme vincolanti d’impresa (Binding Corporate Rules), approvate dalle autorità per la protezione dei dati, per i trasferimenti all’interno del gruppo PayPal; vedi l’<a href="https://www.paypal.com/it/legalhub/privacy-full" rel="noopener">informativa sulla privacy di PayPal</a>.</p>
 
 <h2>Chi è responsabile</h2>
 <p>RecovMe e recovme.app sono creati da Dhan Denvert Asuncion (Dcegno), sviluppatore indipendente a Como, che ne è il titolare del trattamento. Contatto: <a href="mailto:support@dcegno.com">support@dcegno.com</a>.</p>
@@ -120,11 +128,12 @@
 <h2>Base giuridica</h2>
 <ul>
   <li><strong>Controllo degli aggiornamenti e pulsanti di download:</strong> legittimo interesse a mantenere l’app sicura e aggiornata (articolo 6(1)(f) del GDPR). Puoi disattivare il controllo degli aggiornamenti.</li>
+  <li><strong>Email a <a href="mailto:support@dcegno.com">support@dcegno.com</a>:</strong> legittimo interesse a risponderti e a gestire l’eventuale seguito (articolo 6(1)(f) del GDPR). Conservo un’email solo per il tempo necessario a questo scopo.</li>
   <li><strong>Dati delle donazioni:</strong> ciò che serve per ricevere il pagamento e tenere le registrazioni richieste dalla legge (articolo 6(1)(b) e (c) del GDPR).</li>
 </ul>
 
 <h2>I tuoi diritti</h2>
-<p>RecovMe e questo sito non raccolgono dati personali, quindi nella maggior parte dei casi non conservo nulla su di te. Quando conservo qualcosa (per esempio la registrazione di una donazione o un’email che mi hai scritto), puoi chiedere di vederlo, correggerlo o cancellarlo, oppure opporti al suo uso, scrivendo a <a href="mailto:support@dcegno.com">support@dcegno.com</a>. Le registrazioni che la legge mi obbliga a conservare vengono cancellate alla fine di quel periodo. Per i dati conservati da GitHub o PayPal, contatta direttamente loro. Puoi anche presentare reclamo al <a href="https://www.garanteprivacy.it" rel="noopener">Garante per la protezione dei dati personali</a> o all’autorità del tuo Paese UE.</p>
+<p>RecovMe e questo sito non raccolgono dati personali, quindi nella maggior parte dei casi non conservo nulla su di te. Quando conservo qualcosa (per esempio la registrazione di una donazione o un’email che mi hai scritto), puoi chiedere di vederlo, correggerlo o cancellarlo, di limitarne l’uso o di opporti al suo uso, oppure, quando si applica, di riceverlo in un formato portabile (portabilità dei dati), scrivendo a <a href="mailto:support@dcegno.com">support@dcegno.com</a>. Le registrazioni che la legge mi obbliga a conservare vengono cancellate alla fine di quel periodo. Per i dati conservati da GitHub o PayPal, contatta direttamente loro. Puoi anche presentare reclamo al <a href="https://www.garanteprivacy.it" rel="noopener">Garante per la protezione dei dati personali</a> o all’autorità del tuo Paese UE.</p>
 
 <h2>Modifiche</h2>
 <p>Posso aggiornare questa informativa. La data in alto indica la versione più recente. Se una modifica è importante, per esempio nuovi tipi di dati o nuovi usi, lo dirò in questa pagina e nelle note di rilascio dell’app prima che si applichi.</p>
@@ -137,14 +146,14 @@
     <a class="btn btn-amber" data-dl="mac" href="https://github.com/trevnedai/recovme/releases/latest"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9-.7 0-1.8-.8-3-.8-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.3.9-1.3 1.3-2.6 1.3-2.6s-2.5-1-2.5-3.8ZM14.1 5.9c.6-.8 1.1-1.8 1-2.9-.9 0-2.1.6-2.7 1.4-.6.7-1.1 1.8-1 2.8 1 .1 2.1-.5 2.7-1.3Z"/></svg>Scarica per Mac</a>
     <a class="btn btn-ghost" data-dl="win" href="https://github.com/trevnedai/recovme/releases/latest"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.5 10 4.5v7H3zm8-1.1L21 3v8.5H11zM3 12.5h7v7L3 18.5zm8 0h10V21l-10-1.4z"/></svg>Scarica per Windows</a>
   </div>
-  <p class="req">Mac con Apple silicon, macOS 11 o successivo · Windows 10 o 11, 64 bit</p>
+  <p class="req">Mac con Apple silicon, macOS 11 o successivo · Windows 10 o 11, 64 bit · App in inglese</p>
 </section>
 
   </div>
 </main>
 <footer class="foot">
   <div class="wrap">
-    <p>© 2026 Dhan Denvert Asuncion. Gratis e open source con licenza GPL-3.0.</p>
+    <p>© 2026 Dhan Denvert Asuncion. Gratis e open source con licenza GPL-3.0-or-later.</p>
     <p><a href="/it/">Home</a> · <a href="/it/guide/">Guide</a> · <a href="/it/chi-sono/">Chi sono</a> · <a href="/it/privacy/">Privacy</a> · <a href="/it/termini/">Termini</a> · <a href="/press/">Stampa</a> · <a href="/code-signing.html">Firma del codice</a> · <a href="https://github.com/trevnedai/recovme" rel="noopener">Codice sorgente su GitHub</a></p>
   </div>
 </footer>

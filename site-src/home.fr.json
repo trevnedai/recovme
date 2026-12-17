@@ -95,7 +95,7 @@
   ],
   [
    "Mac with Apple silicon, macOS 11 or later · Windows 10 or 11, 64-bit",
-   "Mac avec puce Apple, macOS 11 ou ultérieur · Windows 10 ou 11, 64 bits"
+   "Mac avec puce Apple, macOS 11 ou ultérieur · Windows 10 ou 11, 64 bits · Application en anglais"
   ],
   [
    "aria-label=\"RecovMe in short\"",
@@ -110,12 +110,12 @@
    "<b>Plus de 480 types</b><span>Photos, RAW, vidéos, musique, enregistrements, documents, archives.</span>"
   ],
   [
-   "<b>Read-Only</b><span>The drive you scan is never written to.</span>",
-   "<b>Lecture seule</b><span>Rien n’est jamais écrit sur le disque analysé.</span>"
+   "<b>Read-Only</b><span>RecovMe never writes to the drive you scan.</span>",
+   "<b>Lecture seule</b><span>RecovMe n’écrit jamais sur le disque que vous analysez.</span>"
   ],
   [
-   "<b>Open Source</b><span>Every line of code is public (GPL-3.0).</span>",
-   "<b>Open source</b><span>Tout le code est public (GPL-3.0).</span>"
+   "<b>Open Source</b><span>Every line of code is public (GPL-3.0-or-later).</span>",
+   "<b>Open source</b><span>Tout le code est public (GPL-3.0-or-later).</span>"
   ],
   [
    ">Free to Save, Too</h2>",
@@ -158,28 +158,8 @@
    ">Aucune limite</td>"
   ],
   [
-   ">Account or sign-up</th>",
-   ">Compte ou inscription</th>"
-  ],
-  [
-   ">Often required</td>",
-   ">Souvent obligatoire</td>"
-  ],
-  [
-   ">None</td>",
-   ">Aucun</td>"
-  ],
-  [
-   ">Your files</th>",
-   ">Vos fichiers</th>"
-  ],
-  [
-   ">Varies; many collect usage data</td>",
-   ">Variable ; beaucoup collectent des données d’utilisation</td>"
-  ],
-  [
-   ">Never leave your computer</td>",
-   ">Ne quittent jamais votre ordinateur</td>"
+   "Your files never leave your computer: RecovMe has no account, no ads and no tracking.",
+   "Vos fichiers ne quittent jamais votre ordinateur : RecovMe n’a ni compte, ni publicité, ni pistage."
   ],
   [
    ">Can you check the code?</th>",
@@ -194,14 +174,6 @@
    ">Oui, open source sur GitHub</td>"
   ],
   [
-   ">Ads, upsells, bundled software</th>",
-   ">Publicités, offres payantes, logiciels ajoutés</th>"
-  ],
-  [
-   ">Common</td>",
-   ">Fréquents</td>"
-  ],
-  [
    "Donations are optional and change nothing in the app.",
    "Les dons sont facultatifs et ne changent rien dans l’application."
   ],
@@ -214,8 +186,8 @@
    "Il utilise PhotoRec et The Sleuth Kit, deux outils gratuits qu’utilisent aussi les laboratoires de récupération de données, puis trie ce qu’ils trouvent. À la main, ce tri prend des heures."
   ],
   [
-   "<h3>Two Engines in One Scan</h3><p>The Sleuth Kit brings back recently deleted files with their original names and folders. PhotoRec then searches every block of the drive for files recognized by what is inside them, so they come back even after a format.</p>",
-   "<h3>Deux moteurs en une analyse</h3><p>The Sleuth Kit récupère les fichiers supprimés récemment avec leurs noms et dossiers d’origine. Ensuite, PhotoRec parcourt chaque bloc du disque à la recherche de fichiers reconnus par leur contenu, qui reviennent donc même après un formatage.</p>"
+   "<h3>Two Engines in One Scan</h3><p>The Sleuth Kit brings back recently deleted files with their original names and folders, on FAT, exFAT and NTFS drives (most cards, USB sticks and Windows drives). PhotoRec then searches every block of the drive for files recognized by what is inside them, so they come back even after a format.</p>",
+   "<h3>Deux moteurs en une analyse</h3><p>The Sleuth Kit récupère les fichiers supprimés récemment avec leurs noms et dossiers d’origine, sur les disques FAT, exFAT et NTFS (la plupart des cartes, clés USB et disques Windows). Ensuite, PhotoRec parcourt chaque bloc du disque à la recherche de fichiers reconnus par leur contenu, qui reviennent donc même après un formatage.</p>"
   ],
   [
    "<h3>Sorted for You</h3><p>Results are filed by type. Photos and videos are named and sorted by the date they were taken, and keep that date on your computer. Duplicates are removed and tiny thumbnails are set aside.</p>",
@@ -234,8 +206,8 @@
    "<h3>Honnête sur vos chances</h3><p>Les SSD et les Mac récents effacent eux-mêmes les fichiers supprimés. RecovMe vous le dit dès le départ et signale les fichiers que le disque a déjà effacés, au lieu de vous vendre de faux espoirs.</p>"
   ],
   [
-   "<h3>Nothing Leaves Your Computer</h3><p>There is no account and no cloud, and the app never sends anything about your files. The Mac app is signed and checked by Apple, and anyone can read the source code.</p>",
-   "<h3>Rien ne quitte votre ordinateur</h3><p>Pas de compte, pas de cloud, et l’application n’envoie jamais rien sur vos fichiers. L’application Mac est signée et vérifiée par Apple, et tout le monde peut lire le code source.</p>"
+   "<h3>Your Files Never Leave Your Computer</h3><p>There is no account and no cloud, and the app never sends anything about your files. The Mac app is signed and checked by Apple, and anyone can read the source code.</p>",
+   "<h3>Vos fichiers ne quittent jamais votre ordinateur</h3><p>Pas de compte, pas de cloud, et l’application n’envoie jamais rien sur vos fichiers. L’application Mac est signée et vérifiée par Apple, et tout le monde peut lire le code source.</p>"
   ],
   [
    ">What Are Your Chances?</h2>",
@@ -310,20 +282,20 @@
    "Arrêtez de prendre des photos avec cette carte. Lancez un Smart Scan et enregistrez les résultats sur votre ordinateur."
   ],
   [
-   "label: \"Good Chance\"",
-   "label: \"Bonnes chances\""
+   "\"high\": \"Good Chance\"",
+   "\"high\": \"Bonnes chances\""
   ],
   [
-   "label: \"It Depends\"",
-   "label: \"Ça dépend\""
+   "\"mid\": \"It Depends\"",
+   "\"mid\": \"Ça dépend\""
   ],
   [
-   "label: \"Low Chance\"",
-   "label: \"Faibles chances\""
+   "\"low\": \"Low Chance\"",
+   "\"low\": \"Faibles chances\""
   ],
   [
-   "label: \"Stop. Don't Scan It.\"",
-   "label: \"Stop. Ne l’analysez pas.\""
+   "\"stop\": \"Stop. Don't Scan It.\"",
+   "\"stop\": \"Stop. Ne l’analysez pas.\""
   ],
   [
    "A drive that clicks, disappears or isn't detected is failing physically. Running any software on it can make it worse.",
@@ -350,32 +322,20 @@
    "Ne formatez pas ${what}. Lancez un Deep Scan, qui analyse tout le disque par défaut."
   ],
   [
-   "FORMAT_OK(\"card\")",
-   "FORMAT_OK(\"la carte\")"
+   "\"card\": \"card\"",
+   "\"card\": \"la carte\""
   ],
   [
-   "RAW_OK(\"card\")",
-   "RAW_OK(\"la carte\")"
+   "\"stick\": \"stick\"",
+   "\"stick\": \"la clé\""
   ],
   [
-   "FORMAT_OK(\"stick\")",
-   "FORMAT_OK(\"la clé\")"
+   "\"drive\": \"drive\"",
+   "\"drive\": \"le disque\""
   ],
   [
-   "RAW_OK(\"stick\")",
-   "RAW_OK(\"la clé\")"
-  ],
-  [
-   "FORMAT_OK(\"drive\")",
-   "FORMAT_OK(\"le disque\")"
-  ],
-  [
-   "RAW_OK(\"drive\")",
-   "RAW_OK(\"le disque\")"
-  ],
-  [
-   "RAW_OK(\"SSD\")",
-   "RAW_OK(\"le SSD\")"
+   "\"ssd\": \"SSD\"",
+   "\"ssd\": \"le SSD\""
   ],
   [
    "USB sticks keep deleted files until new data is written over them.",
@@ -470,8 +430,8 @@
    "${name} : bientôt disponible"
   ],
   [
-   "`Version ${ver} · ",
-   "`Version ${ver} ·"
+   "\"version\": \"Version ${ver} · \"",
+   "\"version\": \"Version ${ver} · \""
   ],
   [
    ">Three Screens, Start to Finish</h2>",
@@ -662,8 +622,8 @@
    "<summary>Est-il sûr de l’installer ?</summary>"
   ],
   [
-   "The Mac app is signed with an Apple Developer ID and checked by Apple (notarized), so it opens without warnings. The Windows version isn't signed yet, so Windows may show a blue SmartScreen window: choose More info and then Run anyway. Windows code signing is provided free by SignPath.io, with a certificate by SignPath Foundation. The full source code is public on GitHub. See the <a href=\"code-signing.html\">code signing policy</a>.",
-   "L’application Mac est signée avec un Apple Developer ID et vérifiée par Apple (notarisée) : elle s’ouvre sans avertissement. La version Windows n’est pas encore signée, Windows peut donc afficher une fenêtre bleue SmartScreen : choisissez Informations complémentaires, puis Exécuter quand même. La signature du code pour Windows est offerte gratuitement par SignPath.io, avec un certificat de la SignPath Foundation. Tout le code source est public sur GitHub. Voir la <a href=\"code-signing.html\">politique de signature du code</a> (en anglais)."
+   "The Mac app is signed with an Apple Developer ID and checked by Apple (notarized); macOS asks once to confirm you want to open it. The Windows installer isn't code-signed yet; RecovMe has applied to the SignPath Foundation's free program. Until then, Windows may show a blue SmartScreen window: choose More info and then Run anyway. The full source code is public on GitHub. See the <a href=\"code-signing.html\">code signing policy</a>.",
+   "L’application Mac est signée avec un Apple Developer ID et vérifiée par Apple (notarisée) ; macOS vous demande une fois de confirmer que vous voulez l’ouvrir. Le programme d’installation Windows n’est pas encore signé ; RecovMe a demandé à rejoindre le programme gratuit de la SignPath Foundation. En attendant, Windows peut afficher une fenêtre bleue SmartScreen : choisissez Informations complémentaires, puis Exécuter quand même. Tout le code source est public sur GitHub. Voir la <a href=\"code-signing.html\">politique de signature du code</a> (en anglais)."
   ],
   [
    "<summary>The card was formatted. Is it too late?</summary>",
@@ -722,24 +682,12 @@
    ">Signaler un problème</a>"
   ],
   [
-   "© 2026 Dhan Denvert Asuncion. Free and open source under GPL-3.0. Recovery engines:",
-   "© 2026 Dhan Denvert Asuncion. Gratuit et open source sous licence GPL-3.0. Moteurs de récupération :"
-  ],
-  [
-   "</a> by CGSecurity and <a",
-   "</a> de CGSecurity et <a"
-  ],
-  [
-   ". Free code signing for Windows provided by <a",
-   ". Signature du code pour Windows offerte gratuitement par <a"
-  ],
-  [
-   "</a>, certificate by <a",
-   "</a>, certificat de la <a"
+   "<p class=\"credits\">© 2026 Dhan Denvert Asuncion. Free and open source under GPL-3.0-or-later. Recovery engines: <a href=\"https://www.cgsecurity.org/wiki/PhotoRec\" target=\"_blank\" rel=\"noopener\">PhotoRec</a> by CGSecurity and <a href=\"https://www.sleuthkit.org\" target=\"_blank\" rel=\"noopener\">The Sleuth Kit</a>, plus <a href=\"https://developer.android.com/tools/releases/platform-tools\" target=\"_blank\" rel=\"noopener\">adb</a> (Android SDK Platform-Tools, Apache-2.0) for Android phones.</p>",
+   "<p class=\"credits\">© 2026 Dhan Denvert Asuncion. Gratuit et open source sous licence GPL-3.0-or-later. Moteurs de récupération : <a href=\"https://www.cgsecurity.org/wiki/PhotoRec\" target=\"_blank\" rel=\"noopener\">PhotoRec</a> de CGSecurity et <a href=\"https://www.sleuthkit.org\" target=\"_blank\" rel=\"noopener\">The Sleuth Kit</a>, plus <a href=\"https://developer.android.com/tools/releases/platform-tools\" target=\"_blank\" rel=\"noopener\">adb</a> (Android SDK Platform-Tools, Apache-2.0) pour les téléphones Android.</p>"
   ],
   [
    "<p><a href=\"/guides/\">Guides</a> · <a href=\"/it/\" hreflang=\"it\" lang=\"it\">Italiano</a> · <a href=\"/about/\">About</a> · <a href=\"/privacy/\">Privacy</a> · <a href=\"/terms/\">Terms</a> · <a href=\"/press/\">Press</a> · <a href=\"code-signing.html\">Code Signing Policy</a>",
-   "<p><a href=\"/fr/guides/\">Guides</a> · <a href=\"/about/\" hreflang=\"en\">À propos</a> · <a href=\"/privacy/\" hreflang=\"en\">Confidentialité</a> · <a href=\"/terms/\" hreflang=\"en\">Conditions</a> · <a href=\"/press/\">Presse</a> · <a href=\"code-signing.html\">Politique de signature du code</a>"
+   "<p><a href=\"/fr/guides/\">Guides</a> · <a href=\"/fr/a-propos/\">À propos</a> · <a href=\"/fr/confidentialite/\">Confidentialité</a> · <a href=\"/fr/conditions/\">Conditions</a> · <a href=\"/press/\">Presse</a> · <a href=\"code-signing.html\">Politique de signature du code</a>"
   ],
   [
    "<a href=\"/guides/recover-deleted-photos-android/\"><h3>Deleted Photos on Android</h3><p>Trash folders, chat apps and previews often still hold them. No root needed.</p><span class=\"go\">Read the guide →</span></a>",
@@ -763,7 +711,7 @@
   ],
   [
    "<a class=\"btn btn-line\" href=\"/about/\">About RecovMe</a>",
-   "<a class=\"btn btn-line\" href=\"/about/\" hreflang=\"en\">À propos de RecovMe</a>"
+   "<a class=\"btn btn-line\" href=\"/fr/a-propos/\">À propos de RecovMe</a>"
   ]
  ]
 }

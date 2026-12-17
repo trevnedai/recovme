@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Code Signing Policy — RecovMe</title>
-<meta name="description" content="How RecovMe's Mac and Windows downloads are signed, who can release them, and RecovMe's privacy commitment.">
+<meta name="description" content="How RecovMe's downloads are built, which ones are signed, who can release them, and RecovMe's privacy commitment.">
 <link rel="canonical" href="https://recovme.app/code-signing.html">
 <link rel="icon" href="/assets/favicon.png?v=3" sizes="64x64" type="image/png">
 <link rel="icon" href="/assets/icon-192.png?v=3" sizes="192x192" type="image/png">
@@ -48,18 +49,17 @@ li + li { margin-top: 6px; }
 <header class="top"><div class="wrap"><a class="brand" href="./"><img src="assets/icon-256.png?v=3" alt="">RecovMe</a></div></header>
 <main class="wrap">
   <h1>Code Signing Policy</h1>
-  <p class="lede">Every RecovMe download is built automatically from the public source code on GitHub and signed, so your computer can check that it really comes from RecovMe and hasn't been changed.</p>
+  <p class="lede">Every download is built by GitHub Actions from the public source. The Mac app is signed and notarized; Windows installers will be signed once SignPath approves RecovMe.</p>
 
   <section>
     <h2>Windows</h2>
-    <p>Free code signing provided by <a href="https://signpath.io" rel="noopener">SignPath.io</a>, certificate by <a href="https://signpath.org" rel="noopener">SignPath Foundation</a>.</p>
-    <p class="muted"><b>Status:</b> RecovMe has applied to the SignPath Foundation program. Windows releases are signed as soon as the application is approved.</p>
-    <p class="muted">Only installers built by RecovMe's public GitHub Actions workflow from the <a href="https://github.com/trevnedai/recovme" rel="noopener">trevnedai/recovme</a> repository are submitted for signing, and each release is approved by hand before it is signed.</p>
+    <p><b>Status:</b> The Windows installer isn't code-signed yet, so Windows may show a SmartScreen notice. RecovMe has applied to the <a href="https://signpath.org" rel="noopener">SignPath Foundation</a>'s free program for open-source projects. Windows releases will be signed once the application is approved.</p>
+    <p class="muted">Once signing starts, only installers built by RecovMe's public GitHub Actions workflow from the <a href="https://github.com/trevnedai/recovme" rel="noopener">trevnedai/recovme</a> repository will be submitted for signing, and each release will be approved by hand before it is signed.</p>
   </section>
 
   <section>
     <h2>Mac</h2>
-    <p>The Mac app is signed with an Apple Developer ID and notarized by Apple, so macOS confirms it before it opens.</p>
+    <p>The Mac app is signed with an Apple Developer ID and notarized by Apple. macOS asks once to confirm you want to open it.</p>
   </section>
 
   <section>
@@ -73,13 +73,13 @@ li + li { margin-top: 6px; }
 
   <section id="privacy">
     <h2>Privacy</h2>
-    <p>This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it.</p>
+    <p>The only automatic connection is an update check: when RecovMe opens it asks GitHub whether a newer version exists. It sends nothing about you or your files; you can turn it off in the app with the setting “Check for updates when RecovMe opens”.</p>
     <p class="muted">RecovMe has no account, no analytics and no tracking. The scan and the recovered files stay on your computer. The app only opens a web page (such as the optional PayPal donation page or the GitHub project) when you click a link to it.</p>
   </section>
 
   <section>
     <h2>Included Components</h2>
-    <p>RecovMe bundles two open-source recovery engines, distributed unchanged under their own licenses: <a href="https://www.cgsecurity.org/wiki/PhotoRec" rel="noopener">PhotoRec</a> by CGSecurity (GPL) and <a href="https://www.sleuthkit.org" rel="noopener">The Sleuth Kit</a>.</p>
+    <p>RecovMe bundles open-source tools, distributed unchanged under their own licenses: the recovery engines <a href="https://www.cgsecurity.org/wiki/PhotoRec" rel="noopener">PhotoRec</a> by CGSecurity (GPL-2.0-or-later) and <a href="https://www.sleuthkit.org" rel="noopener">The Sleuth Kit</a>, and <a href="https://developer.android.com/tools/releases/platform-tools" rel="noopener">adb</a> from Android SDK Platform-Tools (Apache-2.0), which reads Android phones.</p>
   </section>
 
   <a class="back" href="./">← Back to RecovMe</a>

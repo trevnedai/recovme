@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self'; connect-src https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <title>RecovMe: Recupero file e foto gratis per Mac e Windows</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="RecovMe recupera foto, video, riprese di telecamere e documenti cancellati o formattati da schede SD, chiavette USB e hard disk. Gratis al 100% per Mac e Windows.">
@@ -143,7 +144,7 @@
      "name": "È sicuro da installare?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "L’app per Mac è firmata con un Apple Developer ID e verificata da Apple (notarizzata), quindi si apre senza avvisi. La versione per Windows non è ancora firmata, quindi Windows potrebbe mostrare una finestra blu di SmartScreen: scegli Ulteriori informazioni e poi Esegui comunque. La firma del codice per Windows è offerta gratuitamente da SignPath.io, con un certificato di SignPath Foundation. Tutto il codice sorgente è pubblico su GitHub. Vedi la politica di firma del codice (in inglese)."
+      "text": "L’app per Mac è firmata con un Apple Developer ID e verificata da Apple (notarizzata); macOS ti chiede una volta di confermare che vuoi aprirla. Il programma di installazione per Windows non ha ancora la firma del codice; RecovMe ha fatto domanda per il programma gratuito della SignPath Foundation. Fino ad allora, Windows potrebbe mostrare una finestra blu di SmartScreen: scegli Ulteriori informazioni e poi Esegui comunque. Tutto il codice sorgente è pubblico su GitHub. Vedi la politica di firma del codice (in inglese)."
      }
     },
     {
@@ -502,7 +503,7 @@ html[lang="en"] .hero h1 { font-size: clamp(40px, 4.8vw, 72px); }
             Scarica per Windows
           </a>
         </div>
-        <p class="req">Mac con Apple silicon, macOS 11 o successivo · Windows 10 o 11, 64 bit</p>
+        <p class="req">Mac con Apple silicon, macOS 11 o successivo · Windows 10 o 11, 64 bit · App in inglese</p>
       </div>
       <div class="hero-art"><img src="/assets/app-scan.webp" width="2240" height="1560" fetchpriority="high" alt="La scansione in corso con la percentuale, il tempo rimanente e le foto che compaiono man mano."></div>
     </div>
@@ -511,8 +512,8 @@ html[lang="en"] .hero h1 { font-size: clamp(40px, 4.8vw, 72px); }
     <div class="wrap">
       <div><b>Gratis al 100%</b><span>Ogni file che trova puoi salvarlo. Nessun limite di dimensione, niente da pagare alla fine.</span></div>
       <div><b>480+ tipi di file</b><span>Foto, RAW, video, musica, registrazioni, documenti, archivi.</span></div>
-      <div><b>Sola lettura</b><span>Sul disco che analizzi non viene mai scritto nulla.</span></div>
-      <div><b>Open source</b><span>Ogni riga di codice è pubblica (GPL-3.0).</span></div>
+      <div><b>Sola lettura</b><span>RecovMe non scrive mai sul disco che analizzi.</span></div>
+      <div><b>Open source</b><span>Ogni riga di codice è pubblica (GPL-3.0-or-later).</span></div>
     </div>
   </section>
 
@@ -528,12 +529,10 @@ html[lang="en"] .hero h1 { font-size: clamp(40px, 4.8vw, 72px); }
           <tbody>
             <tr><th scope="row">Salvare i file trovati</th><td class="them">Prima paghi, di solito una licenza o un abbonamento annuale</td><td class="us">Gratis, sempre</td></tr>
             <tr><th scope="row">Quanto puoi recuperare</th><td class="them">Limite gratuito da 100 MB a 2 GB</td><td class="us">Nessun limite</td></tr>
-            <tr><th scope="row">Account o registrazione</th><td class="them">Spesso obbligatori</td><td class="us">Nessuno</td></tr>
-            <tr><th scope="row">I tuoi file</th><td class="them">Dipende; molti raccolgono dati d’uso</td><td class="us">Non lasciano mai il computer</td></tr>
             <tr><th scope="row">Puoi controllare il codice?</th><td class="them">No, codice chiuso</td><td class="us">Sì, open source su GitHub</td></tr>
-            <tr><th scope="row">Pubblicità, offerte a pagamento, software aggiuntivo</th><td class="them">Frequenti</td><td class="us">Nessuno</td></tr>
           </tbody>
         </table>
+        <p class="fine">I tuoi file non lasciano mai il computer: RecovMe non ha account, pubblicità né tracciamento.</p>
         <p class="fine">Le donazioni sono facoltative e non cambiano nulla nell’app.</p>
       </div>
     </div>
@@ -544,12 +543,12 @@ html[lang="en"] .hero h1 { font-size: clamp(40px, 4.8vw, 72px); }
       <h2 id="diff-title">Cosa fa di diverso</h2>
       <p class="lead2">Usa PhotoRec e The Sleuth Kit, due strumenti gratuiti usati anche dai laboratori di recupero dati, poi mette in ordine ciò che trovano. A mano, quel riordino richiede ore.</p>
       <div class="cards">
-        <article><h3>Due motori in una scansione</h3><p>The Sleuth Kit recupera i file cancellati di recente con il nome e le cartelle originali. Poi PhotoRec cerca in ogni blocco del disco i file riconosciuti dal loro contenuto, così tornano anche dopo una formattazione.</p></article>
+        <article><h3>Due motori in una scansione</h3><p>The Sleuth Kit recupera i file cancellati di recente con il nome e le cartelle originali, sulle unità FAT, exFAT e NTFS (la maggior parte delle schede, delle chiavette USB e dei dischi Windows). Poi PhotoRec cerca in ogni blocco del disco i file riconosciuti dal loro contenuto, così tornano anche dopo una formattazione.</p></article>
         <article><h3>Già in ordine</h3><p>I risultati sono divisi per tipo. Foto e video vengono rinominati e ordinati per data di scatto, e mantengono quella data sul computer. I duplicati vengono rimossi e le miniature minuscole messe da parte.</p></article>
         <article><h3>Pensato per le schede delle telecamere</h3><p>Telecamere di sorveglianza e dashcam riempiono le schede di file di registrazione. RecovMe cerca in tutta la scheda di default, poi esclude i file mai cancellati, così ottieni solo ciò che avevi perso.</p></article>
         <article><h3>Sicuro per il tuo disco</h3><p>Legge soltanto il disco che analizzi e non ci salva sopra. Su Mac può smontare il disco durante la scansione, così nient’altro può scriverci.</p></article>
         <article><h3>Onesto sulle probabilità</h3><p>Gli SSD e i Mac moderni cancellano da soli i file eliminati. RecovMe te lo dice subito e segnala i file che il disco ha già cancellato, invece di venderti false speranze.</p></article>
-        <article><h3>Niente lascia il tuo computer</h3><p>Non serve un account, non c’è cloud e l’app non invia mai nulla sui tuoi file. L’app per Mac è firmata e verificata da Apple, e chiunque può leggere il codice sorgente.</p></article>
+        <article><h3>I tuoi file non lasciano mai il computer</h3><p>Non serve un account, non c’è cloud e l’app non invia mai nulla sui tuoi file. L’app per Mac è firmata e verificata da Apple, e chiunque può leggere il codice sorgente.</p></article>
       </div>
     </div>
   </section>
@@ -709,7 +708,7 @@ html[lang="en"] .hero h1 { font-size: clamp(40px, 4.8vw, 72px); }
         </details>
         <details>
           <summary>È sicuro da installare?</summary>
-          <p>L’app per Mac è firmata con un Apple Developer ID e verificata da Apple (notarizzata), quindi si apre senza avvisi. La versione per Windows non è ancora firmata, quindi Windows potrebbe mostrare una finestra blu di SmartScreen: scegli Ulteriori informazioni e poi Esegui comunque. La firma del codice per Windows è offerta gratuitamente da SignPath.io, con un certificato di SignPath Foundation. Tutto il codice sorgente è pubblico su GitHub. Vedi la <a href="/code-signing.html">politica di firma del codice</a> (in inglese).</p>
+          <p>L’app per Mac è firmata con un Apple Developer ID e verificata da Apple (notarizzata); macOS ti chiede una volta di confermare che vuoi aprirla. Il programma di installazione per Windows non ha ancora la firma del codice; RecovMe ha fatto domanda per il programma gratuito della SignPath Foundation. Fino ad allora, Windows potrebbe mostrare una finestra blu di SmartScreen: scegli Ulteriori informazioni e poi Esegui comunque. Tutto il codice sorgente è pubblico su GitHub. Vedi la <a href="/code-signing.html">politica di firma del codice</a> (in inglese).</p>
         </details>
         <details>
           <summary>La scheda è stata formattata. È troppo tardi?</summary>
@@ -759,124 +758,48 @@ html[lang="en"] .hero h1 { font-size: clamp(40px, 4.8vw, 72px); }
   <div class="wrap">
     <div class="big"><img src="/assets/icon-256.png?v=3" alt="">RecovMe</div>
     <div class="row">
-      <p class="credits">© 2026 Dhan Denvert Asuncion. Gratis e open source con licenza GPL-3.0. Motori di recupero: <a href="https://www.cgsecurity.org/wiki/PhotoRec" target="_blank" rel="noopener">PhotoRec</a> di CGSecurity e <a href="https://www.sleuthkit.org" target="_blank" rel="noopener">The Sleuth Kit</a>. Firma del codice per Windows offerta gratuitamente da <a href="https://signpath.io" target="_blank" rel="noopener">SignPath.io</a>, certificato di <a href="https://signpath.org" target="_blank" rel="noopener">SignPath Foundation</a>.</p>
+      <p class="credits">© 2026 Dhan Denvert Asuncion. Gratis e open source con licenza GPL-3.0-or-later. Motori di recupero: <a href="https://www.cgsecurity.org/wiki/PhotoRec" target="_blank" rel="noopener">PhotoRec</a> di CGSecurity e <a href="https://www.sleuthkit.org" target="_blank" rel="noopener">The Sleuth Kit</a>, più <a href="https://developer.android.com/tools/releases/platform-tools" target="_blank" rel="noopener">adb</a> (Android SDK Platform-Tools, Apache-2.0) per i telefoni Android.</p>
       <p><a href="/it/guide/">Guide</a> · <a href="/" hreflang="en" lang="en">English</a> · <a href="/it/chi-sono/">Chi sono</a> · <a href="/it/privacy/">Privacy</a> · <a href="/it/termini/">Termini</a> · <a href="/press/">Stampa</a> · <a href="/code-signing.html">Politica di firma del codice</a> · <a href="https://github.com/trevnedai/recovme" target="_blank" rel="noopener">Codice sorgente su GitHub</a></p>
       <p class="langs"><!--langs--><a href="/" hreflang="en" lang="en">English</a> · <b>Italiano</b> · <a href="/es/" hreflang="es" lang="es">Español</a> · <a href="/pt/" hreflang="pt" lang="pt">Português</a> · <a href="/de/" hreflang="de" lang="de">Deutsch</a> · <a href="/fr/" hreflang="fr" lang="fr">Français</a><!--/langs--></p>
     </div>
   </div>
 </footer>
 
-<script>
-(() => {
-  // Highlight the download that matches this computer.
-  const ua = navigator.userAgent || "";
-  const mac = document.getElementById("dl-mac"), win = document.getElementById("dl-win");
-  if (/Windows/i.test(ua)) {
-    mac.classList.replace("btn-amber", "btn-ghost");
-    win.classList.replace("btn-ghost", "btn-amber");
-    win.parentNode.insertBefore(win, mac);
-  }
-
-  // Point the buttons straight at the newest installers. If nothing has been
-  // released yet, say so instead of sending people to an empty page. On any
-  // other error the buttons keep linking to the releases page.
-  const label = (btn, text) => { btn.lastChild.textContent = " " + text; };
-  fetch("https://api.github.com/repos/trevnedai/recovme/releases/latest", { headers: { Accept: "application/vnd.github+json" } })
-    .then((r) => (r.status === 404 ? null : r.ok ? r.json() : Promise.reject(r.status)))
-    .then((rel) => {
-      if (!rel) {
-        for (const [btn, name] of [[mac, "Mac"], [win, "Windows"]]) {
-          btn.removeAttribute("href");
-          btn.setAttribute("aria-disabled", "true");
-          label(btn, `${name}: in arrivo`);
-        }
-        return;
-      }
-      const find = (re) => (rel.assets || []).find((a) => re.test(a.name));
-      const dmg = find(/\.dmg$/i);
-      const exe = find(/setup\.exe$/i) || find(/\.exe$/i);
-      const soon = (btn, name) => {
-        btn.removeAttribute("href");
-        btn.setAttribute("aria-disabled", "true");
-        label(btn, `${name}: in arrivo`);
-      };
-      if (dmg) mac.href = dmg.browser_download_url; else soon(mac, "Mac");
-      if (exe) win.href = exe.browser_download_url; else soon(win, "Windows");
-      const ver = (rel.tag_name || "").replace(/^v/, "");
-      const req = document.querySelector(".req");
-      if (ver && req) req.textContent = `Versione ${ver} · ${req.textContent}`;
-    })
-    .catch(() => {});
-
-  // Honest chance checker.
-  const V = {
-    good: (why, todo) => ({ level: "high", label: "Buone probabilità", why, todo }),
-    mid: (why, todo) => ({ level: "mid", label: "Dipende", why, todo }),
-    low: (why, todo) => ({ level: "low", label: "Probabilità basse", why, todo }),
-    stop: (why, todo) => ({ level: "stop", label: "Fermati. Non analizzarlo.", why, todo }),
-  };
-  const STOP = V.stop(
-    "Un disco che fa clic, scompare o non viene rilevato si sta guastando fisicamente. Usare qualsiasi programma può peggiorare le cose.",
-    "Scollegalo e lascialo spento. Per i file davvero importanti, la scelta sicura è un laboratorio di recupero dati."
-  );
-  const FORMAT_OK = (what) => V.good(
-    "Una formattazione veloce cancella solo l’indice. Foto e file di solito restano finché non ne vengono salvati di nuovi sopra.",
-    `Smetti di usare ${what}. Esegui una Deep Scan, che di default cerca in tutto il disco. I nomi possono andare persi, ma foto e video tornano rinominati per data.`
-  );
-  const RAW_OK = (what) => V.good(
-    "Quando un disco risulta vuoto o chiede di essere formattato, il suo indice è danneggiato ma di solito i file sono ancora lì.",
-    `Non formattare ${what}. Esegui una Deep Scan, che di default cerca in tutto il disco.`
-  );
-  const table = {
-    sd: {
-      del: V.good("Fotocamere e lettori di schede non cancellano davvero i file eliminati, quindi restano sulla scheda finché non viene salvato qualcosa di nuovo sopra.", "Smetti di scattare foto con quella scheda. Esegui una Smart Scan e salva i risultati sul computer."),
-      fmt: FORMAT_OK("la scheda"), raw: RAW_OK("la scheda"),
-    },
-    usb: {
-      del: V.good("Le chiavette USB conservano i file cancellati finché non vengono scritti nuovi dati sopra.", "Non copiare nulla sulla chiavetta. Esegui una Smart Scan e salva i risultati sul computer."),
-      fmt: FORMAT_OK("la chiavetta"), raw: RAW_OK("la chiavetta"),
-    },
-    hdd: {
-      del: V.good("Gli hard disk lasciano al loro posto i file cancellati finché lo spazio non viene riusato.", "Smetti di salvare sul disco. Esegui una Smart Scan e salva i risultati su un altro disco."),
-      fmt: FORMAT_OK("il disco"), raw: RAW_OK("il disco"),
-    },
-    pchdd: {
-      del: V.good("Gli hard disk lasciano al loro posto i file cancellati, ma un computer acceso continua a scrivere sul proprio disco.", "Controlla prima il Cestino. Poi collega il disco a un altro computer, oppure avvia subito la scansione e salva i risultati su un disco USB."),
-      fmt: FORMAT_OK("il disco"), raw: RAW_OK("il disco"),
-    },
-    essd: {
-      del: V.mid("Alcuni SSD esterni cancellano i file eliminati in pochi minuti, altri li conservano. Dipende dal formato e dal box: quelli formattati in exFAT di solito li conservano.", "Scollegalo subito e non aprirlo più prima della scansione. Poi esegui una Smart Scan."),
-      fmt: V.mid("Formattare un SSD esterno può anche dirgli di cancellare i vecchi dati. Quelli formattati in exFAT spesso li conservano.", "Analizzalo prima di usarlo di nuovo."),
-      raw: RAW_OK("l’SSD"),
-    },
-    pcssd: {
-      del: V.low("Windows dice agli SSD interni di cancellare i file eliminati, di solito nel giro di secondi o minuti. I nomi possono sopravvivere, ma il contenuto raramente.", "Controlla prima il Cestino, Versioni precedenti (clic destro sulla cartella) e OneDrive. RecovMe può comunque provare e ti dirà quali file sono vuoti."),
-      fmt: V.low("Formattare un SSD interno di solito ne cancella subito il contenuto.", "I backup e le copie nel cloud sono l’unica strada realistica."),
-      raw: V.mid("Se l’SSD ha perso la partizione, i dati potrebbero essere intatti perché niente ha detto al disco di cancellarli.", "Non inizializzarlo e non formattarlo. Esegui una Deep Scan."),
-    },
-    mac: {
-      del: V.low("Ogni Mac con Apple silicon cifra il proprio disco e cancella da solo i file eliminati, quindi nessuna app può recuperarli con una scansione.", "Controlla Eliminati di recente, il Cestino, Time Machine e iCloud. Se Time Machine è attivo, il Mac conserva anche istantanee locali delle ultime 24 ore circa, anche quando il disco di backup non è collegato."),
-      fmt: V.stop("Inizializzare un Mac distrugge la sua chiave di cifratura, quindi nessuno può più leggere i vecchi dati.", "Solo un backup può riportare indietro quei file: Time Machine o iCloud."),
-      raw: V.low("Il disco interno del Mac è cifrato, quindi la scansione non può trovare i file cancellati.", "Usa Time Machine o iCloud. Se il Mac non si avvia, un Apple Store può aiutarti prima che venga cancellato qualcosa."),
-    },
-  };
-
-  const level = document.getElementById("v-level"), why = document.getElementById("v-why"), todo = document.getElementById("v-todo");
-  const box = document.getElementById("verdict");
-  const form = document.getElementById("checker");
-  function update() {
-    const dev = form.querySelector('input[name="dev"]:checked').value;
-    const what = form.querySelector('input[name="what"]:checked').value;
-    const v = what === "dead" ? STOP : table[dev][what];
-    box.dataset.level = v.level;
-    level.textContent = v.label;
-    why.textContent = v.why;
-    todo.textContent = v.todo;
-  }
-  form.addEventListener("change", update);
-  form.addEventListener("submit", (e) => e.preventDefault());
-  update();
-})();
+<script type="application/json" id="home-text">
+{
+ "soon": "${name}: in arrivo",
+ "version": "Versione ${ver} · ",
+ "levels": {
+  "high": "Buone probabilità",
+  "mid": "Dipende",
+  "low": "Probabilità basse",
+  "stop": "Fermati. Non analizzarlo."
+ },
+ "what": {
+  "card": "la scheda",
+  "stick": "la chiavetta",
+  "drive": "il disco",
+  "ssd": "l’SSD"
+ },
+ "verdicts": {
+  "dead": ["Un disco che fa clic, scompare o non viene rilevato si sta guastando fisicamente. Usare qualsiasi programma può peggiorare le cose.", "Scollegalo e lascialo spento. Per i file davvero importanti, la scelta sicura è un laboratorio di recupero dati."],
+  "formatOk": ["Una formattazione veloce cancella solo l’indice. Foto e file di solito restano finché non ne vengono salvati di nuovi sopra.", "Smetti di usare ${what}. Esegui una Deep Scan, che di default cerca in tutto il disco. I nomi possono andare persi, ma foto e video tornano rinominati per data."],
+  "rawOk": ["Quando un disco risulta vuoto o chiede di essere formattato, il suo indice è danneggiato ma di solito i file sono ancora lì.", "Non formattare ${what}. Esegui una Deep Scan, che di default cerca in tutto il disco."],
+  "sd.del": ["Fotocamere e lettori di schede non cancellano davvero i file eliminati, quindi restano sulla scheda finché non viene salvato qualcosa di nuovo sopra.", "Smetti di scattare foto con quella scheda. Esegui una Smart Scan e salva i risultati sul computer."],
+  "usb.del": ["Le chiavette USB conservano i file cancellati finché non vengono scritti nuovi dati sopra.", "Non copiare nulla sulla chiavetta. Esegui una Smart Scan e salva i risultati sul computer."],
+  "hdd.del": ["Gli hard disk lasciano al loro posto i file cancellati finché lo spazio non viene riusato.", "Smetti di salvare sul disco. Esegui una Smart Scan e salva i risultati su un altro disco."],
+  "pchdd.del": ["Gli hard disk lasciano al loro posto i file cancellati, ma un computer acceso continua a scrivere sul proprio disco.", "Controlla prima il Cestino. Poi collega il disco a un altro computer, oppure avvia subito la scansione e salva i risultati su un disco USB."],
+  "essd.del": ["Alcuni SSD esterni cancellano i file eliminati in pochi minuti, altri li conservano. Dipende dal formato e dal box: quelli formattati in exFAT di solito li conservano.", "Scollegalo subito e non aprirlo più prima della scansione. Poi esegui una Smart Scan."],
+  "essd.fmt": ["Formattare un SSD esterno può anche dirgli di cancellare i vecchi dati. Quelli formattati in exFAT spesso li conservano.", "Analizzalo prima di usarlo di nuovo."],
+  "pcssd.del": ["Windows dice agli SSD interni di cancellare i file eliminati, di solito nel giro di secondi o minuti. I nomi possono sopravvivere, ma il contenuto raramente.", "Controlla prima il Cestino, Versioni precedenti (clic destro sulla cartella) e OneDrive. RecovMe può comunque provare e ti dirà quali file sono vuoti."],
+  "pcssd.fmt": ["Formattare un SSD interno di solito ne cancella subito il contenuto.", "I backup e le copie nel cloud sono l’unica strada realistica."],
+  "pcssd.raw": ["Se l’SSD ha perso la partizione, i dati potrebbero essere intatti perché niente ha detto al disco di cancellarli.", "Non inizializzarlo e non formattarlo. Esegui una Deep Scan."],
+  "mac.del": ["Ogni Mac con Apple silicon cifra il proprio disco e cancella da solo i file eliminati, quindi nessuna app può recuperarli con una scansione.", "Controlla Eliminati di recente, il Cestino, Time Machine e iCloud. Se Time Machine è attivo, il Mac conserva anche istantanee locali delle ultime 24 ore circa, anche quando il disco di backup non è collegato."],
+  "mac.fmt": ["Inizializzare un Mac distrugge la sua chiave di cifratura, quindi nessuno può più leggere i vecchi dati.", "Solo un backup può riportare indietro quei file: Time Machine o iCloud."],
+  "mac.raw": ["Il disco interno del Mac è cifrato, quindi la scansione non può trovare i file cancellati.", "Usa Time Machine o iCloud. Se il Mac non si avvia, un Apple Store può aiutarti prima che venga cancellato qualcosa."]
+ }
+}
 </script>
+<script src="/assets/home.js" defer></script>
 </body>
 </html>

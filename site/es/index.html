@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self'; connect-src https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <title>RecovMe: Recuperar archivos y fotos gratis en Mac y Windows</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="RecovMe recupera fotos, vídeos, grabaciones de cámaras y documentos borrados o formateados de tarjetas SD, memorias USB y discos duros. 100% gratis para Mac y Windows.">
@@ -143,7 +144,7 @@
      "name": "¿Es seguro instalarlo?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "La app de Mac está firmada con un Apple Developer ID y verificada por Apple (notarizada), así que se abre sin avisos. La versión de Windows aún no está firmada, así que Windows puede mostrar una ventana azul de SmartScreen: elige Más información y luego Ejecutar de todas formas. La firma de código para Windows la ofrece gratis SignPath.io, con un certificado de SignPath Foundation. Todo el código fuente es público en GitHub. Consulta la política de firma de código (en inglés)."
+      "text": "La app de Mac está firmada con un Apple Developer ID y verificada por Apple (notarizada); macOS te pide una vez que confirmes que quieres abrirla. El instalador de Windows todavía no tiene firma de código; RecovMe ha solicitado entrar en el programa gratuito de la SignPath Foundation. Mientras tanto, Windows puede mostrar una ventana azul de SmartScreen: elige Más información y luego Ejecutar de todas formas. Todo el código fuente es público en GitHub. Consulta la política de firma de código (en inglés)."
      }
     },
     {
@@ -502,7 +503,7 @@ html[lang="en"] .hero h1 { font-size: clamp(40px, 4.8vw, 72px); }
             Descargar para Windows
           </a>
         </div>
-        <p class="req">Mac con Apple silicon, macOS 11 o posterior · Windows 10 u 11, 64 bits</p>
+        <p class="req">Mac con Apple silicon, macOS 11 o posterior · Windows 10 u 11, 64 bits · App en inglés</p>
       </div>
       <div class="hero-art"><img src="/assets/app-scan.webp" width="2240" height="1560" fetchpriority="high" alt="El escaneo en curso con el porcentaje, el tiempo restante y las fotos apareciendo a medida que se encuentran."></div>
     </div>
@@ -511,8 +512,8 @@ html[lang="en"] .hero h1 { font-size: clamp(40px, 4.8vw, 72px); }
     <div class="wrap">
       <div><b>100% gratis</b><span>Cada archivo que encuentra es tuyo. Sin límite de tamaño y sin pagar al final.</span></div>
       <div><b>Más de 480 tipos</b><span>Fotos, RAW, vídeos, música, grabaciones, documentos, archivos comprimidos.</span></div>
-      <div><b>Solo lectura</b><span>Nunca escribe en el disco que escaneas.</span></div>
-      <div><b>Código abierto</b><span>Todo el código es público (GPL-3.0).</span></div>
+      <div><b>Solo lectura</b><span>RecovMe nunca escribe en el disco que escaneas.</span></div>
+      <div><b>Código abierto</b><span>Todo el código es público (GPL-3.0-or-later).</span></div>
     </div>
   </section>
 
@@ -528,12 +529,10 @@ html[lang="en"] .hero h1 { font-size: clamp(40px, 4.8vw, 72px); }
           <tbody>
             <tr><th scope="row">Guardar los archivos encontrados</th><td class="them">Pagar antes, normalmente una licencia o una suscripción anual</td><td class="us">Gratis, siempre</td></tr>
             <tr><th scope="row">Cuánto puedes recuperar</th><td class="them">Límite gratuito de 100 MB a 2 GB</td><td class="us">Sin límite</td></tr>
-            <tr><th scope="row">Cuenta o registro</th><td class="them">A menudo obligatorio</td><td class="us">Ninguno</td></tr>
-            <tr><th scope="row">Tus archivos</th><td class="them">Depende; muchas recopilan datos de uso</td><td class="us">Nunca salen de tu ordenador</td></tr>
             <tr><th scope="row">¿Puedes revisar el código?</th><td class="them">No, código cerrado</td><td class="us">Sí, código abierto en GitHub</td></tr>
-            <tr><th scope="row">Anuncios, ofertas y programas añadidos</th><td class="them">Habituales</td><td class="us">Ninguno</td></tr>
           </tbody>
         </table>
+        <p class="fine">Tus archivos nunca salen de tu ordenador: RecovMe no tiene cuenta, ni anuncios, ni rastreo.</p>
         <p class="fine">Las donaciones son opcionales y no cambian nada en la app.</p>
       </div>
     </div>
@@ -544,12 +543,12 @@ html[lang="en"] .hero h1 { font-size: clamp(40px, 4.8vw, 72px); }
       <h2 id="diff-title">Qué hace distinto</h2>
       <p class="lead2">Usa PhotoRec y The Sleuth Kit, dos herramientas gratuitas que también usan los laboratorios de recuperación de datos, y luego ordena lo que encuentran. A mano, ese orden lleva horas.</p>
       <div class="cards">
-        <article><h3>Dos motores en un escaneo</h3><p>The Sleuth Kit recupera los archivos borrados recientemente con sus nombres y carpetas originales. Después PhotoRec busca en cada bloque del disco archivos reconocidos por su contenido, así que vuelven incluso después de un formateo.</p></article>
+        <article><h3>Dos motores en un escaneo</h3><p>The Sleuth Kit recupera los archivos borrados recientemente con sus nombres y carpetas originales, en discos FAT, exFAT y NTFS (la mayoría de las tarjetas, memorias USB y discos de Windows). Después PhotoRec busca en cada bloque del disco archivos reconocidos por su contenido, así que vuelven incluso después de un formateo.</p></article>
         <article><h3>Ordenado para ti</h3><p>Los resultados se clasifican por tipo. Las fotos y los vídeos se nombran y ordenan por la fecha en que se hicieron, y conservan esa fecha en tu ordenador. Se eliminan los duplicados y se apartan las miniaturas.</p></article>
         <article><h3>Pensado para tarjetas de cámaras</h3><p>Las cámaras de vigilancia y las dashcams llenan sus tarjetas de grabaciones. RecovMe busca en toda la tarjeta por defecto y deja fuera los archivos que nunca se borraron, así solo obtienes lo que perdiste.</p></article>
         <article><h3>Seguro para tu disco</h3><p>Solo lee el disco que escaneas y no guarda nada en él. En un Mac puede desmontar el disco durante el escaneo para que nada más escriba en él.</p></article>
         <article><h3>Honesto con tus posibilidades</h3><p>Los SSD y los Mac modernos borran por sí solos los archivos eliminados. RecovMe te lo dice desde el principio y señala los archivos que el disco ya borró, en lugar de venderte falsas esperanzas.</p></article>
-        <article><h3>Nada sale de tu ordenador</h3><p>No hay cuenta ni nube, y la app nunca envía nada sobre tus archivos. La app de Mac está firmada y verificada por Apple, y cualquiera puede leer el código fuente.</p></article>
+        <article><h3>Tus archivos nunca salen de tu ordenador</h3><p>No hay cuenta ni nube, y la app nunca envía nada sobre tus archivos. La app de Mac está firmada y verificada por Apple, y cualquiera puede leer el código fuente.</p></article>
       </div>
     </div>
   </section>
@@ -709,7 +708,7 @@ html[lang="en"] .hero h1 { font-size: clamp(40px, 4.8vw, 72px); }
         </details>
         <details>
           <summary>¿Es seguro instalarlo?</summary>
-          <p>La app de Mac está firmada con un Apple Developer ID y verificada por Apple (notarizada), así que se abre sin avisos. La versión de Windows aún no está firmada, así que Windows puede mostrar una ventana azul de SmartScreen: elige Más información y luego Ejecutar de todas formas. La firma de código para Windows la ofrece gratis SignPath.io, con un certificado de SignPath Foundation. Todo el código fuente es público en GitHub. Consulta la <a href="/code-signing.html">política de firma de código</a> (en inglés).</p>
+          <p>La app de Mac está firmada con un Apple Developer ID y verificada por Apple (notarizada); macOS te pide una vez que confirmes que quieres abrirla. El instalador de Windows todavía no tiene firma de código; RecovMe ha solicitado entrar en el programa gratuito de la SignPath Foundation. Mientras tanto, Windows puede mostrar una ventana azul de SmartScreen: elige Más información y luego Ejecutar de todas formas. Todo el código fuente es público en GitHub. Consulta la <a href="/code-signing.html">política de firma de código</a> (en inglés).</p>
         </details>
         <details>
           <summary>La tarjeta se formateó. ¿Es demasiado tarde?</summary>
@@ -748,7 +747,7 @@ html[lang="en"] .hero h1 { font-size: clamp(40px, 4.8vw, 72px); }
         <div class="links">
           <a class="btn btn-line" href="https://github.com/trevnedai/recovme" target="_blank" rel="noopener">Código fuente en GitHub</a>
           <a class="btn btn-line" href="https://github.com/trevnedai/recovme/issues" target="_blank" rel="noopener">Informar de un problema</a>
-          <a class="btn btn-line" href="/about/" hreflang="en">Acerca de RecovMe</a>
+          <a class="btn btn-line" href="/es/acerca-de/">Acerca de RecovMe</a>
         </div>
       </div>
     </div>
@@ -759,124 +758,48 @@ html[lang="en"] .hero h1 { font-size: clamp(40px, 4.8vw, 72px); }
   <div class="wrap">
     <div class="big"><img src="/assets/icon-256.png?v=3" alt="">RecovMe</div>
     <div class="row">
-      <p class="credits">© 2026 Dhan Denvert Asuncion. Gratis y de código abierto con licencia GPL-3.0. Motores de recuperación: <a href="https://www.cgsecurity.org/wiki/PhotoRec" target="_blank" rel="noopener">PhotoRec</a> de CGSecurity y <a href="https://www.sleuthkit.org" target="_blank" rel="noopener">The Sleuth Kit</a>. Firma de código para Windows ofrecida gratis por <a href="https://signpath.io" target="_blank" rel="noopener">SignPath.io</a>, certificado de <a href="https://signpath.org" target="_blank" rel="noopener">SignPath Foundation</a>.</p>
-      <p><a href="/es/guias/">Guías</a> · <a href="/about/" hreflang="en">Acerca de</a> · <a href="/privacy/" hreflang="en">Privacidad</a> · <a href="/terms/" hreflang="en">Condiciones</a> · <a href="/press/">Prensa</a> · <a href="/code-signing.html">Política de firma de código</a> · <a href="https://github.com/trevnedai/recovme" target="_blank" rel="noopener">Código fuente en GitHub</a></p>
+      <p class="credits">© 2026 Dhan Denvert Asuncion. Gratis y de código abierto con licencia GPL-3.0-or-later. Motores de recuperación: <a href="https://www.cgsecurity.org/wiki/PhotoRec" target="_blank" rel="noopener">PhotoRec</a> de CGSecurity y <a href="https://www.sleuthkit.org" target="_blank" rel="noopener">The Sleuth Kit</a>, además de <a href="https://developer.android.com/tools/releases/platform-tools" target="_blank" rel="noopener">adb</a> (Android SDK Platform-Tools, Apache-2.0) para los móviles Android.</p>
+      <p><a href="/es/guias/">Guías</a> · <a href="/es/acerca-de/">Acerca de</a> · <a href="/es/privacidad/">Privacidad</a> · <a href="/es/condiciones/">Condiciones</a> · <a href="/press/">Prensa</a> · <a href="/code-signing.html">Política de firma de código</a> · <a href="https://github.com/trevnedai/recovme" target="_blank" rel="noopener">Código fuente en GitHub</a></p>
       <p class="langs"><!--langs--><a href="/" hreflang="en" lang="en">English</a> · <a href="/it/" hreflang="it" lang="it">Italiano</a> · <b>Español</b> · <a href="/pt/" hreflang="pt" lang="pt">Português</a> · <a href="/de/" hreflang="de" lang="de">Deutsch</a> · <a href="/fr/" hreflang="fr" lang="fr">Français</a><!--/langs--></p>
     </div>
   </div>
 </footer>
 
-<script>
-(() => {
-  // Highlight the download that matches this computer.
-  const ua = navigator.userAgent || "";
-  const mac = document.getElementById("dl-mac"), win = document.getElementById("dl-win");
-  if (/Windows/i.test(ua)) {
-    mac.classList.replace("btn-amber", "btn-ghost");
-    win.classList.replace("btn-ghost", "btn-amber");
-    win.parentNode.insertBefore(win, mac);
-  }
-
-  // Point the buttons straight at the newest installers. If nothing has been
-  // released yet, say so instead of sending people to an empty page. On any
-  // other error the buttons keep linking to the releases page.
-  const label = (btn, text) => { btn.lastChild.textContent = " " + text; };
-  fetch("https://api.github.com/repos/trevnedai/recovme/releases/latest", { headers: { Accept: "application/vnd.github+json" } })
-    .then((r) => (r.status === 404 ? null : r.ok ? r.json() : Promise.reject(r.status)))
-    .then((rel) => {
-      if (!rel) {
-        for (const [btn, name] of [[mac, "Mac"], [win, "Windows"]]) {
-          btn.removeAttribute("href");
-          btn.setAttribute("aria-disabled", "true");
-          label(btn, `${name}: próximamente`);
-        }
-        return;
-      }
-      const find = (re) => (rel.assets || []).find((a) => re.test(a.name));
-      const dmg = find(/\.dmg$/i);
-      const exe = find(/setup\.exe$/i) || find(/\.exe$/i);
-      const soon = (btn, name) => {
-        btn.removeAttribute("href");
-        btn.setAttribute("aria-disabled", "true");
-        label(btn, `${name}: próximamente`);
-      };
-      if (dmg) mac.href = dmg.browser_download_url; else soon(mac, "Mac");
-      if (exe) win.href = exe.browser_download_url; else soon(win, "Windows");
-      const ver = (rel.tag_name || "").replace(/^v/, "");
-      const req = document.querySelector(".req");
-      if (ver && req) req.textContent = `Versión ${ver} ·${req.textContent}`;
-    })
-    .catch(() => {});
-
-  // Honest chance checker.
-  const V = {
-    good: (why, todo) => ({ level: "high", label: "Buenas posibilidades", why, todo }),
-    mid: (why, todo) => ({ level: "mid", label: "Depende", why, todo }),
-    low: (why, todo) => ({ level: "low", label: "Pocas posibilidades", why, todo }),
-    stop: (why, todo) => ({ level: "stop", label: "Para. No lo escanees.", why, todo }),
-  };
-  const STOP = V.stop(
-    "Un disco que hace clics, desaparece o no se detecta tiene una avería física. Usar cualquier programa con él puede empeorarlo.",
-    "Desconéctalo y no lo vuelvas a encender. Un laboratorio de recuperación de datos es la opción segura para los archivos que de verdad importan."
-  );
-  const FORMAT_OK = (what) => V.good(
-    "Un formateo rápido solo borra el índice. Las fotos y los archivos suelen seguir ahí hasta que se guardan otros encima.",
-    `Deja de usar ${what}. Haz un Deep Scan, que por defecto busca en todo el disco. Los nombres pueden perderse, pero las fotos y los vídeos vuelven con su fecha como nombre.`
-  );
-  const RAW_OK = (what) => V.good(
-    "Cuando un disco aparece vacío o pide que lo formatees, su índice está dañado, pero los archivos suelen seguir ahí.",
-    `No formatees ${what}. Haz un Deep Scan, que por defecto busca en todo el disco.`
-  );
-  const table = {
-    sd: {
-      del: V.good("Las cámaras y los lectores de tarjetas no borran los archivos eliminados, así que siguen en la tarjeta hasta que se guarda algo nuevo encima.", "Deja de hacer fotos con esa tarjeta. Haz un Smart Scan y guarda los resultados en tu ordenador."),
-      fmt: FORMAT_OK("la tarjeta"), raw: RAW_OK("la tarjeta"),
-    },
-    usb: {
-      del: V.good("Las memorias USB conservan los archivos borrados hasta que se escriben datos nuevos encima.", "No copies nada en la memoria. Haz un Smart Scan y guarda los resultados en tu ordenador."),
-      fmt: FORMAT_OK("la memoria USB"), raw: RAW_OK("la memoria USB"),
-    },
-    hdd: {
-      del: V.good("Los discos duros dejan los archivos borrados en su sitio hasta que se reutiliza el espacio.", "Deja de guardar cosas en el disco. Haz un Smart Scan y guarda los resultados en otro disco."),
-      fmt: FORMAT_OK("el disco"), raw: RAW_OK("el disco"),
-    },
-    pchdd: {
-      del: V.good("Los discos duros dejan los archivos borrados en su sitio, pero un ordenador encendido no deja de escribir en su propio disco.", "Mira primero en la Papelera de reciclaje. Luego conecta el disco a otro ordenador, o escanéalo enseguida y guarda los resultados en un disco USB."),
-      fmt: FORMAT_OK("el disco"), raw: RAW_OK("el disco"),
-    },
-    essd: {
-      del: V.mid("Algunos SSD externos borran los archivos eliminados en minutos y otros los conservan. Depende del formato y de la carcasa: los discos formateados en exFAT suelen conservarlos.", "Desconéctalo ya y no lo vuelvas a abrir antes de escanearlo. Luego haz un Smart Scan."),
-      fmt: V.mid("Formatear un SSD externo también puede ordenarle borrar los datos antiguos. Los discos formateados en exFAT a menudo los conservan.", "Escanéalo antes de volver a usarlo."),
-      raw: RAW_OK("el SSD"),
-    },
-    pcssd: {
-      del: V.low("Windows ordena a los SSD internos borrar los archivos eliminados, normalmente en segundos o minutos. Los nombres pueden sobrevivir, pero el contenido rara vez.", "Mira primero en la Papelera de reciclaje, en Versiones anteriores (clic derecho en la carpeta) y en OneDrive. RecovMe puede intentarlo igualmente y te dirá qué archivos están vacíos."),
-      fmt: V.low("Formatear un SSD interno suele borrar su contenido de inmediato.", "Las copias de seguridad y las copias en la nube son la vía realista."),
-      raw: V.mid("Si el SSD perdió su partición, puede que los datos estén intactos porque nada le ordenó borrarlos.", "No lo inicialices ni lo formatees. Haz un Deep Scan."),
-    },
-    mac: {
-      del: V.low("Todos los Mac con Apple silicon cifran su disco y borran por sí solos los archivos eliminados, así que ninguna app puede recuperarlos escaneando.", "Mira en Eliminados recientemente, la Papelera, Time Machine e iCloud. Si Time Machine está activado, el Mac también guarda instantáneas locales de aproximadamente las últimas 24 horas, aunque el disco de copia no esté conectado."),
-      fmt: V.stop("Borrar un Mac destruye su clave de cifrado, así que nadie puede leer los datos antiguos.", "Solo una copia de seguridad puede devolver esos archivos: Time Machine o iCloud."),
-      raw: V.low("El disco del propio Mac está cifrado, así que escanearlo no encuentra archivos borrados.", "Usa Time Machine o iCloud. Si el Mac no arranca, una Apple Store puede ayudarte antes de que se borre nada."),
-    },
-  };
-
-  const level = document.getElementById("v-level"), why = document.getElementById("v-why"), todo = document.getElementById("v-todo");
-  const box = document.getElementById("verdict");
-  const form = document.getElementById("checker");
-  function update() {
-    const dev = form.querySelector('input[name="dev"]:checked').value;
-    const what = form.querySelector('input[name="what"]:checked').value;
-    const v = what === "dead" ? STOP : table[dev][what];
-    box.dataset.level = v.level;
-    level.textContent = v.label;
-    why.textContent = v.why;
-    todo.textContent = v.todo;
-  }
-  form.addEventListener("change", update);
-  form.addEventListener("submit", (e) => e.preventDefault());
-  update();
-})();
+<script type="application/json" id="home-text">
+{
+ "soon": "${name}: próximamente",
+ "version": "Versión ${ver} · ",
+ "levels": {
+  "high": "Buenas posibilidades",
+  "mid": "Depende",
+  "low": "Pocas posibilidades",
+  "stop": "Para. No lo escanees."
+ },
+ "what": {
+  "card": "la tarjeta",
+  "stick": "la memoria USB",
+  "drive": "el disco",
+  "ssd": "el SSD"
+ },
+ "verdicts": {
+  "dead": ["Un disco que hace clics, desaparece o no se detecta tiene una avería física. Usar cualquier programa con él puede empeorarlo.", "Desconéctalo y no lo vuelvas a encender. Un laboratorio de recuperación de datos es la opción segura para los archivos que de verdad importan."],
+  "formatOk": ["Un formateo rápido solo borra el índice. Las fotos y los archivos suelen seguir ahí hasta que se guardan otros encima.", "Deja de usar ${what}. Haz un Deep Scan, que por defecto busca en todo el disco. Los nombres pueden perderse, pero las fotos y los vídeos vuelven con su fecha como nombre."],
+  "rawOk": ["Cuando un disco aparece vacío o pide que lo formatees, su índice está dañado, pero los archivos suelen seguir ahí.", "No formatees ${what}. Haz un Deep Scan, que por defecto busca en todo el disco."],
+  "sd.del": ["Las cámaras y los lectores de tarjetas no borran los archivos eliminados, así que siguen en la tarjeta hasta que se guarda algo nuevo encima.", "Deja de hacer fotos con esa tarjeta. Haz un Smart Scan y guarda los resultados en tu ordenador."],
+  "usb.del": ["Las memorias USB conservan los archivos borrados hasta que se escriben datos nuevos encima.", "No copies nada en la memoria. Haz un Smart Scan y guarda los resultados en tu ordenador."],
+  "hdd.del": ["Los discos duros dejan los archivos borrados en su sitio hasta que se reutiliza el espacio.", "Deja de guardar cosas en el disco. Haz un Smart Scan y guarda los resultados en otro disco."],
+  "pchdd.del": ["Los discos duros dejan los archivos borrados en su sitio, pero un ordenador encendido no deja de escribir en su propio disco.", "Mira primero en la Papelera de reciclaje. Luego conecta el disco a otro ordenador, o escanéalo enseguida y guarda los resultados en un disco USB."],
+  "essd.del": ["Algunos SSD externos borran los archivos eliminados en minutos y otros los conservan. Depende del formato y de la carcasa: los discos formateados en exFAT suelen conservarlos.", "Desconéctalo ya y no lo vuelvas a abrir antes de escanearlo. Luego haz un Smart Scan."],
+  "essd.fmt": ["Formatear un SSD externo también puede ordenarle borrar los datos antiguos. Los discos formateados en exFAT a menudo los conservan.", "Escanéalo antes de volver a usarlo."],
+  "pcssd.del": ["Windows ordena a los SSD internos borrar los archivos eliminados, normalmente en segundos o minutos. Los nombres pueden sobrevivir, pero el contenido rara vez.", "Mira primero en la Papelera de reciclaje, en Versiones anteriores (clic derecho en la carpeta) y en OneDrive. RecovMe puede intentarlo igualmente y te dirá qué archivos están vacíos."],
+  "pcssd.fmt": ["Formatear un SSD interno suele borrar su contenido de inmediato.", "Las copias de seguridad y las copias en la nube son la vía realista."],
+  "pcssd.raw": ["Si el SSD perdió su partición, puede que los datos estén intactos porque nada le ordenó borrarlos.", "No lo inicialices ni lo formatees. Haz un Deep Scan."],
+  "mac.del": ["Todos los Mac con Apple silicon cifran su disco y borran por sí solos los archivos eliminados, así que ninguna app puede recuperarlos escaneando.", "Mira en Eliminados recientemente, la Papelera, Time Machine e iCloud. Si Time Machine está activado, el Mac también guarda instantáneas locales de aproximadamente las últimas 24 horas, aunque el disco de copia no esté conectado."],
+  "mac.fmt": ["Borrar un Mac destruye su clave de cifrado, así que nadie puede leer los datos antiguos.", "Solo una copia de seguridad puede devolver esos archivos: Time Machine o iCloud."],
+  "mac.raw": ["El disco del propio Mac está cifrado, así que escanearlo no encuentra archivos borrados.", "Usa Time Machine o iCloud. Si el Mac no arranca, una Apple Store puede ayudarte antes de que se borre nada."]
+ }
+}
 </script>
+<script src="/assets/home.js" defer></script>
 </body>
 </html>

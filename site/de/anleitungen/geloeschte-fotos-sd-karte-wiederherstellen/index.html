@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Gelöschte Fotos von SD-Karte kostenlos wiederherstellen | RecovMe</title>
 <meta name="description" content="Fotos von einer SD- oder Kamerakarte gelöscht? Meist sind sie noch da. Hol sie kostenlos auf Mac oder Windows zurück, Schritt für Schritt, ohne Bezahlschranke nach dem Scan.">
 <meta name="author" content="Dhan Denvert Asuncion">
@@ -38,7 +39,7 @@
    "description": "Fotos von einer SD- oder Kamerakarte gelöscht? Meist sind sie noch da. Hol sie kostenlos auf Mac oder Windows zurück, Schritt für Schritt, ohne Bezahlschranke nach dem Scan.",
    "inLanguage": "de",
    "datePublished": "2026-10-29",
-   "dateModified": "2026-10-30",
+   "dateModified": "2026-12-17",
    "author": {
     "@id": "https://recovme.app/#maker"
    },
@@ -144,7 +145,7 @@
      "name": "Funktioniert es mit der Karte meiner Kamera?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Es funktioniert mit SD-, microSD- und anderen Speicherkarten, die dein Computer über einen Kartenleser lesen kann, aus jeder Kamera, jedem Handy, jeder Drohne und jeder Dashcam."
+      "text": "Es funktioniert mit SD-, microSD- und anderen Speicherkarten, die dein Computer über einen Kartenleser lesen kann, aus jeder Kamera, jedem Handy, jeder Drohne und jeder Dashcam. Ausnahme: eine Karte, die ein Handy verschlüsselt hat, etwa eine Android-Karte, die als interner Speicher eingerichtet ist („Adoptable Storage“), oder eine verschlüsselte SD-Karte. Ein Computer kann sie nicht lesen."
      }
     },
     {
@@ -180,7 +181,7 @@
     <div class="head">
       <h1>Gelöschte Fotos von einer SD-Karte wiederherstellen</h1>
       <p class="lede">Die falschen Fotos von der Karte einer Kamera, eines Handys oder einer Drohne gelöscht? Fast immer sind sie noch auf der Karte. So holst du sie kostenlos auf einem Mac oder Windows-PC zurück.</p>
-      <p class="meta"><a href="/about/">Von Dhan Denvert Asuncion</a><span>Aktualisiert am 30. Oktober 2026</span><span>Mac und Windows</span></p>
+      <p class="meta"><a href="/de/ueber-recovme/">Von Dhan Denvert Asuncion</a><span>Aktualisiert am 17. Dezember 2026</span><span>Mac und Windows</span></p>
     </div>
     <article>
 <div class="chance" data-level="high">
@@ -214,7 +215,7 @@
   <li><b>Wähle, wonach gesucht wird</b>
     <p>Unter <span class="ui">Look For</span> sind Photos, Videos und Documents standardmäßig an. Lass Photos an und schalte aus, was du nicht brauchst, damit der Scan schneller geht. RAW-Fotos sind dabei: CR2, CR3, NEF, ARW, RAF, ORF und DNG.</p></li>
   <li><b>Behalte Smart Scan</b>
-    <p><span class="ui">Smart Scan</span> ist die empfohlene Wahl. Er holt zuerst kürzlich gelöschte Fotos mit ihren ursprünglichen Namen zurück und durchsucht dann jeden Block der Karte nach dem Rest.</p>
+    <p><span class="ui">Smart Scan</span> ist die empfohlene Wahl. Er holt zuerst kürzlich gelöschte Fotos mit ihren ursprünglichen Namen zurück (wenn die Karte FAT, exFAT oder NTFS nutzt, wie die meisten Karten) und durchsucht dann jeden Block der Karte nach dem Rest.</p>
     <figure class="shot">
       <img src="/assets/app-setup.webp" width="2240" height="1560" loading="lazy" alt="RecovMe mit ausgewählter Kamerakarte, Photos, Videos und Documents aktiviert und empfohlenem Smart Scan.">
       <figcaption>Wähle die Karte, wonach gesucht wird und wo gespeichert wird.</figcaption>
@@ -259,7 +260,7 @@
   </details>
   <details>
     <summary>Funktioniert es mit der Karte meiner Kamera?</summary>
-    <p>Es funktioniert mit SD-, microSD- und anderen Speicherkarten, die dein Computer über einen Kartenleser lesen kann, aus jeder Kamera, jedem Handy, jeder Drohne und jeder Dashcam.</p>
+    <p>Es funktioniert mit SD-, microSD- und anderen Speicherkarten, die dein Computer über einen Kartenleser lesen kann, aus jeder Kamera, jedem Handy, jeder Drohne und jeder Dashcam. Ausnahme: eine Karte, die ein Handy verschlüsselt hat, etwa eine Android-Karte, die als interner Speicher eingerichtet ist („Adoptable Storage“), oder eine verschlüsselte SD-Karte. Ein Computer kann sie nicht lesen.</p>
   </details>
   <details>
     <summary>Kann es die Karte beschädigen?</summary>
@@ -274,7 +275,7 @@
     <a class="btn btn-amber" data-dl="mac" href="https://github.com/trevnedai/recovme/releases/latest"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9-.7 0-1.8-.8-3-.8-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.3.9-1.3 1.3-2.6 1.3-2.6s-2.5-1-2.5-3.8ZM14.1 5.9c.6-.8 1.1-1.8 1-2.9-.9 0-2.1.6-2.7 1.4-.6.7-1.1 1.8-1 2.8 1 .1 2.1-.5 2.7-1.3Z"/></svg>Für Mac herunterladen</a>
     <a class="btn btn-ghost" data-dl="win" href="https://github.com/trevnedai/recovme/releases/latest"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.5 10 4.5v7H3zm8-1.1L21 3v8.5H11zM3 12.5h7v7L3 18.5zm8 0h10V21l-10-1.4z"/></svg>Für Windows herunterladen</a>
   </div>
-  <p class="req">Mac mit Apple silicon, macOS 11 oder neuer · Windows 10 oder 11, 64 Bit</p>
+  <p class="req">Mac mit Apple silicon, macOS 11 oder neuer · Windows 10 oder 11, 64 Bit · App auf Englisch</p>
 </section>
 
     <section class="related" aria-labelledby="more-title">
@@ -292,8 +293,8 @@
 </main>
 <footer class="foot">
   <div class="wrap">
-    <p>© 2026 Dhan Denvert Asuncion. Kostenlos und Open Source unter der GPL-3.0.</p>
-    <p><a href="/de/">Start</a> · <a href="/de/anleitungen/">Anleitungen</a> · <a href="/about/" hreflang="en">Über RecovMe</a> · <a href="/privacy/" hreflang="en">Datenschutz</a> · <a href="/terms/" hreflang="en">Nutzungsbedingungen</a> · <a href="/press/">Presse</a> · <a href="/code-signing.html">Richtlinie zur Code-Signierung</a> · <a href="https://github.com/trevnedai/recovme" rel="noopener">Quellcode auf GitHub</a></p>
+    <p>© 2026 Dhan Denvert Asuncion. Kostenlos und Open Source unter der GPL-3.0-or-later.</p>
+    <p><a href="/de/">Start</a> · <a href="/de/anleitungen/">Anleitungen</a> · <a href="/de/ueber-recovme/">Über RecovMe</a> · <a href="/de/datenschutz/">Datenschutz</a> · <a href="/de/nutzungsbedingungen/">Nutzungsbedingungen</a> · <a href="/press/">Presse</a> · <a href="/code-signing.html">Richtlinie zur Code-Signierung</a> · <a href="https://github.com/trevnedai/recovme" rel="noopener">Quellcode auf GitHub</a></p>
   </div>
 </footer>
 <script src="/assets/guide.js" defer></script>

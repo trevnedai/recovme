@@ -1,12 +1,12 @@
 <div class="chance" data-level="high">
   <p class="label">Respuesta corta</p>
-  <p>PhotoRec no tiene una app gráfica oficial para Mac, y su versión para Mac es para procesadores Intel. RecovMe es una app gratuita y de código abierto para Mac con Apple silicon y Windows que ejecuta PhotoRec por ti, añade The Sleuth Kit para recuperar los nombres originales de los archivos y ordena los resultados. El mismo motor, sin Terminal.</p>
+  <p>PhotoRec no tiene una app gráfica oficial para Mac, y su versión para Mac es para procesadores Intel. RecovMe es una app gratuita y de código abierto para Mac con Apple silicon y Windows que ejecuta PhotoRec por ti, añade The Sleuth Kit para recuperar los nombres originales de los archivos en discos FAT, exFAT y NTFS, y ordena los resultados. El mismo motor, sin Terminal.</p>
 </div>
 
 <p class="disclosure">Escrito por Dhan Denvert Asuncion, creador de RecovMe. Los datos sobre PhotoRec se comprobaron en <a href="https://cgsecurity.org/wiki/TestDisk_Download" rel="noopener">su página oficial de descarga</a> el 30 de octubre de 2026.</p>
 
 <h2>Qué es PhotoRec y por qué la gente quiere una interfaz gráfica</h2>
-<p>PhotoRec, de Christophe Grenier (CGSecurity), es una de las mejores herramientas de recuperación gratuitas que existen. Es de código abierto (GPL), no tiene límite de recuperación y encuentra más de 480 tipos de archivo por su contenido, incluso después de un formateo. La última versión estable es la 7.2, del 22 de febrero de 2024; la 7.3 está en beta.</p>
+<p>PhotoRec, de Christophe Grenier (CGSecurity), es una de las mejores herramientas de recuperación gratuitas que existen. Es de código abierto (GPL), no tiene límite de recuperación y encuentra más de 480 tipos de archivo por su contenido, incluso después de un formateo. La última versión estable es la 7.2, del 22 de febrero de 2024; la 7.3 está en beta. En RecovMe, PhotoRec para Mac se compila sin cambios a partir del código fuente de desarrollo 7.3 de CGSecurity; en Windows es la versión oficial 7.2.</p>
 <p>También es un programa en modo texto: te mueves por los menús con las flechas del teclado. En Windows, la descarga incluye QPhotoRec, una versión gráfica sencilla. En Mac, PhotoRec se usa en el Terminal, y la versión oficial es «Mac OS X Intel 64-bit», que los Mac con Apple silicon ejecutan mediante traducción. La propia página de descarga de PhotoRec envía a quien quiere una interfaz gráfica a «our partner Disk Drill», una app de pago con una versión gratuita limitada.</p>
 
 <h2>PhotoRec por sí solo frente a RecovMe</h2>
@@ -19,7 +19,7 @@
       <tr><th scope="row">Nombres originales</th><td>Se pierden: los archivos vuelven como f1234567.jpg en carpetas recup_dir</td><td>Se conservan en los archivos borrados recientemente en discos FAT, exFAT y NTFS (gracias a The Sleuth Kit)</td></tr>
       <tr><th scope="row">Resultados</th><td>Carpetas sin ordenar</td><td>Ordenados por tipo; fotos y vídeos nombrados por la fecha en que se hicieron; duplicados eliminados</td></tr>
       <tr><th scope="row">Móviles</th><td>No</td><td>Copia lo que sobrevive en móviles Android y en copias de seguridad de iPhone o iPad</td></tr>
-      <tr><th scope="row">Precio y licencia</th><td>Gratis, GPL</td><td>Gratis, GPL; sin límite</td></tr>
+      <tr><th scope="row">Precio y licencia</th><td>Gratis, GPL-2.0-or-later</td><td>Gratis, GPL-3.0-or-later; sin límite</td></tr>
       <tr><th scope="row">Linux y Mac con Intel</th><td>Sí</td><td>No</td></tr>
     </tbody>
   </table>
@@ -39,7 +39,7 @@
   <li><b>Elige la tarjeta o el disco</b>
     <p>Selecciónalo en la lista de la izquierda y elige qué buscar: fotos, vídeos, documentos o los más de 480 tipos de archivo.</p></li>
   <li><b>Elige el escaneo</b>
-    <p><span class="ui">Deep Scan</span> es la búsqueda de PhotoRec en cada bloque. <span class="ui">Smart Scan</span>, la opción por defecto, recupera primero los archivos con su nombre usando The Sleuth Kit y luego ejecuta PhotoRec para el resto.</p></li>
+    <p><span class="ui">Deep Scan</span> es la búsqueda de PhotoRec en cada bloque. <span class="ui">Smart Scan</span>, la opción por defecto, recupera primero los archivos con su nombre usando The Sleuth Kit (en discos FAT, exFAT y NTFS) y luego ejecuta PhotoRec para el resto.</p></li>
   <li><b>Guarda en otro disco y abre tus archivos</b>
     <p>RecovMe no guarda nada en el disco que está escaneando. Cuando termine, pulsa <span class="ui">Open Recovered Files</span>.</p></li>
 </ol>
@@ -48,7 +48,7 @@
 <div class="faq">
   <details>
     <summary>¿Es el mismo PhotoRec?</summary>
-    <p>Sí. RecovMe incluye PhotoRec sin modificar, lo ejecuta por ti y después ordena lo que encuentra.</p>
+    <p>Sí. RecovMe incluye PhotoRec sin modificar, lo ejecuta por ti y después ordena lo que encuentra. En Mac se compila sin cambios a partir del código fuente de desarrollo 7.3 de CGSecurity; en Windows es la versión oficial 7.2.</p>
   </details>
   <details>
     <summary>¿RecovMe funciona en Mac con Intel?</summary>
@@ -63,3 +63,5 @@
     <p>Sí, al 100%. No hay prueba, ni límite de tamaño, ni nada que desbloquear después del escaneo, igual que PhotoRec. Los dos son de código abierto.</p>
   </details>
 </div>
+
+<p class="disclosure">Disk Drill y PhotoRec son marcas de sus respectivos propietarios. RecovMe no está afiliado a ellos ni a CGSecurity, ni cuenta con su respaldo.</p>

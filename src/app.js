@@ -607,6 +607,7 @@
     $("btnStop").textContent = "Stop";
     try {
       state.sessionDir = await call("start_scan", { opts });
+      if (state.platform === "windows" && !phone) markUnfinished(state.sessionDir);
       // The backup's password has been handed over: don't keep it on screen.
       opts.password = null;
       $("backupPassword").value = "";
@@ -676,8 +677,10 @@
     } else if (ev.type === "files") {
       addThumbs($("liveGrid"), ev.files.map((f) => f.path), 30, true);
     } else if (ev.type === "done") {
+      markUnfinished(null);
       finish(ev);
     } else if (ev.type === "error") {
+      markUnfinished(null);
       state.scanning = false;
       showUpdateBar();
       clearInterval(tick);
@@ -831,6 +834,30 @@
   // A newer version is found through GitHub's latest release, then downloaded,
   // checked against RecovMe's signing key, installed, and the app restarts.
   const AUTO_UPDATE_KEY = "recovme.autoUpdate";
+  // Windows: the results folder is closed to other programs while a scan runs.
+  // If RecovMe is forced to quit, it can stay read-only; say so next time.
+  const UNFINISHED_KEY = "recovme.unfinishedScan";
+  function markUnfinished(dir) {
+    try {
+      if (dir) localStorage.setItem(UNFINISHED_KEY, dir);
+      else localStorage.removeItem(UNFINISHED_KEY);
+    } catch (_) {}
+  }
+  function tellIfUnfinished() {
+    let dir = null;
+    try {
+      dir = localStorage.getItem(UNFINISHED_KEY);
+    } catch (_) {}
+    markUnfinished(null);
+    if (dir && state.platform === "windows") {
+      dialog(
+        "The Last Scan Didn't Finish",
+        `RecovMe was closed before the last scan ended, so its results folder may still be read-only. The files found so far are in “${dir}”. To move or delete them, Windows asks for an administrator's permission.`,
+        "OK",
+        true
+      );
+    }
+  }
   const autoUpdateOn = () => {
     try { return localStorage.getItem(AUTO_UPDATE_KEY) !== "off"; } catch (_) { return true; }
   };
@@ -932,6 +959,8 @@
     if (!DEMO) {
       await T.event.listen("scan-event", (e) => onEvent(e.payload));
       await T.event.listen("app-closing", () => {
+        // The scan is stopped and tidied up before RecovMe quits.
+        markUnfinished(null);
         $("btnStop").disabled = true;
         $("btnStop").textContent = "Stopping…";
         toast("Stopping the scan and saving what was found. RecovMe will close by itself.");
@@ -967,6 +996,7 @@
       });
     }
     if (autoUpdateOn()) setTimeout(() => checkUpdate(true), 2500);
+    tellIfUnfinished();
     $("btnImage").onclick = async () => {
       if (state.scanning) return toast("A scan is running. Stop it first.");
       const d = await call("pick_image").catch((e) => toast(String(e)));

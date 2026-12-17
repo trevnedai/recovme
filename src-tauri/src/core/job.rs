@@ -1328,7 +1328,8 @@ fn launch(
     };
     // The engines find their own libraries next to them, then Windows' own:
     // never in folders from the user's PATH, which other programs can change.
-    let sysroot = std::env::var("SystemRoot").unwrap_or_else(|_| r"C:\Windows".into());
+    let sys32 = super::util::system32();
+    let windir = sys32.parent().map(Path::to_path_buf).unwrap_or_else(|| sys32.clone());
     std::thread::spawn(move || {
         append("START");
         let stopped = || stop_flag.load(Ordering::SeqCst) || stop.exists();
@@ -1362,7 +1363,7 @@ fn launch(
             }
             if let Some(dir) = program.parent() {
                 // Cygwin / TSK DLLs sit next to the engine.
-                c.env("PATH", format!("{};{sysroot}\\System32;{sysroot}", dir.to_string_lossy()));
+                c.env("PATH", format!("{};{};{}", dir.to_string_lossy(), sys32.display(), windir.display()));
             }
             match c.spawn() {
                 Ok(mut child) => {

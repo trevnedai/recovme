@@ -111,7 +111,7 @@ ConvertTo-Json -InputObject $out -Compress"#,
             want.join(",")
         );
         super::super::util::run_capture(
-            "powershell.exe",
+            &super::super::util::powershell(),
             &["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", &script],
         )
         .unwrap_or_default()

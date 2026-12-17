@@ -424,7 +424,7 @@ $vols = @(Get-Volume | Where-Object { $_.DriveLetter } | ForEach-Object { [pscus
 
     fn ps(script: &str) -> Result<String, String> {
         run_capture(
-            "powershell.exe",
+            &super::super::util::powershell(),
             &["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", script],
         )
     }

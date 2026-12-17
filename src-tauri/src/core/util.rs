@@ -148,6 +148,42 @@ pub fn plain_path(p: &Path) -> PathBuf {
     }
 }
 
+/// Windows' own System32 folder, as Windows itself reports it (never from an
+/// environment variable, which other programs can change).
+#[cfg(windows)]
+pub fn system32() -> PathBuf {
+    use std::os::windows::ffi::OsStringExt;
+    #[link(name = "kernel32")]
+    extern "system" {
+        fn GetSystemDirectoryW(buffer: *mut u16, size: u32) -> u32;
+    }
+    let mut buf = [0u16; 520];
+    let n = unsafe { GetSystemDirectoryW(buf.as_mut_ptr(), buf.len() as u32) } as usize;
+    if n > 0 && n < buf.len() {
+        PathBuf::from(std::ffi::OsString::from_wide(&buf[..n]))
+    } else {
+        PathBuf::from(r"C:\Windows\System32")
+    }
+}
+
+/// Windows PowerShell, which every Windows 10 and 11 has, by its full path.
+#[cfg(windows)]
+pub fn powershell() -> String {
+    system32().join(r"WindowsPowerShell\v1.0\powershell.exe").to_string_lossy().into_owned()
+}
+
+/// Whether a scan may start after trying to close its results folder: not when
+/// the folder had to be closed (see `FolderGuard`) and couldn't be.
+#[cfg_attr(not(windows), allow(dead_code))]
+fn may_go_on(needed: bool, closed: bool) -> Result<(), &'static str> {
+    if needed && !closed {
+        Err("RecovMe couldn't protect the results folder from changes by other programs, so the scan didn't start. \
+Please try again. If it keeps happening, choose a save folder on another drive.")
+    } else {
+        Ok(())
+    }
+}
+
 /// Keeps a results folder closed while the scan writes into it.
 ///
 /// On Windows RecovMe runs as administrator, so a folder the user's other
@@ -155,8 +191,10 @@ pub fn plain_path(p: &Path) -> PathBuf {
 /// a link to somewhere else). While the guard lives, the folder is held open so
 /// that neither it nor a folder above it can be renamed or replaced, and only
 /// administrators and the system can change what is inside; the user can read
-/// it. Afterwards the folder takes the save folder's permissions again, as any
-/// new folder there would, and the user who started the scan keeps full control.
+/// it. If that can't be done on a drive that keeps permissions, the scan
+/// doesn't start. Afterwards the folder takes the save folder's permissions
+/// again, as any new folder there would, and the user who started the scan
+/// keeps full control.
 /// On macOS and Linux the folder is made private when it is created
 /// (`make_private_dir`), and the engines' runner checks it itself.
 pub struct FolderGuard {
@@ -197,8 +235,15 @@ impl FolderGuard {
         if !real_dir {
             return Err(CHANGED.into());
         }
-        let sid = win_acl::user_sid();
-        if let Some(s) = &sid {
+        // A drive without permissions (FAT, exFAT) has nothing to close and no
+        // links to follow, and a network folder can't lead back into this
+        // computer's own folders. On any other drive the folder must be
+        // closed, or the scan doesn't start.
+        let keeps = win_acl::keeps_permissions(&handle);
+        let real = std::fs::canonicalize(dir).map(|p| plain_path(&p)).unwrap_or_else(|_| dir.to_path_buf());
+        let network = real.to_string_lossy().starts_with(r"\\");
+        let sid = if keeps { win_acl::user_sid() } else { None };
+        let closed = sid.as_deref().is_some_and(|s| {
             win_acl::icacls(
                 dir,
                 &[
@@ -208,9 +253,13 @@ impl FolderGuard {
                     "*S-1-5-18:(OI)(CI)F",
                     &format!("*{s}:(OI)(CI)RX"),
                 ],
-            );
-        }
+            )
+        });
         let guard = FolderGuard { dir: dir.to_path_buf(), sid, _handle: handle };
+        if let Err(e) = may_go_on(keeps && !network, closed) {
+            drop(guard);
+            return Err(e.into());
+        }
         // Made a moment ago: nothing may have been put in it before it was closed.
         if !std::fs::read_dir(dir).is_ok_and(|mut it| it.next().is_none()) {
             drop(guard);
@@ -234,8 +283,7 @@ mod win_acl {
     use std::path::{Path, PathBuf};
 
     fn system_tool(name: &str) -> PathBuf {
-        let root = std::env::var_os("SystemRoot").map(PathBuf::from).unwrap_or_else(|| PathBuf::from(r"C:\Windows"));
-        root.join("System32").join(name)
+        super::system32().join(name)
     }
 
     /// The account this app runs as ("S-1-5-21-…").
@@ -248,8 +296,48 @@ mod win_acl {
         super::sid_from_whoami(&text)
     }
 
-    pub fn icacls(dir: &Path, args: &[&str]) {
-        let _ = super::cmd(&system_tool("icacls.exe").to_string_lossy()).arg(dir).args(args).arg("/Q").output();
+    /// Changes the folder's permissions; true when Windows says it worked.
+    pub fn icacls(dir: &Path, args: &[&str]) -> bool {
+        super::cmd(&system_tool("icacls.exe").to_string_lossy())
+            .arg(dir)
+            .args(args)
+            .arg("/Q")
+            .output()
+            .is_ok_and(|o| o.status.success())
+    }
+
+    /// Whether the drive holding this open folder keeps permissions (NTFS,
+    /// ReFS), unlike FAT and exFAT. When Windows can't say, it counts as yes.
+    pub fn keeps_permissions(f: &std::fs::File) -> bool {
+        use std::os::windows::io::{AsRawHandle, RawHandle};
+        #[link(name = "kernel32")]
+        extern "system" {
+            fn GetVolumeInformationByHandleW(
+                file: RawHandle,
+                volume_name: *mut u16,
+                volume_name_size: u32,
+                serial: *mut u32,
+                max_component: *mut u32,
+                flags: *mut u32,
+                fs_name: *mut u16,
+                fs_name_size: u32,
+            ) -> i32;
+        }
+        const FILE_PERSISTENT_ACLS: u32 = 0x0000_0008;
+        let mut flags = 0u32;
+        let ok = unsafe {
+            GetVolumeInformationByHandleW(
+                f.as_raw_handle(),
+                std::ptr::null_mut(),
+                0,
+                std::ptr::null_mut(),
+                std::ptr::null_mut(),
+                &mut flags,
+                std::ptr::null_mut(),
+                0,
+            )
+        };
+        ok == 0 || flags & FILE_PERSISTENT_ACLS != 0
     }
 }
 
@@ -276,6 +364,38 @@ mod tests {
         assert_eq!(plain_path(Path::new(r"\\?\E:\Photos")), PathBuf::from(r"E:\Photos"));
         assert_eq!(plain_path(Path::new(r"\\?\UNC\nas\share")), PathBuf::from(r"\\nas\share"));
         assert_eq!(plain_path(Path::new("/Users/ann")), PathBuf::from("/Users/ann"));
+    }
+
+    #[test]
+    fn a_scan_never_starts_with_an_open_results_folder_where_it_matters() {
+        assert!(may_go_on(true, false).is_err());
+        assert!(may_go_on(true, true).is_ok());
+        // FAT, exFAT and network folders: nothing to close.
+        assert!(may_go_on(false, false).is_ok());
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn a_results_folder_is_closed_while_scanning_and_given_back() {
+        let base = std::env::temp_dir().join(format!("recovme-guard-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&base);
+        std::fs::create_dir_all(&base).unwrap();
+        // Something was put in it before it could be closed: refused.
+        let used = base.join("used");
+        make_private_dir(&used).unwrap();
+        std::fs::write(used.join("x.txt"), b"x").unwrap();
+        assert!(FolderGuard::lock(&used).is_err());
+        // A new, empty folder can't be moved away while the scan runs...
+        let dir = base.join("new");
+        make_private_dir(&dir).unwrap();
+        let guard = FolderGuard::lock(&dir).expect("the results folder should be closed");
+        assert!(std::fs::rename(&dir, base.join("moved")).is_err());
+        // ...and is free again afterwards.
+        drop(guard);
+        let moved = base.join("moved");
+        std::fs::rename(&dir, &moved).unwrap();
+        std::fs::write(moved.join("after.txt"), b"ok").unwrap();
+        let _ = std::fs::remove_dir_all(&base);
     }
 
     #[test]

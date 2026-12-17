@@ -63,7 +63,20 @@ fn chance(level: &str, headline: &str, reason: &str, tips: &[&str]) -> Chance {
         headline: headline.into(),
         reason: reason.into(),
         tips: tips.iter().map(|t| t.to_string()).collect(),
+        failing: false,
     }
+}
+
+/// The computer reports the drive itself as failing (Windows: the disk's
+/// health is "Warning" or "Unhealthy"). The verdict stays what it was, with
+/// the most important thing to do first.
+pub fn failing(mut c: Chance) -> Chance {
+    c.failing = true;
+    c.tips.insert(
+        0,
+        "Windows reports that this drive is failing, and every read can make it worse. Safe Copy is turned on under More Options: it reads the drive once, skips damaged areas, and searches the copy instead.".into(),
+    );
+    c
 }
 
 /// A BitLocker drive that is still locked.

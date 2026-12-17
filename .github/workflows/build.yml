@@ -152,6 +152,9 @@ jobs:
   windows:
     name: Windows (64-bit)
     runs-on: windows-latest
+    # Like the Mac job: a release run signs only after the owner's Approve in
+    # the "release" environment; a build-only run uses no environment.
+    environment: ${{ (startsWith(github.ref, 'refs/tags/v') || startsWith(inputs.release_tag, 'v')) && 'release' || '' }}
     env:
       # Free open-source code signing by SignPath Foundation switches on by
       # itself once these repository secrets exist. Without them the
@@ -312,7 +315,7 @@ jobs:
 
             See [what's new](https://github.com/trevnedai/recovme/blob/main/CHANGELOG.md).
 
-            **Download:** [recovme.app](https://recovme.app). Get RecovMe only from recovme.app or this page: it reads whole drives, so use the genuine, signed copy. Copies under other names are not made or checked by me.
+            **Download:** [recovme.app](https://recovme.app). Get RecovMe only from recovme.app or this page: it reads whole drives, so use the genuine copy. Copies under other names are not made or checked by me.
 
             **Check your download** against `SHA256SUMS.txt` below: on a Mac run `shasum -a 256 RecovMe_*.dmg`, on Windows `Get-FileHash RecovMe_*-setup.exe` in PowerShell. The Mac app is also signed with Developer ID "Dhan Denvert Asuncion (GH6TUBY83F)".
 

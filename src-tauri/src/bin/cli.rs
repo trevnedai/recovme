@@ -3,10 +3,13 @@
 //! Headless runner that uses exactly the same scan code as the app.
 //! Usage: recovme-cli <device-or-image> <save-folder> [smart|quick|deep] [categories,comma,separated] [--whole] [--mount DIR]
 //!        recovme-cli adb:<serial> <save-folder> - [categories] [--places trash,thumbnails,apps,all]
-//!        recovme-cli iosbackup:<backup folder> <save-folder> - [categories] [--password PW]
-//!        recovme-cli --drives | --phones
+//!        recovme-cli iosbackup:<backup folder> <save-folder> - [categories] [--password-stdin]
+//!        recovme-cli --drives | --phones | --saved-list <mount>
+//! Windows: --saved-copies (look in Windows' saved copies first), --safe-copy
+//! (copy a failing drive once, then search the copy).
 
-use recovme_lib::core::{devices, drives, engines, job, types::*};
+use recovme_lib::core::{devices, drives, engines, job, snapshots, types::*};
+
 use std::sync::mpsc;
 use std::sync::Arc;
 
@@ -21,6 +24,27 @@ fn main() {
         return;
     }
     let flag = |name: &str| args.iter().position(|a| a == name).and_then(|i| args.get(i + 1).cloned());
+    if args.first().map(|s| s.as_str()) == Some("--saved-list") {
+        let mounts: Vec<String> = args.iter().skip(1).cloned().collect();
+        println!("{}", serde_json::to_string_pretty(&snapshots::list(&mounts)).unwrap());
+        return;
+    }
+    // A password on the command line can be seen by other programs (and stays
+    // in the shell's history): read it from the standard input instead.
+    let password = if args.iter().any(|a| a == "--password-stdin") {
+        let mut line = String::new();
+        if std::io::stdin().read_line(&mut line).is_err() {
+            eprintln!("error: couldn't read the password from the standard input");
+            std::process::exit(2);
+        }
+        Some(line.trim_end_matches(['\r', '\n']).to_string())
+    } else {
+        let p = flag("--password");
+        if p.is_some() {
+            eprintln!("warning: --password shows the password to other programs; use --password-stdin");
+        }
+        p
+    };
     if args.len() < 2 {
         eprintln!("usage: recovme-cli <device-or-image> <save-folder> [smart|quick|deep] [photos,videos,...] [--whole]");
         std::process::exit(2);
@@ -67,9 +91,11 @@ fn main() {
         rename_photos: true,
         unmount: false,
         places: flag("--places").map(|p| p.split(',').map(|x| x.to_string()).collect()).unwrap_or_default(),
-        password: flag("--password"),
+        password,
         check_health: !args.iter().any(|a| a == "--no-health"),
         hide_clutter: true,
+        saved_copies: args.iter().any(|a| a == "--saved-copies"),
+        safe_copy: args.iter().any(|a| a == "--safe-copy"),
     };
     let eng = engines::locate(None);
     eprintln!("engines: {eng:?}");

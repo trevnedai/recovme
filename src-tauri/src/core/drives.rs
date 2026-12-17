@@ -6,7 +6,7 @@
 use super::categories::quick_supported;
 use super::chance;
 use super::types::{DiskGroup, Drive};
-use super::util::{human_size, run_capture};
+use super::util::{human_size, plain_path, run_capture};
 
 #[allow(dead_code)]
 const TRIM_WARNING: &str = "Internal SSD: deleted files are usually wiped automatically (TRIM). \
@@ -92,14 +92,16 @@ pub fn check_output_not_on_source(
     let msg = "Please save to a different drive than the one you are scanning — \
 writing there could overwrite the files you want back.";
     let out = std::path::Path::new(output_dir);
-    let out_canon = std::fs::canonicalize(out).unwrap_or_else(|_| out.to_path_buf());
+    // Resolved (links and junctions followed), in the plain form: Windows'
+    // canonical \\?\E:\… never starts with "E:\".
+    let real = |p: &std::path::Path| plain_path(&std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf()));
+    let out_canon = real(out);
     for m in source_mounts {
         if m.is_empty() || m == "/" {
             continue;
         }
-        // Windows canonicalize() gives \\?\E:\…, which never starts_with("E:\"),
-        // so check the path as typed too.
-        if out_canon.starts_with(m) || out.starts_with(m) {
+        let mp = std::path::Path::new(m);
+        if out_canon.starts_with(real(mp)) || out_canon.starts_with(mp) || out.starts_with(mp) {
             return Err(msg.into());
         }
     }
@@ -116,7 +118,8 @@ writing there could overwrite the files you want back.";
     }
     #[cfg(windows)]
     {
-        if let Some(letter) = win::drive_letter_of(output_dir) {
+        let resolved = out_canon.to_string_lossy().to_string();
+        if let Some(letter) = win::drive_letter_of(&resolved).or_else(|| win::drive_letter_of(output_dir)) {
             if device.eq_ignore_ascii_case(&format!("\\\\.\\{letter}:")) {
                 return Err(msg.into());
             }
@@ -131,6 +134,48 @@ writing there could overwrite the files you want back.";
     }
     let _ = (device, bsd_name);
     Ok(())
+}
+
+/// Windows' HealthStatus for a disk: "Warning" or "Unhealthy" (or their
+/// numbers, 1 and 2) mean it reports itself as failing. "Unknown" doesn't.
+#[cfg_attr(not(windows), allow(dead_code))]
+fn health_failing(status: &str) -> bool {
+    matches!(status.trim().to_ascii_lowercase().as_str(), "warning" | "unhealthy" | "1" | "2")
+}
+
+#[cfg(test)]
+mod health_tests {
+    use super::*;
+
+    #[test]
+    fn reads_windows_disk_health() {
+        for s in ["Warning", "Unhealthy", "1", "2", " warning "] {
+            assert!(health_failing(s), "{s}");
+        }
+        for s in ["Healthy", "0", "Unknown", "5", ""] {
+            assert!(!health_failing(s), "{s}");
+        }
+    }
+
+    #[test]
+    fn refuses_a_save_folder_on_the_drive_being_scanned() {
+        let dir = std::env::temp_dir().join(format!("recovme-src-{}", std::process::id()));
+        std::fs::create_dir_all(dir.join("inside")).unwrap();
+        let m = dir.to_string_lossy().to_string();
+        let inside = dir.join("inside").to_string_lossy().to_string();
+        assert!(check_output_not_on_source(&inside, "none", None, &[m.clone()]).is_err());
+        // The same folder reached through a link counts as the same drive.
+        #[cfg(unix)]
+        {
+            let link = std::env::temp_dir().join(format!("recovme-link-{}", std::process::id()));
+            let _ = std::fs::remove_file(&link);
+            std::os::unix::fs::symlink(&dir, &link).unwrap();
+            let via = link.join("inside").to_string_lossy().to_string();
+            assert!(check_output_not_on_source(&via, "none", None, &[m.clone()]).is_err());
+            let _ = std::fs::remove_file(&link);
+        }
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 }
 
 // ───────────────────────────── macOS ─────────────────────────────
@@ -336,8 +381,8 @@ mod win {
 $ErrorActionPreference='SilentlyContinue'
 $disks = @(Get-Disk | ForEach-Object { [pscustomobject]@{
   Number=[int]$_.Number; Name="$($_.FriendlyName)"; Size=[uint64]$_.Size;
-  Bus="$($_.BusType)"; System=[bool]($_.IsSystem -or $_.IsBoot) } })
-$phys = @(Get-PhysicalDisk | ForEach-Object { [pscustomobject]@{ Id="$($_.DeviceId)"; Media="$($_.MediaType)" } })
+  Bus="$($_.BusType)"; System=[bool]($_.IsSystem -or $_.IsBoot); Health="$($_.HealthStatus)" } })
+$phys = @(Get-PhysicalDisk | ForEach-Object { [pscustomobject]@{ Id="$($_.DeviceId)"; Media="$($_.MediaType)"; Health="$($_.HealthStatus)" } })
 $parts = @(Get-Partition | ForEach-Object {
   $l = ''; if ($_.DriveLetter -and [int][char]$_.DriveLetter -ne 0) { $l = "$($_.DriveLetter)" }
   [pscustomobject]@{ Disk=[int]$_.DiskNumber; Num=[int]$_.PartitionNumber; Letter=$l; Size=[uint64]$_.Size; Type="$($_.Type)"; Gpt="$($_.GptType)" } })
@@ -409,6 +454,8 @@ $vols = @(Get-Volume | Where-Object { $_.DriveLetter } | ForEach-Object { [pscus
         let parts = arr(&v, "parts");
         let vols = arr(&v, "vols");
         let mut groups = Vec::new();
+        // Read once, and only if a drive needs it (it runs a program).
+        let mut env: Option<chance::Env> = None;
         for d in disks {
             let number = num(&d, "Number");
             let bus = bus_name(&st(&d, "Bus"));
@@ -423,6 +470,12 @@ $vols = @(Get-Volume | Where-Object { $_.DriveLetter } | ForEach-Object { [pscus
                 "HDD" | "3" => Some(false),
                 _ => None,
             };
+            // Windows' own health verdict for the disk (from its SMART data).
+            let failing = super::health_failing(&st(&d, "Health"))
+                || phys
+                    .iter()
+                    .find(|p| st(p, "Id") == number.to_string())
+                    .is_some_and(|p| super::health_failing(&st(p, "Health")));
             let kind = if bus == "SD" || bus == "MMC" {
                 "removable"
             } else if bus == "USB" || bus == "1394" {
@@ -481,8 +534,7 @@ $vols = @(Get-Volume | Where-Object { $_.DriveLetter } | ForEach-Object { [pscus
                     chance: locked.then(chance::locked_bitlocker),
                 });
             }
-            groups.push(DiskGroup {
-                disk: Drive {
+            let mut disk = Drive {
                     id: format!("disk:{number}"),
                     label: st(&d, "Name"),
                     detail: detail_line(&[
@@ -510,9 +562,15 @@ $vols = @(Get-Volume | Where-Object { $_.DriveLetter } | ForEach-Object { [pscus
                     blocked: None,
                     encrypted: false,
                     chance: nas.then(chance::nas_member),
-                },
-                volumes,
-            });
+            };
+            if failing {
+                let e = *env.get_or_insert_with(chance::Env::current);
+                for x in std::iter::once(&mut disk).chain(volumes.iter_mut()) {
+                    let c = x.chance.take().or_else(|| chance::assess(x, &e));
+                    x.chance = c.map(chance::failing);
+                }
+            }
+            groups.push(DiskGroup { disk, volumes });
         }
         groups.sort_by_key(|g| g.disk.kind == "internal");
         Ok(groups)

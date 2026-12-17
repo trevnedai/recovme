@@ -2,8 +2,8 @@
 
 RecovMe's code is free software (GPL-3.0-or-later): you may use, study, change and share it.
 The **name "RecovMe", its logo and app icon, and the recovme.app domain** are different. They
-tell people which copy is the official one, made by Dhan Denvert Asuncion, signed by him, and
-updated from recovme.app. The GPL does not cover them (see [NOTICE.md](NOTICE.md)).
+tell people which copy is the official one, made by Dhan Denvert Asuncion and updated from
+recovme.app. The GPL does not cover them (see [NOTICE.md](NOTICE.md)).
 
 This matters for a recovery app more than most: it runs with administrator rights and reads
 whole drives, so people need to know they have the genuine program.

@@ -956,6 +956,13 @@ Everything that was on the device when the backup was made is here, even if it w
             if odd_names == 1 { "it was" } else { "they were" }
         ));
     }
+    if write_err > 0 {
+        ctx.notes.push(format!(
+            "{write_err} file{} couldn't be written to the save folder, so {} left out. Check that the save drive has free space.",
+            if write_err == 1 { "" } else { "s" },
+            if write_err == 1 { "it was" } else { "they were" }
+        ));
+    }
     Ok(())
 }
 

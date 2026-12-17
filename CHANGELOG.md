@@ -1,7 +1,27 @@
 # What's New in RecovMe
 
-## Next Version (not released yet)
+## 0.3.4 (not released yet)
 
+- **Windows' saved copies.** Windows keeps saved copies of a drive (System
+  Restore, Windows Backup). RecovMe looks in them first and brings back deleted
+  files whole, with their names and folders, even from an SSD. It only reads
+  them: it never makes, changes or deletes one.
+- **Safe Copy for a failing drive (Windows).** When Windows reports that a drive
+  is failing, RecovMe offers to read it only once, into a copy in the save
+  folder, skipping damaged areas, and then searches the copy. A map in GNU
+  ddrescue's format lists any part that couldn't be read.
+- Files that can't be sorted are kept in a "_Not sorted" folder, and the end of
+  the scan says so.
+- Copies from Android phones and iPhone backups say how many files were left
+  out, and why.
+- **About & Licenses** (at the bottom of the sidebar): the license, the programs
+  RecovMe uses, and how to use it responsibly.
+- Mac: when the advice for a drive mentions Time Machine, a button opens it.
+- Security: results folders are private to the account that ran the scan, the
+  window can only show pictures from the current results folder, and scans keep
+  tighter control of where they write.
+- Command-line tool: `--password-stdin` reads an iPhone backup's password
+  without showing it to other programs.
 - **Chances check.** Before a scan, RecovMe says how likely it is to find
   anything on the drive you picked, why, and what to try first. It also tells
   you when a drive is locked with BitLocker or comes from a NAS.
@@ -14,9 +34,6 @@
   NTFS) and is told which one, instead of guessing.
 - Mac: if a scan can't start after you enter your password, RecovMe says so
   within a minute and tells you what to change, instead of waiting in silence.
-
-## 0.3.4 (November 2026)
-
 - Security: scans are set up more carefully, and RecovMe checks each recovery
   tool right before it starts.
 

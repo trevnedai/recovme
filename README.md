@@ -48,9 +48,9 @@ you can save them. RecovMe doesn't.
 |---|---|---|
 | Saving the files it finds | Pay first (license or subscription) | Free, always |
 | How much you can recover | A free limit of 100 MB to 2 GB | No limit |
-| Account or sign-up | Often required | None |
-| Your files | Varies; many collect usage data | Never leave your computer |
-| Source code | Closed | Open (GPL-3.0) |
+| Source code | Closed | Open (GPL-3.0-or-later) |
+
+Your files never leave your computer: RecovMe has no account, no ads and no tracking.
 
 If RecovMe brought your files back, the best thanks is a ⭐ on this repo, or telling someone
 who just lost theirs. Donations are optional: [recovme.app/#coffee](https://recovme.app/#coffee).
@@ -206,7 +206,7 @@ Genuine RecovMe comes only from [recovme.app](https://recovme.app) and this repo
 
 ## Signing the Windows installer
 
-Windows installers are signed for free through the [SignPath Foundation](https://signpath.org) open-source program (see the [code signing policy](https://recovme.app/code-signing.html)). Signing switches on by itself once these repository secrets exist:
+The Windows installer isn't code-signed yet: RecovMe has applied to the [SignPath Foundation](https://signpath.org)'s free program for open-source projects (see the [code signing policy](https://recovme.app/code-signing.html)). Signing switches on by itself once these repository secrets exist:
 
 | Secret | What it is |
 |---|---|

@@ -49,6 +49,10 @@ pub struct Chance {
     pub reason: String,
     /// What to do or check first.
     pub tips: Vec<String>,
+    /// The computer reports the drive itself as failing: every read can make
+    /// it worse, so Safe Copy is suggested.
+    #[serde(default)]
+    pub failing: bool,
 }
 
 #[derive(Serialize, Clone, Debug, Default)]
@@ -100,6 +104,14 @@ pub struct ScanOptions {
     /// Set system and cache files (not anyone's own files) aside.
     #[serde(default = "yes")]
     pub hide_clutter: bool,
+    /// Windows: bring back deleted files from Windows' own saved copies of
+    /// the drive (System Restore, Windows Backup), with their names.
+    #[serde(default)]
+    pub saved_copies: bool,
+    /// Windows: copy the drive once into a file (Safe Copy), then search the
+    /// copy instead of the drive. For drives that are failing.
+    #[serde(default)]
+    pub safe_copy: bool,
 }
 
 fn yes() -> bool {
@@ -150,6 +162,15 @@ pub struct Summary {
     pub cant_open_path: String,
     /// System and cache files, set aside.
     pub clutter: u64,
+    /// Deleted files brought back from Windows' saved copies, with their names.
+    pub saved_copies: u64,
+    pub saved_copies_path: String,
+    /// Safe Copy: the copy of the drive ("" when none was made).
+    pub image_path: String,
+    /// Files that couldn't be sorted, kept in their own folder.
+    pub unsorted: u64,
+    /// Files that couldn't even be moved there; they stay in the work folder.
+    pub unsorted_left_in_work: u64,
     pub stopped: bool,
     pub elapsed_secs: u64,
     pub sample_photos: Vec<String>,
@@ -161,7 +182,7 @@ pub struct Summary {
 pub enum ScanEvent {
     #[serde(rename_all = "camelCase")]
     Progress {
-        /// "starting" | "quick" | "deep" | "copy" | "organize"
+        /// "starting" | "saved" | "image" | "quick" | "deep" | "copy" | "organize"
         phase: String,
         label: String,
         percent: Option<f32>,

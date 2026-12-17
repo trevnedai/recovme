@@ -35,7 +35,7 @@
         </button>
         <p class="engines" id="engineBadge"></p>
         <p class="version"><span id="versionText">RecovMe</span> · <button class="link" id="btnUpdates">Check for Updates</button></p>
-        <p class="copyright">© 2026 Dhan Denvert Asuncion</p>
+        <p class="copyright">© 2026 Dhan Denvert Asuncion · <button class="link" id="btnAbout">About &amp; Licenses</button></p>
       </div>
     </aside>
 
@@ -49,7 +49,7 @@
           <div class="hero">
             <div class="hero-copy">
               <h1>Get Your Files Back</h1>
-              <p class="lead">Photos, videos, music, recordings and documents. Pick the drive they were on. RecovMe only reads it — nothing on the drive is changed.</p>
+              <p class="lead">Photos, videos, music, recordings and documents. Pick the drive they were on. RecovMe only reads it: it never writes to the drive you scan.</p>
             </div>
           </div>
           <div class="how">
@@ -79,7 +79,16 @@
           <p id="chanceReason"></p>
           <ul id="chanceTips"></ul>
         </div>
+        <div class="tm-row hidden" id="tmRow">
+          <button class="btn" id="btnTimeMachine">Open Time Machine</button>
+          <span>Files in a backup come back whole, with their names.</span>
+        </div>
         <div id="driveInfo" class="note info hidden"></div>
+
+        <div class="block hidden" id="savedBlock">
+          <h2>Windows' Saved Copies</h2>
+          <label class="toggle"><input type="checkbox" id="optSaved" checked /><span class="switch"></span><span><b>Look in Windows' saved copies first</b><span id="savedText"></span></span></label>
+        </div>
 
         <div class="block expect hidden" id="expectBlock">
           <h2>What to Expect</h2>
@@ -157,6 +166,7 @@
           <label class="toggle"><input type="checkbox" id="optHealth" checked /><span class="switch"></span><span><b>Check files for damage</b>Reads each file's structure. Files that are cut short or overwritten go into their own folders, with the reason.</span></label>
           <label class="toggle"><input type="checkbox" id="optClutter" checked /><span class="switch"></span><span><b>Set system and cache files aside</b>Files the computer made for itself, like thumbnail caches and folder settings.</span></label>
           <label class="toggle mac-only"><input type="checkbox" id="optUnmount" checked /><span class="switch"></span><span><b>Protect the drive while scanning</b>Unmounts it so the Mac can't write to it. It comes back when the scan ends.</span></label>
+          <label class="toggle windows-only" id="safeCopyRow"><input type="checkbox" id="optSafeCopy" /><span class="switch"></span><span><b>Safe Copy for a failing drive</b>Reads the drive only once, into a copy in the save folder, skipping damaged areas, then searches that copy. Needs free space as big as the drive.</span></label>
         </details>
       </section>
 
@@ -297,6 +307,24 @@
       <p>Take the memory card out and put it in a card reader. It shows up under Drives and can be searched block by block.</p>
       <div class="modal-actions">
         <button class="btn primary" id="phoneClose">Got It</button>
+      </div>
+    </div>
+  </div>
+  <div class="modal hidden" id="aboutModal" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+    <div class="modal-card help-card">
+      <h3 id="aboutTitle">About RecovMe</h3>
+      <p id="aboutVersion">RecovMe</p>
+      <p>RecovMe is free software: you can share it and change it under the GNU General Public License, version 3 or later, with the additional terms in the notices below. It comes with <b>absolutely no warranty</b>, as far as the law allows.</p>
+      <h4>Use It Responsibly</h4>
+      <p>Only scan drives, phones and backups you own or are allowed to access. RecovMe is not a forensic tool: it renames, re-dates and removes duplicate files and keeps no verified image, so its results are not legal evidence.</p>
+      <p>If a drive clicks, grinds or isn't detected, stop using it and contact a data recovery lab: every attempt to read it can make things worse.</p>
+      <h4>Your Privacy</h4>
+      <p>Your files never leave this computer. RecovMe has no account, no ads and no tracking. It goes online only to ask GitHub whether a newer version exists, and to download it when you choose to update. You can turn the check off in Check for Updates.</p>
+      <details class="legal"><summary>Notices and the programs RecovMe uses</summary><pre id="aboutNotice"></pre></details>
+      <details class="legal"><summary>GNU General Public License, version 3</summary><pre id="aboutLicense"></pre></details>
+      <div class="modal-actions">
+        <button class="btn" id="aboutSource">Source Code</button>
+        <button class="btn primary" id="aboutClose">Close</button>
       </div>
     </div>
   </div>

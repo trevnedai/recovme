@@ -218,6 +218,7 @@ pub fn start(opts: ScanOptions, engines: Engines, emit: Emit) -> Result<Job, Str
             // Files copied off a phone or out of a backup are whole copies.
             check_health: false,
             hide_clutter: false,
+            recovered_roots: Vec::new(),
         };
         let em = emit.clone();
         let progress = move |done: u64, total: u64| {
@@ -243,6 +244,7 @@ pub fn start(opts: ScanOptions, engines: Engines, emit: Emit) -> Result<Job, Str
                 Source::Backup { .. } => "This backup doesn't hold any files of the kinds you chose. Try again with “All File Types”.".into(),
             });
         }
+        summary.notes.extend(super::organize::unsorted_notes(&summary));
         // Nothing of the engines' kind is left in the work folder.
         let _ = fs::remove_dir(&work);
         write_report(&session, &summary, &label);

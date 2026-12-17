@@ -33,6 +33,26 @@ pub struct Drive {
     pub blocked: Option<String>,
     /// An encrypted iPhone backup: needs its password.
     pub encrypted: bool,
+    /// How likely recovery is on this drive, and why (None for phones).
+    pub chance: Option<Chance>,
+}
+
+/// The chances check: said before the scan, so nobody waits hours for nothing.
+#[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct Chance {
+    /// "good" | "fair" | "low" | "verylow" | "locked"
+    pub level: String,
+    /// Short verdict, e.g. "Good Chance".
+    pub headline: String,
+    /// Why, in one or two plain sentences.
+    pub reason: String,
+    /// What to do or check first.
+    pub tips: Vec<String>,
+    /// The computer reports the drive itself as failing: every read can make
+    /// it worse, so Safe Copy is suggested.
+    #[serde(default)]
+    pub failing: bool,
 }
 
 #[derive(Serialize, Clone, Debug, Default)]
@@ -78,6 +98,24 @@ pub struct ScanOptions {
     /// Encrypted iPhone backup: its password. Only kept in memory.
     #[serde(default)]
     pub password: Option<String>,
+    /// Check each recovered file's structure and set damaged ones aside.
+    #[serde(default = "yes")]
+    pub check_health: bool,
+    /// Set system and cache files (not anyone's own files) aside.
+    #[serde(default = "yes")]
+    pub hide_clutter: bool,
+    /// Windows: bring back deleted files from Windows' own saved copies of
+    /// the drive (System Restore, Windows Backup), with their names.
+    #[serde(default)]
+    pub saved_copies: bool,
+    /// Windows: copy the drive once into a file (Safe Copy), then search the
+    /// copy instead of the drive. For drives that are failing.
+    #[serde(default)]
+    pub safe_copy: bool,
+}
+
+fn yes() -> bool {
+    true
 }
 
 #[derive(Serialize, Clone, Debug)]
@@ -114,6 +152,25 @@ pub struct Summary {
     pub erased: u64,
     /// Files found by a whole-drive search that are still on the drive, left out.
     pub still_on_drive: u64,
+    /// Files whose structure was checked (the health check).
+    pub health_checked: u64,
+    /// Damaged files that may still open with parts missing, set aside.
+    pub partly_damaged: u64,
+    pub partly_damaged_path: String,
+    /// Files that can't be opened as what they claim to be, set aside.
+    pub cant_open: u64,
+    pub cant_open_path: String,
+    /// System and cache files, set aside.
+    pub clutter: u64,
+    /// Deleted files brought back from Windows' saved copies, with their names.
+    pub saved_copies: u64,
+    pub saved_copies_path: String,
+    /// Safe Copy: the copy of the drive ("" when none was made).
+    pub image_path: String,
+    /// Files that couldn't be sorted, kept in their own folder.
+    pub unsorted: u64,
+    /// Files that couldn't even be moved there; they stay in the work folder.
+    pub unsorted_left_in_work: u64,
     pub stopped: bool,
     pub elapsed_secs: u64,
     pub sample_photos: Vec<String>,
@@ -125,7 +182,7 @@ pub struct Summary {
 pub enum ScanEvent {
     #[serde(rename_all = "camelCase")]
     Progress {
-        /// "starting" | "quick" | "deep" | "copy" | "organize"
+        /// "starting" | "saved" | "image" | "quick" | "deep" | "copy" | "organize"
         phase: String,
         label: String,
         percent: Option<f32>,

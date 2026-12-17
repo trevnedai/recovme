@@ -171,6 +171,12 @@ body.mac .main-drag { height: 30px; }
 .drive-head .meta { margin-top: 3px; }
 .chance { margin-left: auto; font-size: 13px; font-weight: 600; color: var(--accent); white-space: nowrap; }
 .chance.low { color: var(--warn); }
+.chance-box { border-radius: var(--r); padding: 12px 14px; font-size: 14px; margin-top: 16px; background: var(--accent-soft); color: var(--ink); }
+.chance-box.low { background: var(--warn-soft); }
+.chance-box p { margin: 0; max-width: 760px; }
+.chance-box ul { margin: 8px 0 0; padding-left: 18px; font-size: 13.5px; color: var(--ink-2); }
+.chance-box ul:empty { display: none; }
+.chance-box li + li { margin-top: 4px; }
 
 .block { margin-top: 30px; }
 .block > h2 { font-size: 15px; font-weight: 650; margin-bottom: 12px; }
@@ -370,3 +376,10 @@ footer.bar .btn { height: 38px; padding: 0 20px; font-size: 14.5px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Time Machine shortcut under the chances box (Mac) */
+.tm-row { display: flex; align-items: center; gap: 12px; margin-top: 12px; font-size: 13px; color: var(--ink-2); flex-wrap: wrap; }
+/* About & Licenses */
+.help-card details.legal { margin-top: 14px; }
+.help-card details.legal summary { cursor: pointer; font-size: 14px; font-weight: 600; color: var(--ink); }
+.help-card details.legal pre { white-space: pre-wrap; word-break: break-word; font-size: 12px; line-height: 1.5; max-height: 260px; overflow-y: auto; margin: 10px 0 0; padding: 10px 12px; border-radius: var(--r); background: var(--surface-3); color: var(--ink-2); }

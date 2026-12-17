@@ -21,6 +21,9 @@
     scanning: false,
     startedAt: 0,
     sessionDir: null,
+    savedCopies: [], // Windows' saved copies of the chosen drive
+    run: null, // the options of the scan that is running
+    lastPhase: null,
   };
 
   // ── helpers ──
@@ -127,6 +130,9 @@
     phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="6" y="2.75" width="12" height="18.5" rx="2.5"/><path d="M10.5 18.25h3"/></svg>',
     trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M4 6.5h16M9.5 6.5V4.25h5V6.5M6 6.5l1 13.25a1.25 1.25 0 0 0 1.25 1.25h7.5A1.25 1.25 0 0 0 17 19.75L18 6.5"/><path d="M12 10.5v6M9.5 13l2.5-2.5 2.5 2.5"/></svg>',
     chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 5.25h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-9l-4.5 3.5v-3.5H4a1 1 0 0 1-1-1v-10a1 1 0 0 1 1-1Z"/><path d="M7.5 10.5h9M7.5 13.5h5.5"/></svg>',
+    damaged: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M6 2.75h8.5l4 4v14.5H6Z"/><path d="M14.5 2.75v4h4"/><path d="M6 14.5l3-2 2.5 2.5 3-2.5 4 2.5"/></svg>',
+    broken: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M6 2.75h8.5l4 4v14.5H6Z"/><path d="M14.5 2.75v4h4"/><path d="m9.5 12 5 5M14.5 12l-5 5"/></svg>',
+    saved: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v3.7h3.7"/><path d="M12 8v4.25l2.75 1.75"/></svg>',
     names: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M2.75 6.5a1.25 1.25 0 0 1 1.25-1.25h5l2 2.25h9a1.25 1.25 0 0 1 1.25 1.25v9.75A1.25 1.25 0 0 1 20 19.75H4a1.25 1.25 0 0 1-1.25-1.25Z"/><path d="m8.5 13.5 2.4 2.4 4.6-4.9"/></svg>',
   };
 
@@ -197,6 +203,8 @@
   }
 
   const isPhone = (d) => !!d && (d.kind === "android" || d.kind === "ios-backup");
+  // The chances check (see chance.rs): "good" | "fair" | "low" | "verylow" | "locked".
+  const lowChance = (d) => !!d && !!d.chance && ["low", "verylow", "locked"].includes(d.chance.level);
 
   // ── drives ──
   async function loadDrives() {
@@ -237,7 +245,9 @@
     const ico = isVol ? ICON.volume : ICON[d.kind] || ICON.external;
     const sel = state.selected && state.selected.id === d.id ? " sel" : "";
     const sub = isVol || isPhone(d) ? d.detail : `${fmtBytes(d.size)} · ${KIND_LABEL[d.kind] || "Drive"}`;
-    const flag = d.blocked ? '<span class="flag">Action Needed</span>' : !isVol && d.warning && !isPhone(d) ? '<span class="flag">Low Chance</span>' : "";
+    const flag = d.blocked ? '<span class="flag">Action Needed</span>'
+      : d.chance && d.chance.level === "locked" ? '<span class="flag">Locked</span>'
+      : !isVol && !isPhone(d) && (lowChance(d) || d.warning) ? '<span class="flag">Low Chance</span>' : "";
     return `<button class="drv${isVol ? " vol" : ""}${sel}" data-id="${esc(d.id)}" aria-current="${sel ? "true" : "false"}">
       <span class="ico">${ico}</span>
       <span class="txt"><span class="name">${esc(d.label)}</span><span class="sub">${esc(sub)}</span></span>
@@ -283,15 +293,57 @@
     }
     if (isPhone(d) && !(await confirmExpectations(d.kind))) return;
     if (state.selected && state.selected.id !== d.id) $("backupPassword").value = "";
-    if (d.warning && d.isSystem) {
-      const ok = await dialog("Scan This Drive Anyway?", `${d.warning} A scan of this drive can take a long time.`, "Scan Anyway");
+    if (d.chance && d.chance.level === "locked") {
+      await dialog(d.chance.headline, `${d.chance.reason} ${d.chance.tips[0] || ""}`, "OK", true);
+      return;
+    }
+    if (d.isSystem && (lowChance(d) || d.warning)) {
+      const why = d.chance ? d.chance.reason : d.warning;
+      const ok = await dialog("Scan This Drive Anyway?", `${why} A scan of this drive can take a long time.`, "Scan Anyway");
       if (!ok) return;
     }
     state.selected = d;
+    driveChosen(d);
     renderDrives();
     renderSetup();
     show("setup");
     validate();
+  }
+
+  // Options that follow the drive: Safe Copy is suggested for a drive Windows
+  // reports as failing, and Windows' saved copies are looked up for it.
+  function driveChosen(d) {
+    $("optSafeCopy").checked = !!(d && d.chance && d.chance.failing && d.kind !== "image");
+    if (d && d.chance && d.chance.failing) $("moreBlock").open = true;
+    loadSavedCopies(d);
+  }
+
+  let savedSeq = 0;
+  async function loadSavedCopies(d) {
+    const seq = ++savedSeq;
+    state.savedCopies = [];
+    renderSaved();
+    if (state.platform !== "windows" || !d || isPhone(d) || d.kind === "image" || !(d.mountPoints || []).length) return;
+    let list = [];
+    try {
+      list = (await call("list_saved_copies", { mounts: d.mountPoints })) || [];
+    } catch (_) {}
+    if (seq !== savedSeq) return;
+    state.savedCopies = list;
+    $("optSaved").checked = list.length > 0;
+    renderSaved();
+    validate();
+  }
+
+  function renderSaved() {
+    const list = state.savedCopies || [];
+    $("savedBlock").classList.toggle("hidden", !list.length);
+    if (!list.length) return;
+    const n = list.length;
+    $("savedText").textContent =
+      `Windows kept ${n === 1 ? "a saved copy" : `${n} saved copies`} of this drive (the latest from ${list[0].made}). ` +
+      `Deleted files that are in ${n === 1 ? "it" : "them"} come back whole, with their names and folders. ` +
+      "Saved copies are only read, never changed.";
   }
 
   function parentOf(d) {
@@ -331,6 +383,25 @@
     $("driveMeta").textContent = bits.join(" · ");
     const warning = d.warning || (parent && parent.disk.warning);
     const chance = $("driveChance");
+    const box = $("chanceBox");
+    // A backup is the best way back: offer Time Machine where the advice names it.
+    const advice = [warning || "", ...((!phone && d.chance && d.chance.tips) || [])].join(" ");
+    $("tmRow").classList.toggle("hidden", !(state.platform === "macos" && /Time Machine/.test(advice)));
+    $("safeCopyRow").classList.toggle("hidden", state.platform !== "windows" || d.kind === "image");
+    renderSaved();
+    // The chances check: a verdict, the reason, and what to try first.
+    const ch = phone ? null : d.chance || null;
+    box.classList.toggle("hidden", !ch);
+    if (ch) {
+      const low = lowChance(d);
+      chance.textContent = ch.headline;
+      chance.className = low || ch.level === "fair" ? "chance low" : "chance";
+      box.className = low ? "chance-box low" : "chance-box";
+      $("chanceReason").textContent = ch.reason;
+      fillList($("chanceTips"), ch.tips || []);
+      $("driveWarn").classList.add("hidden");
+      return;
+    }
     if (phone) {
       chance.textContent = "";
     } else if (warning) {
@@ -423,6 +494,10 @@
       unmount: state.platform === "macos" && $("optUnmount").checked,
       places: [...state.places],
       password: encrypted && withPassword ? $("backupPassword").value : null,
+      checkHealth: $("optHealth").checked,
+      hideClutter: $("optClutter").checked,
+      savedCopies: state.platform === "windows" && !isPhone(d) && (state.savedCopies || []).length > 0 && $("optSaved").checked,
+      safeCopy: state.platform === "windows" && !isPhone(d) && d.kind !== "image" && $("optSafeCopy").checked,
     };
   }
 
@@ -504,6 +579,17 @@
   async function startScan() {
     const opts = scanOptions(true);
     const phone = isPhone(state.selected);
+    if (opts.safeCopy) {
+      const size = state.selected.size ? ` (${fmtBytes(state.selected.size)})` : "";
+      const ok = await dialog(
+        "Make a Safe Copy First?",
+        `RecovMe will read the drive once and save a copy of all of it${size} in the save folder, then search that copy. It takes a while, but the failing drive is read only once. You can delete the copy when you have your files.`,
+        "Start Safe Copy"
+      );
+      if (!ok) return;
+    }
+    state.run = { safeCopy: opts.safeCopy, savedCopies: opts.savedCopies };
+    state.lastPhase = null;
     $("btnStart").disabled = true;
     $("liveGrid").innerHTML = '<p class="empty">Photos appear here as soon as they are found.</p>';
     $("scanTitle").textContent = phone ? `Recovering From ${state.selected.label}` : `Scanning ${state.selected.label}`;
@@ -521,6 +607,10 @@
     $("btnStop").textContent = "Stop";
     try {
       state.sessionDir = await call("start_scan", { opts });
+      if (state.platform === "windows" && !phone) markUnfinished(state.sessionDir);
+      // The backup's password has been handed over: don't keep it on screen.
+      opts.password = null;
+      $("backupPassword").value = "";
     } catch (e) {
       show("setup");
       validate();
@@ -540,6 +630,8 @@
     if (isPhone(d)) {
       list.push(["copy", d.kind === "android" ? "Copy From Phone" : "Read Backup"]);
     } else {
+      if (state.run && state.run.safeCopy) list.push(["image", "Safe Copy"]);
+      if (state.run && state.run.savedCopies) list.push(["saved", "Saved Copies"]);
       if (state.mode !== "deep") list.push(["quick", "Quick Scan"]);
       if (state.mode !== "quick") list.push(["deep", "Deep Scan"]);
     }
@@ -568,6 +660,14 @@
       }
       $("statEta").textContent = fmtEta(ev.etaSecs);
       if (ev.phase !== "starting") renderPhases(ev.phase);
+      if (ev.phase !== state.lastPhase) {
+        state.lastPhase = ev.phase;
+        if (ev.phase === "image") {
+          $("barText").textContent = "Keep the drive connected. Stopping keeps the copy made so far, but then nothing is searched.";
+        } else if (state.run && state.run.safeCopy && (ev.phase === "quick" || ev.phase === "deep")) {
+          $("barText").textContent = "The search now reads the copy, not the drive. Stopping keeps everything found so far.";
+        }
+      }
       if (ev.phase === "organize") {
         // Stopping now would change nothing; the files are being saved.
         $("btnStop").disabled = true;
@@ -577,8 +677,10 @@
     } else if (ev.type === "files") {
       addThumbs($("liveGrid"), ev.files.map((f) => f.path), 30, true);
     } else if (ev.type === "done") {
+      markUnfinished(null);
       finish(ev);
     } else if (ev.type === "error") {
+      markUnfinished(null);
       state.scanning = false;
       showUpdateBar();
       clearInterval(tick);
@@ -622,15 +724,26 @@
     if (s.smallSetAside) bits.push(`${count(s.smallSetAside, "tiny thumbnail", "tiny thumbnails")} set aside`);
     if (s.erased) bits.push(`${count(s.erased, "empty file", "empty files")} set aside`);
     if (s.stillOnDrive) bits.push(`${count(s.stillOnDrive, "file", "files")} still on the drive left out`);
+    if (s.clutter) bits.push(`${count(s.clutter, "system file", "system files")} set aside`);
     $("doneSub").textContent = bits.join(" · ");
     $("doneNotes").innerHTML = (s.notes || []).map((n) => `<div class="note info">${esc(n)}</div>`).join("");
 
     const rows = [];
+    if (s.savedCopies) {
+      rows.push({ icon: "saved", label: "From Windows' Saved Copies", sub: "Whole files with their names", count: s.savedCopies, path: s.savedCopiesPath });
+    }
     if (s.originalNames) {
       rows.push({ icon: "names", label: "With Original Names", sub: "Real names and folders", count: s.originalNames, path: s.originalNamesPath });
     }
     for (const c of s.categories || []) {
       rows.push({ icon: c.key, label: c.label, sub: fmtBytes(c.bytes), count: c.count, path: c.path });
+    }
+    // The health check sets damaged files aside, each with its reason in "Damaged files.txt".
+    if (s.partlyDamaged) {
+      rows.push({ icon: "damaged", label: "Partly Damaged", sub: "May open with parts missing", count: s.partlyDamaged, path: s.partlyDamagedPath });
+    }
+    if (s.cantOpen) {
+      rows.push({ icon: "broken", label: "Can't Be Opened", sub: "Cut off or overwritten", count: s.cantOpen, path: s.cantOpenPath });
     }
     $("results").innerHTML = rows.length
       ? rows
@@ -685,6 +798,29 @@
     };
   }
 
+  let legalLoaded = false;
+  async function openAbout() {
+    const m = $("aboutModal");
+    const close = openModal(m, () => {}, $("aboutClose"));
+    $("aboutClose").onclick = () => close();
+    m.onclick = (e) => {
+      if (e.target === m) close();
+    };
+    $("aboutSource").onclick = () =>
+      call("open_url", { url: "https://github.com/trevnedai/recovme" }).catch((e) => toast(`Couldn't open the browser: ${e}`));
+    $("aboutVersion").textContent = $("versionText").textContent.replace(/^Version /, "RecovMe ");
+    if (!legalLoaded) {
+      try {
+        const t = await call("legal_texts");
+        if (t) {
+          $("aboutNotice").textContent = t.notice;
+          $("aboutLicense").textContent = t.license;
+          legalLoaded = true;
+        }
+      } catch (_) {}
+    }
+  }
+
   function openPhoneHelp() {
     const m = $("phoneModal");
     const close = openModal(m, () => {}, $("phoneClose"));
@@ -698,6 +834,30 @@
   // A newer version is found through GitHub's latest release, then downloaded,
   // checked against RecovMe's signing key, installed, and the app restarts.
   const AUTO_UPDATE_KEY = "recovme.autoUpdate";
+  // Windows: the results folder is closed to other programs while a scan runs.
+  // If RecovMe is forced to quit, it can stay read-only; say so next time.
+  const UNFINISHED_KEY = "recovme.unfinishedScan";
+  function markUnfinished(dir) {
+    try {
+      if (dir) localStorage.setItem(UNFINISHED_KEY, dir);
+      else localStorage.removeItem(UNFINISHED_KEY);
+    } catch (_) {}
+  }
+  function tellIfUnfinished() {
+    let dir = null;
+    try {
+      dir = localStorage.getItem(UNFINISHED_KEY);
+    } catch (_) {}
+    markUnfinished(null);
+    if (dir && state.platform === "windows") {
+      dialog(
+        "The Last Scan Didn't Finish",
+        `RecovMe was closed before the last scan ended, so its results folder may still be read-only. The files found so far are in “${dir}”. To move or delete them, Windows asks for an administrator's permission.`,
+        "OK",
+        true
+      );
+    }
+  }
   const autoUpdateOn = () => {
     try { return localStorage.getItem(AUTO_UPDATE_KEY) !== "off"; } catch (_) { return true; }
   };
@@ -799,6 +959,8 @@
     if (!DEMO) {
       await T.event.listen("scan-event", (e) => onEvent(e.payload));
       await T.event.listen("app-closing", () => {
+        // The scan is stopped and tidied up before RecovMe quits.
+        markUnfinished(null);
         $("btnStop").disabled = true;
         $("btnStop").textContent = "Stopping…";
         toast("Stopping the scan and saving what was found. RecovMe will close by itself.");
@@ -808,6 +970,9 @@
     }
     $("btnRefresh").onclick = loadDrives;
     $("btnUpdates").onclick = openUpdates;
+    $("btnAbout").onclick = openAbout;
+    $("btnTimeMachine").onclick = () => call("open_time_machine").catch((e) => toast(String(e)));
+    $("optSaved").addEventListener("change", validate);
     // The official site, where genuine copies come from.
     if ($("btnOfficial")) $("btnOfficial").onclick = () => call("open_url", { url: "https://recovme.app/" }).catch((e) => toast(String(e)));
     $("updateNow").onclick = installUpdate;
@@ -831,6 +996,7 @@
       });
     }
     if (autoUpdateOn()) setTimeout(() => checkUpdate(true), 2500);
+    tellIfUnfinished();
     $("btnImage").onclick = async () => {
       if (state.scanning) return toast("A scan is running. Stop it first.");
       const d = await call("pick_image").catch((e) => toast(String(e)));
@@ -840,6 +1006,7 @@
         if (isPhone(d)) d.picked = true;
         $("backupPassword").value = "";
         state.selected = d;
+        driveChosen(d);
         renderDrives();
         renderSetup();
         show("setup");
@@ -868,6 +1035,8 @@
     $("btnOpen").onclick = () => state.sessionDir && openPath(state.sessionDir);
     $("btnAgain").onclick = () => {
       state.selected = null;
+      state.run = null;
+      state.savedCopies = [];
       $("btnStart").textContent = "Start Scan";
       $("backupPassword").value = "";
       show("welcome");
@@ -912,11 +1081,15 @@
           ];
         case "open_path": return null;
         case "open_url": return null;
+        case "list_saved_copies": return [];
+        case "open_time_machine": return null;
+        case "legal_texts": return { notice: "RecovMe\nCopyright © 2026 Dhan Denvert Asuncion\n\n(Notices appear here in the app.)", license: "GNU GENERAL PUBLIC LICENSE\nVersion 3, 29 June 2007\n\n(The full text appears here in the app.)" };
         case "stop_scan": return null;
         case "list_drives":
           return [
             { disk: { id: "disk4", label: "SanDisk Extreme SD", detail: "64.0 GB · Card", size: 64e9, device: "/dev/rdisk4", kind: "removable", isWholeDisk: true, quickSupported: false, mountPoints: ["/Volumes/CAMERA"] },
-              volumes: [{ id: "disk4s1", label: "CAMERA", detail: "64.0 GB · ExFAT", size: 64e9, device: "/dev/rdisk4s1", kind: "removable", filesystem: "exfat", quickSupported: true, mountPoints: ["/Volumes/CAMERA"] }] },
+              volumes: [{ id: "disk4s1", label: "CAMERA", detail: "64.0 GB · ExFAT", size: 64e9, device: "/dev/rdisk4s1", kind: "removable", filesystem: "exfat", quickSupported: true, mountPoints: ["/Volumes/CAMERA"],
+                chance: { level: "good", headline: "Good Chance", reason: "Memory cards and USB sticks keep deleted files until something new is saved over them.", tips: ["Don't take new photos or copy anything onto it until you have your files back.", "After a format, files come back without their names. Keep “Search the whole drive” turned on."] } }] },
             { disk: { id: "disk6", label: "WD My Passport", detail: "2.0 TB · External", size: 2e12, device: "/dev/rdisk6", kind: "external", isWholeDisk: true, quickSupported: false, mountPoints: ["/Volumes/Backup"] },
               volumes: [{ id: "disk6s2", label: "Backup", detail: "2.0 TB · NTFS", size: 2e12, device: "/dev/rdisk6s2", kind: "external", filesystem: "ntfs", quickSupported: true, mountPoints: ["/Volumes/Backup"] }] },
             { disk: { id: "disk0", label: "Apple SSD", detail: "1.0 TB · Internal", size: 1e12, device: "/dev/rdisk0", kind: "internal", isWholeDisk: true, isSystem: true, quickSupported: false, warning: "Mac internal drive: it is encrypted and uses TRIM, so deleted files can't be carved back. Check Trash, Time Machine or iCloud instead.", mountPoints: ["/"] },
@@ -955,7 +1128,7 @@
         } else {
           clearInterval(t);
           this.handler({ type: "progress", phase: "organize", label: "Organizing your files", percent: 100, filesFound: files, etaSecs: null, detail: "Sorting by type, naming photos by date, removing duplicates" });
-          setTimeout(() => this.handler({ type: "done", sessionDir: "/Users/you/Desktop/Recovered - CAMERA", originalNamesPath: "/x/Original names", total: 412, totalBytes: 2.9e9, originalNames: 58, duplicatesRemoved: 61, smallSetAside: 133, stopped: false, elapsedSecs: 1312, notes: [],
+          setTimeout(() => this.handler({ type: "done", sessionDir: "/Users/you/Desktop/Recovered - CAMERA", originalNamesPath: "/x/Original names", total: 412, totalBytes: 2.9e9, originalNames: 58, duplicatesRemoved: 61, smallSetAside: 133, stopped: false, elapsedSecs: 1312, notes: [], healthChecked: 371, partlyDamaged: 9, partlyDamagedPath: "/x/_Partly damaged", cantOpen: 4, cantOpenPath: "/x/_Cannot be opened",
             categories: [{ key: "photos", label: "Photos", count: 287, bytes: 1.9e9, path: "/x/Photos" }, { key: "videos", label: "Videos", count: 21, bytes: 8.1e8, path: "/x/Videos" }, { key: "documents", label: "Documents", count: 46, bytes: 1.2e8, path: "/x/Documents" }],
             samplePhotos: Array.from({ length: 16 }, (_, i) => svg(i * 3 + 1)) }), 500);
         }

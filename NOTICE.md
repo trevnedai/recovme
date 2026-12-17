@@ -39,10 +39,26 @@ replace them (see TRADEMARKS.md).
 
 ## Third-party programs bundled with RecovMe
 
-Separate programs, unmodified, under their own licenses:
+Separate programs under their own licenses. RecovMe runs them as they are and doesn't change
+them.
 
-- **PhotoRec** © Christophe Grenier, CGSecurity — GPL-2.0-or-later
-- **The Sleuth Kit** (`tsk_recover`) © Brian Carrier and contributors — IBM Public License,
-  Common Public License and others (see `licenses/` in its engine folder)
-- **adb** (Android SDK Platform-Tools) © Google — Apache-2.0, from the Android Open Source
-  Project (see `NOTICE.txt` in its engine folder)
+- **PhotoRec** © Christophe Grenier, CGSecurity — GPL-2.0-or-later.
+  - On a Mac: built unchanged from the TestDisk & PhotoRec 7.3 development source, commit
+    f9e57dc98be47a952078e6a7f54cb134bddfb141 (https://github.com/cgsecurity/testdisk). It
+    includes libjpeg-turbo (IJG License, Modified BSD License and zlib License): "This software
+    is based in part on the work of the Independent JPEG Group."
+  - On Windows: CGSecurity's official TestDisk & PhotoRec 7.2 for 64-bit Windows
+    (https://www.cgsecurity.org/wiki/TestDisk_Download), with the libraries it comes with:
+    the Cygwin runtime (cygwin1.dll, LGPL-3.0-or-later, https://cygwin.com) and others, such as
+    libjpeg, zlib and ncurses, under their own licenses.
+- **The Sleuth Kit 4.15.0** (`tsk_recover`, and on Windows the libraries it loads) © Brian
+  Carrier and contributors — IBM Public License, Common Public License and others (see
+  `licenses/` in its engine folder). Source:
+  https://github.com/sleuthkit/sleuthkit/releases/tag/sleuthkit-4.15.0
+- **adb** from Android SDK Platform-Tools 37.0.3 © Google — Apache-2.0, from the Android Open
+  Source Project (see `NOTICE.txt` in its engine folder). Source:
+  https://android.googlesource.com/platform/packages/modules/adb
+
+The complete source code of these programs is at the links above. For at least three years after
+each RecovMe release, anyone can also get the complete source code of the versions in that release,
+at no charge, by writing to support@dcegno.com.

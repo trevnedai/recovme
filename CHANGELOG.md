@@ -36,6 +36,9 @@
   within a minute and tells you what to change, instead of waiting in silence.
 - Security: scans are set up more carefully, and RecovMe checks each recovery
   tool right before it starts.
+- Updated the encryption libraries that open encrypted iPhone and iPad backups,
+  checked against published test values, and the tools that build and publish
+  RecovMe.
 
 ## 0.3.3 (November 2026)
 

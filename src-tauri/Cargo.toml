@@ -38,12 +38,12 @@ chrono = { version = "0.4", default-features = false, features = ["clock", "std"
 # iPhone / iPad backups: Info.plist and file records, Manifest.db, encrypted backups.
 plist = "1"
 rusqlite = { version = "0.41", features = ["bundled"] }
-aes = "0.8"
-aes-kw = { version = "0.2", features = ["alloc"] }
-cbc = "0.1"
-pbkdf2 = { version = "0.12", default-features = false, features = ["hmac"] }
-sha1 = "0.10"
-sha2 = "0.10"
+aes = "0.9"
+aes-kw = { version = "0.3", default-features = false }
+cbc = "0.2"
+pbkdf2 = { version = "0.13", default-features = false, features = ["hmac"] }
+sha1 = "0.11"
+sha2 = "0.11"
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"

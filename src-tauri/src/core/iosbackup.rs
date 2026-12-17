@@ -273,9 +273,13 @@ impl Keybag {
 }
 
 fn aes_unwrap(kek: &Key, wrapped: &[u8]) -> Option<Key> {
-    let kw = aes_kw::KekAes256::from(*kek);
-    let v = kw.unwrap_vec(wrapped).ok()?;
-    v.try_into().ok()
+    use aes_kw::KeyInit;
+    let kw = aes_kw::KwAes256::new(&(*kek).into());
+    // Only a 32-byte key is valid here: a longer wrapped value doesn't fit the
+    // buffer (an error), a shorter one unwraps to fewer bytes and is refused.
+    let mut out: Key = [0u8; 32];
+    let got = kw.unwrap_key(wrapped, &mut out).ok()?.len();
+    (got == out.len()).then_some(out)
 }
 
 /// AES-256-CBC with a zero IV, the way backups store files. Streams, so big
@@ -283,8 +287,8 @@ fn aes_unwrap(kek: &Key, wrapped: &[u8]) -> Option<Key> {
 /// Manifest.db is not used: it is often wrong for databases and other files
 /// that were changing while the backup ran, and cutting to it damages them.
 fn decrypt_file(src: &Path, dst: &Path, key: &Key) -> std::io::Result<u64> {
-    use aes::cipher::{generic_array::GenericArray, BlockDecryptMut, KeyIvInit};
-    let mut dec = cbc::Decryptor::<aes::Aes256>::new(key.into(), &[0u8; 16].into());
+    use aes::cipher::{array::Array, consts::U16, BlockModeDecrypt, KeyIvInit};
+    let mut dec = cbc::Decryptor::<aes::Aes256>::new(&(*key).into(), &[0u8; 16].into());
     let mut r = BufReader::with_capacity(1 << 20, fs::File::open(src)?);
     let mut w = BufWriter::with_capacity(1 << 20, fs::File::create(dst)?);
     let mut buf = vec![0u8; 1 << 20];
@@ -303,9 +307,9 @@ fn decrypt_file(src: &Path, dst: &Path, key: &Key) -> std::io::Result<u64> {
             break;
         }
         let n = n - n % 16;
-        for block in buf[..n].chunks_exact_mut(16) {
-            dec.decrypt_block_mut(GenericArray::from_mut_slice(block));
-        }
+        // n is a whole number of 16-byte blocks, so nothing is left over.
+        let (blocks, _) = Array::<u8, U16>::slice_as_chunks_mut(&mut buf[..n]);
+        dec.decrypt_blocks(blocks);
         if n == 0 {
             break;
         }
@@ -994,5 +998,79 @@ mod tests {
         assert_eq!(typedstream_text(body).as_deref(), Some("See you soon"));
         assert_eq!(typedstream_text(b"nothing here"), None);
         assert!(apple_time(700_000_000_000_000_000).starts_with("2023-03-0"));
+    }
+
+    // Encrypted backups: fixed answers from outside references (RFC 3394, Python's
+    // hashlib, OpenSSL), so a crypto library update can't quietly change the result.
+
+    fn hex(s: &str) -> Vec<u8> {
+        (0..s.len()).step_by(2).map(|i| u8::from_str_radix(&s[i..i + 2], 16).unwrap()).collect()
+    }
+
+    fn temp(name: &str) -> PathBuf {
+        std::env::temp_dir().join(format!("recovme-test-{}-{name}", std::process::id()))
+    }
+
+    #[test]
+    fn key_unwrap() {
+        let kek: Key = hex("000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F").try_into().unwrap();
+        // RFC 3394 section 4.6: a 256-bit key wrapped with a 256-bit key.
+        let mut wrapped = hex("28C9F404C4B810F4CBCCB35CFB87F8263F5786E2D80ED326CBC7F0E71A99F43BFB988B9B7A02DD21");
+        let key = hex("00112233445566778899AABBCCDDEEFF000102030405060708090A0B0C0D0E0F");
+        assert_eq!(aes_unwrap(&kek, &wrapped).map(|k| k.to_vec()), Some(key));
+        // A wrong password gives a wrong unwrapping key: refused.
+        let mut wrong = kek;
+        wrong[0] ^= 1;
+        assert_eq!(aes_unwrap(&wrong, &wrapped), None);
+        // A damaged wrapped key: refused.
+        wrapped[10] ^= 1;
+        assert_eq!(aes_unwrap(&kek, &wrapped), None);
+        // RFC 3394 section 4.3: a valid wrap of a 128-bit key, too short to be a backup key.
+        assert_eq!(aes_unwrap(&kek, &hex("64E8C3F9CE0F5BA263E9777905818A2A93C8191E7D6E8AE7")), None);
+    }
+
+    #[test]
+    fn password_rounds() {
+        use pbkdf2::pbkdf2_hmac;
+        let mut k = [0u8; 32];
+        pbkdf2_hmac::<sha2::Sha256>(b"password", b"salt", 1000, &mut k);
+        assert_eq!(k.to_vec(), hex("632c2812e46d4604102ba7618e9d6d7d2f8128f6266b4a03264d2a0460b7dcb3"));
+        pbkdf2_hmac::<sha1::Sha1>(b"password", b"salt", 1000, &mut k);
+        assert_eq!(k.to_vec(), hex("6e88be8bad7eae9d9e10aa061224034fed48d03fcbad968b56006784539d5214"));
+    }
+
+    #[test]
+    fn file_decrypt_small() {
+        // Made with: openssl enc -aes-256-cbc -K 0001…1f -iv 00…00 (padding included).
+        let key: Key = hex("000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f").try_into().unwrap();
+        let (src, dst) = (temp("small.enc"), temp("small.out"));
+        fs::write(&src, hex("ebfc441eb7e1cdbab90130738c50f3f39d2e22ece7b32ebbcc4a08d2e8f7cf4cae049d8fef475b1d1e96cefcda27d187")).unwrap();
+        let written = decrypt_file(&src, &dst, &key).unwrap();
+        let out = fs::read(&dst).unwrap();
+        let _ = (fs::remove_file(&src), fs::remove_file(&dst));
+        assert_eq!(out, b"RecovMe decrypts iPhone backups locally.");
+        assert_eq!(written, 40);
+    }
+
+    #[test]
+    fn file_decrypt_big() {
+        // Bigger than the 1 MiB read buffer and not a whole number of blocks, so the
+        // hand-over between reads and the padding at the end are both exercised.
+        use aes::cipher::{array::Array, consts::U16, BlockModeEncrypt, KeyIvInit};
+        let key: Key = [7u8; 32];
+        let plain: Vec<u8> = (0usize..(2 << 20) + 5).map(|i| (i * 31 % 251) as u8).collect();
+        let pad = 16 - plain.len() % 16;
+        let mut data = plain.clone();
+        data.extend(std::iter::repeat(pad as u8).take(pad));
+        let mut enc = cbc::Encryptor::<aes::Aes256>::new(&key.into(), &[0u8; 16].into());
+        let (blocks, _) = Array::<u8, U16>::slice_as_chunks_mut(&mut data);
+        enc.encrypt_blocks(blocks);
+        let (src, dst) = (temp("big.enc"), temp("big.out"));
+        fs::write(&src, &data).unwrap();
+        let written = decrypt_file(&src, &dst, &key).unwrap();
+        let out = fs::read(&dst).unwrap();
+        let _ = (fs::remove_file(&src), fs::remove_file(&dst));
+        assert_eq!(written, plain.len() as u64);
+        assert!(out == plain, "big file decrypted wrongly");
     }
 }

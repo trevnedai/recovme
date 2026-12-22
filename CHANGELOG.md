@@ -1,5 +1,19 @@
 # What's New in RecovMe
 
+## 0.3.5 (not released yet)
+
+- **Real names from formatted memory cards.** When a memory card or USB stick
+  (FAT or exFAT) was formatted, RecovMe now finds the folders left from before
+  and brings the files back with their real names and folders, such as
+  DCIM/100CANON/IMG_1234.JPG, instead of made-up names. It finds what was in
+  deleted folders the same way. A file that has been saved over since is left
+  out. This works on Windows, and on a Mac for disk images; Mac drives come
+  later.
+- **Pictures from damaged RAW photos.** When a camera RAW photo (CR2, NEF, ARW,
+  DNG, RAF and others) comes back cut short, RecovMe saves the full-size JPEG
+  picture the camera keeps inside it, named "… (from RAW).jpg".
+- The damage check now also reads RAW photos and TIFF pictures.
+
 ## 0.3.4 (not released yet)
 
 - **Windows' saved copies.** Windows keeps saved copies of a drive (System

@@ -588,7 +588,7 @@
       );
       if (!ok) return;
     }
-    state.run = { safeCopy: opts.safeCopy, savedCopies: opts.savedCopies };
+    state.run = { safeCopy: opts.safeCopy, savedCopies: opts.savedCopies, oldFolders: false };
     state.lastPhase = null;
     $("btnStart").disabled = true;
     $("liveGrid").innerHTML = '<p class="empty">Photos appear here as soon as they are found.</p>';
@@ -634,6 +634,8 @@
       if (state.run && state.run.savedCopies) list.push(["saved", "Saved Copies"]);
       if (state.mode !== "deep") list.push(["quick", "Quick Scan"]);
       if (state.mode !== "quick") list.push(["deep", "Deep Scan"]);
+      // Shown once the scan says it looks in old folders (FAT and exFAT drives).
+      if (state.run && state.run.oldFolders) list.push(["names", "Old Folders"]);
     }
     list.push(["organize", "Organize"]);
     const order = list.map((x) => x[0]);
@@ -659,6 +661,7 @@
         $("statPercent").textContent = `${Math.floor(p)}%`;
       }
       $("statEta").textContent = fmtEta(ev.etaSecs);
+      if (ev.phase === "names" && state.run) state.run.oldFolders = true;
       if (ev.phase !== "starting") renderPhases(ev.phase);
       if (ev.phase !== state.lastPhase) {
         state.lastPhase = ev.phase;

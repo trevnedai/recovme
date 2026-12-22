@@ -792,7 +792,12 @@ which happens when folders from several formats list the same space.",
                     if o.left_out == 1 { "was" } else { "were" }
                 ));
             }
-            if o.gave_up {
+            if o.not_searched {
+                summary.notes.push(format!(
+                    "Old folders on this drive weren't looked through: the drive's own record of which space is in use couldn't be read{}.",
+                    if o.unreadable > 0 { ". If the drive is failing, make a Safe Copy of it first, then scan the copy" } else { "" }
+                ));
+            } else if o.gave_up {
                 summary.notes.push(
                     "Looking through old folders stopped early: too many places on this drive couldn't be read, and \
 reading it more could wear it further. Make a Safe Copy of the drive first, then scan the copy."

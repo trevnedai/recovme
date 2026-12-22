@@ -783,6 +783,30 @@ A drive that doesn't answer at all may need a data recovery lab."
                     "Copying files from old folders stopped early because the save drive is almost full.".into(),
                 );
             }
+            if o.left_out > 0 {
+                summary.notes.push(format!(
+                    "{} more file{} listed in old folders {} left out: in all they would be more than the drive can hold, \
+which happens when folders from several formats list the same space.",
+                    o.left_out,
+                    plural(o.left_out),
+                    if o.left_out == 1 { "was" } else { "were" }
+                ));
+            }
+            if o.gave_up {
+                summary.notes.push(
+                    "Looking through old folders stopped early: too many places on this drive couldn't be read, and \
+reading it more could wear it further. Make a Safe Copy of the drive first, then scan the copy."
+                        .into(),
+                );
+            } else if o.unreadable > 0 {
+                summary.notes.push(format!(
+                    "{} place{} on the drive couldn't be read while looking through old folders, and {} stepped over. \
+If the drive is failing, a Safe Copy first keeps it from wearing further.",
+                    o.unreadable,
+                    plural(o.unreadable),
+                    if o.unreadable == 1 { "was" } else { "were" }
+                ));
+            }
         }
         if summary.raw_pictures > 0 {
             let n = summary.raw_pictures;

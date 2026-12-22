@@ -72,6 +72,12 @@ pub struct Outcome {
     pub stopped: bool,
     /// Stopped because the save drive was nearly full.
     pub full: bool,
+    /// Places on the drive that couldn't be read.
+    pub unreadable: u64,
+    /// Stopped early because too much of the drive couldn't be read.
+    pub gave_up: bool,
+    /// Files left out by the limits (too many, or more in all than the drive holds).
+    pub left_out: u64,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -184,7 +190,17 @@ fn geometry(b: &[u8], size: u64) -> Option<Geometry> {
     Some(Geometry { clusters: fit, ..g })
 }
 
+/// Places that can't be read, after which a drive counts as dying: looking
+/// (and then copying) stops, and the notes suggest Safe Copy.
+const MAX_BAD: u32 = 200;
+/// Failed reads in a row after which part of a dead stretch is stepped over.
+const DEAD_RUN: u32 = 8;
+/// The longest step over a dead stretch.
+const MAX_SKIP: u64 = 64 << 20;
+
 /// The drive, read in aligned blocks, with the last block kept for the next read.
+/// A place that can't be read is read only once: it is remembered and stepped
+/// over, so a failing card isn't worn by asking for it again and again.
 struct Disk<R> {
     r: R,
     size: u64,
@@ -192,9 +208,39 @@ struct Disk<R> {
     cache: Vec<u8>,
     /// How much to read at once (more than asked, when the next read is likely to follow).
     ahead: u64,
+    /// Places that couldn't be read (start → end), never read again.
+    bad: BTreeMap<u64, u64>,
+    /// Up to here, only what is asked is read: a read ahead failed, so a bad
+    /// place lies before it, and reading ahead again would only hit it again.
+    careful_to: u64,
+    /// Failed reads in a row, and how far the last step over them went.
+    in_row: u32,
+    skip: u64,
+    /// Places that couldn't be read so far.
+    failures: u32,
 }
 
 impl<R: Read + Seek> Disk<R> {
+    fn new(r: R, size: u64) -> Disk<R> {
+        Disk { r, size, at: 0, cache: Vec::new(), ahead: 1 << 20, bad: BTreeMap::new(), careful_to: 0, in_row: 0, skip: 0, failures: 0 }
+    }
+
+    /// Whether `off..end` touches a place that couldn't be read.
+    fn is_bad(&self, off: u64, end: u64) -> bool {
+        self.bad.range(..end).next_back().is_some_and(|(_, &e)| e > off)
+    }
+
+    fn mark_bad(&mut self, mut start: u64, mut end: u64) {
+        let touching: Vec<(u64, u64)> =
+            self.bad.range(..=end).rev().take_while(|&(_, &e)| e >= start).map(|(&s, &e)| (s, e)).collect();
+        for (s, e) in touching {
+            self.bad.remove(&s);
+            start = start.min(s);
+            end = end.max(e);
+        }
+        self.bad.insert(start, end);
+    }
+
     fn raw(&mut self, start: u64, want: u64) -> Option<Vec<u8>> {
         self.r.seek(SeekFrom::Start(start)).ok()?;
         let mut v = vec![0u8; want as usize];
@@ -220,11 +266,45 @@ impl<R: Read + Seek> Disk<R> {
         let len = len.min(self.size - off);
         let end = off + len;
         if !(off >= self.at && end <= self.at + self.cache.len() as u64) {
+            if self.is_bad(off, end) {
+                return None;
+            }
             let start = off / ALIGN * ALIGN;
-            let want = ((end - start).max(self.ahead).div_ceil(ALIGN) * ALIGN).min(self.size - start);
+            let need = ((end - start).div_ceil(ALIGN) * ALIGN).min(self.size - start);
+            let mut want = if start < self.careful_to { need } else { need.max(self.ahead).div_ceil(ALIGN) * ALIGN };
+            want = want.min(self.size - start);
+            // Never read ahead into a place known to be bad.
+            if let Some((&b, _)) = self.bad.range(end..).next() {
+                want = want.min(b - start).max(need);
+            }
             self.cache = Vec::new();
-            self.cache = self.raw(start, want)?;
-            self.at = start;
+            let mut got = self.raw(start, want);
+            if got.is_none() && want > need {
+                // The bad place may lie in the part read ahead: read only what
+                // is asked from here to the end of that part.
+                self.careful_to = self.careful_to.max(start + want);
+                got = self.raw(start, need);
+            }
+            match got {
+                Some(v) => {
+                    self.cache = v;
+                    self.at = start;
+                    self.in_row = 0;
+                    self.skip = 0;
+                }
+                None => {
+                    self.failures = self.failures.saturating_add(1);
+                    self.in_row += 1;
+                    let mut to = start + need;
+                    if self.in_row >= DEAD_RUN {
+                        // A dead stretch: step over part of it, further each time.
+                        self.skip = (self.skip * 2).clamp(1 << 20, MAX_SKIP);
+                        to += self.skip;
+                    }
+                    self.mark_bad(start, to.min(self.size));
+                    return None;
+                }
+            }
             if end > self.at + self.cache.len() as u64 {
                 return None;
             }
@@ -669,7 +749,7 @@ pub(crate) fn find_in<R: Read + Seek>(
     counters: &Counters,
 ) -> Outcome {
     let mut o = Outcome::default();
-    let mut d = Disk { r, size, at: 0, cache: Vec::new(), ahead: 1 << 20 };
+    let mut d = Disk::new(r, size);
     let Some(boot) = d.read(0, 512) else { return o };
     let Some(g) = geometry(&boot, size) else { return o };
     let Some(used) = in_use(&mut d, &g) else { return o };
@@ -685,9 +765,15 @@ pub(crate) fn find_in<R: Read + Seek>(
         if used.get(c) {
             continue;
         }
+        if d.failures >= MAX_BAD {
+            // A dying drive: stop wearing it. What was found so far is still copied.
+            o.gave_up = true;
+            break;
+        }
         counters.looked.fetch_add(g.cluster, Ordering::Relaxed);
         if c % 1024 == 0 && stopped() {
             o.stopped = true;
+            o.unreadable = d.failures as u64;
             return o;
         }
         let Some(head) = d.read(g.at(c), 64) else { continue };
@@ -706,6 +792,12 @@ pub(crate) fn find_in<R: Read + Seek>(
             parts.push(p);
             counters.folders.fetch_add(1, Ordering::Relaxed);
         }
+    }
+
+    if stopped() {
+        o.stopped = true;
+        o.unreadable = d.failures as u64;
+        return o;
     }
 
     // 2) Put the folders together. A folder's first cluster is named by the
@@ -732,6 +824,7 @@ pub(crate) fn find_in<R: Read + Seek>(
     }
     o.folders = folders.len() as u64;
     if folders.is_empty() {
+        o.unreadable = d.failures as u64;
         return o;
     }
 
@@ -806,6 +899,10 @@ pub(crate) fn find_in<R: Read + Seek>(
         taken[..i].iter().rev().take(64).any(|&(_, t)| t >= a)
     };
     let mut plan: Vec<(PathBuf, Entry)> = Vec::new();
+    // Old folders from several formats can list the same space twice: never
+    // copy out more in all than the drive can hold.
+    let budget = g.clusters as u64 * g.cluster;
+    let mut planned = 0u64;
     let mut seen: HashSet<(u32, u64)> = HashSet::new();
     for deleted in [false, true] {
         for (k, f) in &folders {
@@ -819,9 +916,15 @@ pub(crate) fn find_in<R: Read + Seek>(
                     continue;
                 }
                 let rel = paths.get(k).cloned().unwrap_or_default().join(clean_part(&e.name));
-                if keep(&rel) && plan.len() < MAX_FILES {
-                    plan.push((rel, e.clone()));
+                if !keep(&rel) {
+                    continue;
                 }
+                if plan.len() >= MAX_FILES || planned + e.size > budget {
+                    o.left_out += 1;
+                    continue;
+                }
+                planned += e.size;
+                plan.push((rel, e.clone()));
             }
         }
     }
@@ -829,9 +932,14 @@ pub(crate) fn find_in<R: Read + Seek>(
 
     // 5) Copy them out.
     d.ahead = 1 << 20;
+    let failures_before = d.failures;
     for (rel, e) in plan {
         if stopped() {
             o.stopped = true;
+            break;
+        }
+        if d.failures - failures_before >= MAX_BAD {
+            o.gave_up = true;
             break;
         }
         if room().is_some_and(|free| free < e.size.saturating_add(KEEP_FREE)) {
@@ -851,6 +959,7 @@ pub(crate) fn find_in<R: Read + Seek>(
         }
         counters.copied.fetch_add(1, Ordering::Relaxed);
     }
+    o.unreadable = d.failures as u64;
     o
 }
 
@@ -918,7 +1027,9 @@ fn set_modified(p: &Path, dt: NaiveDateTime) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::cell::Cell;
     use std::io::Cursor;
+    use std::rc::Rc;
 
     fn temp_out(tag: &str) -> PathBuf {
         let d = std::env::temp_dir().join(format!("recovme-names-{tag}-{}", std::process::id()));
@@ -1234,5 +1345,149 @@ mod tests {
         assert!(geometry(&ntfs, 1 << 30).is_none());
         assert!(camera_folder("100CANON") && camera_folder("101MSDCF") && camera_folder("100_FUJI"));
         assert!(!camera_folder("DCIM") && !camera_folder("099ABCDE") && !camera_folder("100canon"));
+    }
+
+    // ───── A failing drive ─────
+
+    /// A pretend drive over an image: reads that touch a bad place fail. It
+    /// counts every read, and the reads that touched a bad place.
+    struct Flaky {
+        img: Vec<u8>,
+        pos: u64,
+        /// (start, length) of each bad place.
+        bad: Vec<(u64, u64)>,
+        reads: Rc<Cell<u32>>,
+        hits: Rc<Cell<u32>>,
+    }
+
+    impl Read for Flaky {
+        fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+            self.reads.set(self.reads.get() + 1);
+            let len = self.img.len() as u64;
+            if self.pos >= len {
+                return Ok(0);
+            }
+            let end = self.pos + (buf.len() as u64).min(len - self.pos);
+            if self.bad.iter().any(|&(s, l)| self.pos < s + l && s < end) {
+                self.hits.set(self.hits.get() + 1);
+                return Err(io::Error::other("I/O error"));
+            }
+            let n = (end - self.pos) as usize;
+            buf[..n].copy_from_slice(&self.img[self.pos as usize..end as usize]);
+            self.pos = end;
+            Ok(n)
+        }
+    }
+
+    impl Seek for Flaky {
+        fn seek(&mut self, to: SeekFrom) -> io::Result<u64> {
+            match to {
+                SeekFrom::Start(p) => {
+                    self.pos = p;
+                    Ok(p)
+                }
+                _ => Err(io::Error::other("only from the start")),
+            }
+        }
+    }
+
+    /// Runs the search on `img` with bad places; gives the outcome, all reads,
+    /// and the reads that touched a bad place.
+    fn run_flaky(img: Vec<u8>, bad: Vec<(u64, u64)>, out: &Path) -> (Outcome, u32, u32) {
+        let (reads, hits) = (Rc::new(Cell::new(0)), Rc::new(Cell::new(0)));
+        let len = img.len() as u64;
+        let drive = Flaky { img, pos: 0, bad, reads: reads.clone(), hits: hits.clone() };
+        let o = find_in(drive, len, out, &|_| true, &|| false, &|| None, &Counters::default());
+        (o, reads.get(), hits.get())
+    }
+
+    fn cluster_at(img: &[u8], c: u32) -> u64 {
+        geometry(&img[..512], img.len() as u64).unwrap().at(c)
+    }
+
+    /// The three files of `fat_card` came back whole, under their names.
+    fn all_three_back(out: &Path, o: &Outcome) {
+        let cam = out.join("DCIM").join("100CANON");
+        assert_eq!(fs::read(cam.join("Holiday photo.jpg")).unwrap(), data(700, 1));
+        assert_eq!(fs::read(cam.join("IMG_0001.JPG")).unwrap(), data(1000, 2));
+        assert_eq!(fs::read(cam.join("_MG_0002.JPG")).unwrap(), data(300, 3));
+        assert_eq!((o.folders, o.files, o.failed), (2, 3, 0));
+    }
+
+    #[test]
+    fn old_folders_before_a_bad_place_are_still_found() {
+        // One bad sector a little after the old folders and files (within
+        // the part read ahead): they must still be found, and copied.
+        let img = fat_card(false);
+        let bad = vec![(cluster_at(&img, 40), 512)];
+        let out = temp_out("bad-folder");
+        let (o, _, hits) = run_flaky(img, bad, &out);
+        all_three_back(&out, &o);
+        assert_eq!(o.unreadable, 1);
+        assert!(!o.gave_up);
+        assert!(hits <= 3, "the bad place was read {hits} times");
+        let _ = fs::remove_dir_all(&out);
+    }
+
+    #[test]
+    fn a_small_file_before_a_bad_place_is_copied() {
+        // A bad sector right after a small deleted photo (cluster 20), in
+        // space a new file uses now: the search never needs it, so only
+        // reading ahead could touch it.
+        let mut img = fat_card(false);
+        for c in 25..=32usize {
+            put(&mut img, 512 + c * 2, &0xFFFFu16.to_le_bytes());
+        }
+        let bad = vec![(cluster_at(&img, 25), 512)];
+        let out = temp_out("bad-file");
+        let (o, _, hits) = run_flaky(img, bad, &out);
+        all_three_back(&out, &o);
+        assert!(hits <= 2, "the bad place was read {hits} times");
+        let _ = fs::remove_dir_all(&out);
+    }
+
+    #[test]
+    fn a_bad_place_is_read_once_not_for_every_cluster() {
+        // A 34 MB card with 512-byte clusters and one bad sector at 20 MB.
+        // Reading 4 MB ahead for each of the 8,000 clusters before it would
+        // ask for it 8,000 times.
+        let img = fat_card(true);
+        let bad = vec![(20 << 20, 512)];
+        let out = temp_out("bad-count");
+        let (o, reads, hits) = run_flaky(img, bad, &out);
+        all_three_back(&out, &o);
+        assert_eq!(o.unreadable, 1);
+        assert!(hits <= 3, "the bad place was read {hits} times");
+        assert!(reads < 1500, "{reads} reads");
+        let _ = fs::remove_dir_all(&out);
+    }
+
+    #[test]
+    fn a_dead_stretch_is_stepped_over() {
+        // 16 MB that can't be read: stepped over in growing steps, not read
+        // 4 KB at a time (4,096 reads).
+        let img = fat_card(true);
+        let bad = vec![(8 << 20, 16 << 20)];
+        let out = temp_out("bad-stretch");
+        let (o, _, hits) = run_flaky(img, bad, &out);
+        all_three_back(&out, &o);
+        assert!(!o.gave_up);
+        assert!(hits < 40, "the dead stretch was read {hits} times");
+        let _ = fs::remove_dir_all(&out);
+    }
+
+    #[test]
+    fn a_dying_drive_is_given_up_on() {
+        // A bad sector every 64 KB from 2 MB on: looking stops after MAX_BAD
+        // of them; what was found before is still copied.
+        let img = fat_card(true);
+        let bad: Vec<(u64, u64)> = (0..((img.len() as u64 - (2 << 20)) >> 16)).map(|k| ((2 << 20) + (k << 16), 512)).collect();
+        let out = temp_out("bad-dying");
+        let (o, _, hits) = run_flaky(img, bad, &out);
+        all_three_back(&out, &o);
+        assert!(o.gave_up);
+        assert_eq!(o.unreadable, MAX_BAD as u64);
+        assert!(hits <= MAX_BAD + 20, "bad places were read {hits} times");
+        let _ = fs::remove_dir_all(&out);
     }
 }

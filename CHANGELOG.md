@@ -8,11 +8,14 @@
   DCIM/100CANON/IMG_1234.JPG, instead of made-up names. It finds what was in
   deleted folders the same way. A file that has been saved over since is left
   out. This works on Windows, and on a Mac for disk images; Mac drives come
-  later.
+  later. On a failing card, a place that can't be read is read only once and
+  stepped over, and RecovMe stops and suggests Safe Copy when too many fail.
 - **Pictures from damaged RAW photos.** When a camera RAW photo (CR2, NEF, ARW,
   DNG, RAF and others) comes back cut short, RecovMe saves the full-size JPEG
   picture the camera keeps inside it, named "… (from RAW).jpg".
 - The damage check now also reads RAW photos and TIFF pictures.
+- A recovered file named like a Windows device (CON, NUL, AUX, COM1…) gets a
+  "_" in front, so Windows can save it.
 
 ## 0.3.4 (not released yet)
 

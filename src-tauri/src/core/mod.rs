@@ -6,6 +6,7 @@ pub mod chance;
 pub mod devices;
 pub mod drives;
 pub mod engines;
+pub mod fatnames;
 pub mod health;
 pub mod imaging;
 pub mod iosbackup;

@@ -167,6 +167,11 @@ pub struct Summary {
     pub saved_copies_path: String,
     /// Safe Copy: the copy of the drive ("" when none was made).
     pub image_path: String,
+    /// Files found by name in old folders on a FAT or exFAT drive (part of
+    /// `original_names`).
+    pub old_names: u64,
+    /// Pictures saved from inside damaged camera RAW photos.
+    pub raw_pictures: u64,
     /// Files that couldn't be sorted, kept in their own folder.
     pub unsorted: u64,
     /// Files that couldn't even be moved there; they stay in the work folder.
@@ -182,7 +187,7 @@ pub struct Summary {
 pub enum ScanEvent {
     #[serde(rename_all = "camelCase")]
     Progress {
-        /// "starting" | "saved" | "image" | "quick" | "deep" | "copy" | "organize"
+        /// "starting" | "saved" | "image" | "quick" | "deep" | "names" | "copy" | "organize"
         phase: String,
         label: String,
         percent: Option<f32>,

@@ -14,6 +14,7 @@
 //! pixel or word is right; damage that keeps the structure intact can only be
 //! seen by opening the file.
 
+use std::collections::HashSet;
 use std::fs::File;
 use std::io::{BufRead, BufReader, Read, Seek, SeekFrom};
 use std::path::Path;
@@ -66,18 +67,26 @@ impl Report {
     }
 }
 
-/// A file read front to back, with its position and length known.
+/// A file read front to back, with its position and length known. It can
+/// also be the end part of a file (from `base` on), read as if it were a file
+/// of its own: a picture stored inside a camera RAW photo.
 struct Src {
     r: BufReader<File>,
+    base: u64,
     pos: u64,
     len: u64,
 }
 
 impl Src {
     fn open(p: &Path) -> Option<Src> {
-        let f = File::open(p).ok()?;
-        let len = f.metadata().ok()?.len();
-        Some(Src { r: BufReader::with_capacity(64 * 1024, f), pos: 0, len })
+        Src::open_from(p, 0)
+    }
+    /// The file from `base` to its end.
+    fn open_from(p: &Path, base: u64) -> Option<Src> {
+        let mut f = File::open(p).ok()?;
+        let len = f.metadata().ok()?.len().checked_sub(base)?;
+        f.seek(SeekFrom::Start(base)).ok()?;
+        Some(Src { r: BufReader::with_capacity(64 * 1024, f), base, pos: 0, len })
     }
     /// Skip forward to just past the next 0xFF byte; false at the end of the file.
     fn past_ff(&mut self) -> bool {
@@ -99,7 +108,7 @@ impl Src {
         if off.checked_add(n as u64)? > self.len {
             return None;
         }
-        self.r.seek(SeekFrom::Start(off)).ok()?;
+        self.r.seek(SeekFrom::Start(self.base + off)).ok()?;
         let mut v = vec![0u8; n];
         self.r.get_mut().read_exact(&mut v).ok()?;
         self.pos = off + n as u64;
@@ -135,7 +144,7 @@ impl Src {
         }
     }
     fn seek(&mut self, to: u64) -> bool {
-        if to > self.len || self.r.seek(SeekFrom::Start(to)).is_err() {
+        if to > self.len || self.r.seek(SeekFrom::Start(self.base + to)).is_err() {
             return false;
         }
         self.pos = to;
@@ -181,6 +190,9 @@ pub fn inspect(path: &Path, ext: &str) -> Report {
         "zip" | "docx" | "xlsx" | "pptx" | "odt" | "ods" | "odp" | "odg" | "epub" | "apk" | "jar" => Kind::Zip,
         "wav" | "avi" | "webp" => Kind::Riff,
         "sqlite" => Kind::Sqlite,
+        "tif" | "tiff" => Kind::Tiff,
+        e if is_tiff_raw(e) => Kind::Tiff,
+        "raf" => Kind::Raf,
         _ => return Report::unchecked(),
     };
     // A whole file under the wrong name (a PNG saved as .jpg, an iPhone HEIC
@@ -210,8 +222,26 @@ pub fn inspect(path: &Path, ext: &str) -> Report {
         Kind::Zip => zip(&mut s),
         Kind::Riff => riff(&mut s),
         Kind::Sqlite => sqlite(&mut s),
+        Kind::Tiff => tiff(&mut s),
+        Kind::Raf => raf(&mut s),
         Kind::Other => Report::unchecked(),
     }
+}
+
+/// Camera RAW photos built like a TIFF file (the header says "II*" or "MM*",
+/// or a maker's own variant of it).
+fn is_tiff_raw(ext: &str) -> bool {
+    matches!(
+        ext,
+        "cr2" | "nef" | "nrw" | "arw" | "srf" | "sr2" | "dng" | "pef" | "orf" | "rw2" | "rwl" | "srw" | "3fr" | "erf"
+            | "mef" | "mos" | "iiq" | "dcr" | "kdc"
+    )
+}
+
+/// Camera RAW photos that carry a full-size JPEG copy of the picture inside
+/// (for the camera's own screen), which can be saved when the RAW is damaged.
+pub fn is_raw(ext: &str) -> bool {
+    is_tiff_raw(ext) || matches!(ext, "cr3" | "raf")
 }
 
 /// The formats this module can check, plus "a known format without a check".
@@ -227,6 +257,8 @@ enum Kind {
     Zip,
     Riff,
     Sqlite,
+    Tiff,
+    Raf,
     Other,
 }
 
@@ -250,13 +282,20 @@ fn kind_of_head(h: &[u8]) -> Option<Kind> {
         Some(Kind::Riff)
     } else if starts(b"SQLite format 3\0") {
         Some(Kind::Sqlite)
+    } else if starts(b"II*\0") || starts(b"MM\0*") // TIFF and most camera RAW
+        || starts(b"IIRO") || starts(b"IIRS") // Olympus
+        || starts(b"IIU\0") // Panasonic
+    {
+        Some(Kind::Tiff)
+    } else if starts(b"FUJIFILMCCD-RAW") {
+        Some(Kind::Raf)
     } else if starts(&[0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1]) // older and protected Office files
         || starts(&[0x1A, 0x45, 0xDF, 0xA3]) // MKV, WebM
         || starts(b"RF64") || starts(b"BW64") // WAV over 4 GB
         || starts(b"OggS")
         || starts(b"fLaC")
         || starts(b"ID3")
-        || starts(b"II*\0") || starts(b"MM\0*") // TIFF and camera raw
+        || starts(b"II+\0") || starts(b"MM\0+") // BigTIFF
         || starts(b"Rar!")
         || starts(&[0x37, 0x7A, 0xBC, 0xAF, 0x27, 0x1C]) // 7z
         || starts(&[0x1F, 0x8B, 0x08]) // gzip
@@ -266,6 +305,228 @@ fn kind_of_head(h: &[u8]) -> Option<Kind> {
     } else {
         None
     }
+}
+
+// ───────────── TIFF and camera RAW ─────────────
+
+/// Reads TIFF and the camera RAW formats built like it (CR2, NEF, ARW, DNG,
+/// ORF, RW2, PEF…). The header points to tables that say where each piece of
+/// picture data sits (the sensor data, the full-size preview, the thumbnail).
+/// A piece that should sit past the end of the file proves the file was cut
+/// short; the pieces before it (often the full-size preview) are still there.
+fn tiff(s: &mut Src) -> Report {
+    let Some(h) = s.take(8) else { return Report::new(Status::Broken, NOT_THIS_KIND) };
+    let le = match &h[0..2] {
+        b"II" => true,
+        b"MM" => false,
+        _ => return Report::new(Status::Broken, NOT_THIS_KIND),
+    };
+    let u16_of = |b: &[u8]| if le { le16(b) } else { be16(b) };
+    let u32_of = |b: &[u8]| if le { le32(b) } else { be32(b) };
+    // 42 is TIFF's own number; Olympus and Panasonic use their own.
+    if !matches!(u16_of(&h[2..4]), 42 | 0x4F52 | 0x5352 | 0x55) {
+        return Report::new(Status::Broken, NOT_THIS_KIND);
+    }
+    let first = u32_of(&h[4..8]) as u64;
+    if first < 8 {
+        return Report::new(Status::Broken, NOT_THIS_KIND);
+    }
+    // (where a piece starts, how long it is), for every piece the tables name.
+    let mut pieces: Vec<(u64, u64)> = Vec::new();
+    let mut dims: Option<(u32, u32)> = None;
+    let mut queue = vec![first];
+    let mut seen: HashSet<u64> = HashSet::new();
+    let mut tables = 0u32;
+    while let Some(at) = queue.pop() {
+        if !seen.insert(at) || tables >= 64 {
+            continue;
+        }
+        tables += 1;
+        let Some(c) = s.at(at, 2) else {
+            if tables == 1 {
+                return Report::new(Status::Broken, CUT_SHORT);
+            }
+            pieces.push((at, 2));
+            continue;
+        };
+        let n = u16_of(&c) as u64;
+        if n == 0 || n > 1000 {
+            if tables == 1 {
+                return Report::new(Status::Broken, MIXED);
+            }
+            continue;
+        }
+        let Some(e) = s.at(at + 2, (n * 12 + 4) as usize) else {
+            if tables == 1 {
+                return Report::new(Status::Broken, CUT_SHORT);
+            }
+            pieces.push((at, n * 12 + 6));
+            continue;
+        };
+        let (mut w, mut hgt) = (0u32, 0u32);
+        let mut values: [Vec<u64>; 6] = Default::default();
+        for i in 0..n as usize {
+            let x = &e[i * 12..i * 12 + 12];
+            let (tag, typ, count) = (u16_of(&x[0..2]), u16_of(&x[2..4]), u32_of(&x[4..8]) as u64);
+            let size: u64 = match typ {
+                3 => 2,
+                4 | 13 => 4,
+                _ => continue,
+            };
+            let slot = match tag {
+                0x0100 | 0x0101 => {
+                    if count == 1 {
+                        let v = if size == 2 { u16_of(&x[8..10]) } else { u32_of(&x[8..12]) };
+                        if tag == 0x0100 { w = v } else { hgt = v }
+                    }
+                    continue;
+                }
+                0x0111 => 0, // where the picture strips are
+                0x0117 => 1, // how long each strip is
+                0x0144 => 2, // where the tiles are
+                0x0145 => 3, // how long each tile is
+                0x0201 => 4, // a JPEG picture: where it starts…
+                0x0202 => 5, // …and how long it is
+                0x014A => {
+                    // More tables (camera RAW keeps its sensor data and previews in them).
+                    for v in read_values(s, x, count.min(64), size, &u16_of, &u32_of, &mut pieces) {
+                        queue.push(v);
+                    }
+                    continue;
+                }
+                _ => continue,
+            };
+            if count == 0 || count > 100_000 {
+                continue;
+            }
+            values[slot] = read_values(s, x, count, size, &u16_of, &u32_of, &mut pieces);
+        }
+        let next = u32_of(&e[n as usize * 12..n as usize * 12 + 4]) as u64;
+        if next != 0 {
+            queue.push(next);
+        }
+        for (offs, lens) in [(0, 1), (2, 3), (4, 5)] {
+            for (&o, &l) in values[offs].iter().zip(values[lens].iter()) {
+                if l > 0 {
+                    pieces.push((o, l));
+                }
+            }
+        }
+        if w > 0 && hgt > 0 && dims.is_none_or(|(a, b)| (w as u64 * hgt as u64) > (a as u64 * b as u64)) {
+            dims = Some((w, hgt));
+        }
+    }
+    if pieces.is_empty() {
+        return Report::unchecked().with_dims(dims);
+    }
+    let end = pieces.iter().map(|&(o, l)| o.saturating_add(l)).max().unwrap_or(0);
+    if end > s.len {
+        Report::new(Status::Partial, CUT_SHORT).with_percent(s.len, end).with_dims(dims)
+    } else {
+        Report::fine().with_dims(dims)
+    }
+}
+
+/// The values of one table entry: in the entry itself when they fit in four
+/// bytes, otherwise at the place it points to. A place past the end of the
+/// file is noted as a piece (so the file counts as cut short).
+fn read_values(
+    s: &mut Src,
+    x: &[u8],
+    count: u64,
+    size: u64,
+    u16_of: &dyn Fn(&[u8]) -> u32,
+    u32_of: &dyn Fn(&[u8]) -> u32,
+    pieces: &mut Vec<(u64, u64)>,
+) -> Vec<u64> {
+    let bytes = count * size;
+    let data = if bytes <= 4 {
+        x[8..8 + bytes as usize].to_vec()
+    } else {
+        let at = u32_of(&x[8..12]) as u64;
+        match s.at(at, bytes as usize) {
+            Some(d) => d,
+            None => {
+                pieces.push((at, bytes));
+                return Vec::new();
+            }
+        }
+    };
+    data.chunks_exact(size as usize)
+        .map(|c| if size == 2 { u16_of(c) as u64 } else { u32_of(c) as u64 })
+        .collect()
+}
+
+/// Fujifilm RAF: a fixed header that says where the JPEG preview and the
+/// sensor data are.
+fn raf(s: &mut Src) -> Report {
+    let Some(h) = s.take(108) else { return Report::new(Status::Broken, CUT_SHORT) };
+    if &h[0..15] != b"FUJIFILMCCD-RAW" {
+        return Report::new(Status::Broken, NOT_THIS_KIND);
+    }
+    let end = [84usize, 92, 100]
+        .iter()
+        .map(|&i| (be32(&h[i..i + 4]) as u64).saturating_add(be32(&h[i + 4..i + 8]) as u64))
+        .max()
+        .unwrap_or(0);
+    if end > s.len {
+        Report::new(Status::Partial, CUT_SHORT).with_percent(s.len, end)
+    } else {
+        Report::fine()
+    }
+}
+
+/// The biggest whole JPEG picture stored inside a file, at least `min_side`
+/// pixels on its longer side. Camera RAW photos carry one for the camera's own
+/// screen, usually as big as the photo itself and stored before the sensor
+/// data, so it is often still whole when the end of the RAW is lost.
+/// Returns where it starts, how long it is, and its size in pixels.
+pub fn inner_picture(path: &Path, min_side: u32) -> Option<(u64, u64, (u32, u32))> {
+    let f = File::open(path).ok()?;
+    let mut r = BufReader::with_capacity(1 << 20, f);
+    // Every place where a JPEG could start: FF D8 FF and a mark that can come first.
+    let mut starts: Vec<u64> = Vec::new();
+    let mut window: Vec<u8> = Vec::with_capacity((1 << 20) + 3);
+    let mut window_at = 0u64;
+    let mut buf = vec![0u8; 1 << 20];
+    loop {
+        let n = match r.read(&mut buf) {
+            Ok(0) => break,
+            Ok(n) => n,
+            Err(_) => return None,
+        };
+        window.extend_from_slice(&buf[..n]);
+        for i in 0..window.len().saturating_sub(3) {
+            if window[i] == 0xFF
+                && window[i + 1] == 0xD8
+                && window[i + 2] == 0xFF
+                && matches!(window[i + 3], 0xE0..=0xEF | 0xDB | 0xC4 | 0xC0 | 0xFE | 0xDD)
+            {
+                starts.push(window_at + i as u64);
+            }
+        }
+        if starts.len() >= 64 {
+            break;
+        }
+        // The last three bytes are looked at again with what follows them.
+        let keep = window.len().min(3);
+        window_at += (window.len() - keep) as u64;
+        window.drain(..window.len() - keep);
+    }
+    let mut best: Option<(u64, u64, (u32, u32))> = None;
+    for at in starts.into_iter().take(64) {
+        let Some(mut s) = Src::open_from(path, at) else { continue };
+        let rep = jpeg(&mut s);
+        let Some((w, h)) = rep.dims.filter(|_| rep.status == Status::Fine) else { continue };
+        if w.max(h) < min_side {
+            continue;
+        }
+        let area = w as u64 * h as u64;
+        if best.is_none_or(|(_, _, (bw, bh))| area > bw as u64 * bh as u64) {
+            best = Some((at, s.pos, (w, h)));
+        }
+    }
+    best
 }
 
 // ───────────── JPEG ─────────────
@@ -850,7 +1111,7 @@ fn sqlite(s: &mut Src) -> Report {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
     use std::path::PathBuf;
     use std::sync::atomic::{AtomicU32, Ordering};
@@ -871,7 +1132,7 @@ mod tests {
 
     // A small but structurally complete JPEG: header, size, one scan with
     // stuffed bytes and two restart marks, end mark.
-    fn jpeg_bytes() -> Vec<u8> {
+    pub(crate) fn jpeg_bytes() -> Vec<u8> {
         let mut v = vec![0xFF, 0xD8];
         v.extend([0xFF, 0xE0, 0x00, 0x04, 0x4A, 0x46]); // APP0
         v.extend([0xFF, 0xC0, 0x00, 0x0B, 8, 0x01, 0xE0, 0x02, 0x80, 1, 1, 0x11, 0]); // 640×480
@@ -1097,6 +1358,90 @@ mod tests {
         let mut heic = bx(b"ftyp", b"heic\0\0\0\0");
         heic.extend(bx(b"meta", &[0u8; 8]));
         assert_eq!(check("jpg", &heic).status, Status::Unchecked);
+    }
+
+    fn ifd_entry(v: &mut Vec<u8>, tag: u16, typ: u16, value: u32) {
+        v.extend(tag.to_le_bytes());
+        v.extend(typ.to_le_bytes());
+        v.extend(1u32.to_le_bytes());
+        v.extend(value.to_le_bytes());
+    }
+
+    /// A small camera RAW: one table with the picture size, a full-size JPEG
+    /// preview, then the sensor data (one strip of `raw_len` bytes).
+    pub(crate) fn raw_bytes(raw_len: usize) -> Vec<u8> {
+        let jpg = jpeg_bytes();
+        let jpeg_at = 8 + 2 + 6 * 12 + 4;
+        let strip_at = jpeg_at + jpg.len() as u32;
+        let mut v = b"II*\0".to_vec();
+        v.extend(8u32.to_le_bytes());
+        v.extend(6u16.to_le_bytes());
+        ifd_entry(&mut v, 0x0100, 3, 4000);
+        ifd_entry(&mut v, 0x0101, 3, 3000);
+        ifd_entry(&mut v, 0x0111, 4, strip_at);
+        ifd_entry(&mut v, 0x0117, 4, raw_len as u32);
+        ifd_entry(&mut v, 0x0201, 4, jpeg_at);
+        ifd_entry(&mut v, 0x0202, 4, jpg.len() as u32);
+        v.extend(0u32.to_le_bytes());
+        assert_eq!(v.len() as u32, jpeg_at);
+        v.extend(&jpg);
+        // Sensor data never holds 0xFF here, so no false JPEG start.
+        v.extend((0..raw_len).map(|i| (i * 7 % 251) as u8));
+        v
+    }
+
+    #[test]
+    fn raw_whole_and_cut_short() {
+        let v = raw_bytes(5000);
+        let r = check("cr2", &v);
+        assert_eq!((r.status, r.dims), (Status::Fine, Some((4000, 3000))));
+        let r = check("nef", &v[..v.len() - 3000]);
+        assert_eq!((r.status, r.reason), (Status::Partial, CUT_SHORT));
+        assert!(r.percent.is_some_and(|p| p < 100));
+        // Cut inside the first table: nothing to show.
+        assert_eq!(check("dng", &v[..30]).status, Status::Broken);
+        // A TIFF under another name is checked as what it is.
+        assert_eq!(check("jpg", &v).status, Status::Fine);
+        // Something else saved over a RAW.
+        assert_eq!(check("arw", b"this is not a photo, just some words").status, Status::Broken);
+        // Big-endian TIFF ("MM").
+        let mut be = b"MM\0*".to_vec();
+        be.extend(8u32.to_be_bytes());
+        be.extend(1u16.to_be_bytes());
+        be.extend(0x0111u16.to_be_bytes());
+        be.extend(4u16.to_be_bytes());
+        be.extend(1u32.to_be_bytes());
+        be.extend(4000u32.to_be_bytes());
+        be.extend(0u32.to_be_bytes());
+        assert_eq!(check("tif", &be).status, Status::Unchecked); // no lengths: nothing to judge
+    }
+
+    #[test]
+    fn raf_whole_and_cut_short() {
+        let mut v = b"FUJIFILMCCD-RAW 0201FF383501".to_vec();
+        v.resize(84, b' ');
+        for (at, len) in [(108u32, 100u32), (208, 0), (208, 500)] {
+            v.extend(at.to_be_bytes());
+            v.extend(len.to_be_bytes());
+        }
+        v.resize(708, 1);
+        assert_eq!(check("raf", &v).status, Status::Fine);
+        assert_eq!(check("raf", &v[..400]).status, Status::Partial);
+    }
+
+    #[test]
+    fn the_picture_inside_a_cut_raw_is_found() {
+        let v = raw_bytes(5000);
+        let cut = &v[..v.len() - 3000];
+        let p = std::env::temp_dir().join(format!("recovme-inner-{}.cr2", std::process::id()));
+        std::fs::write(&p, cut).unwrap();
+        let found = inner_picture(&p, 640);
+        let too_big = inner_picture(&p, 1000);
+        let _ = std::fs::remove_file(&p);
+        let (at, len, dims) = found.unwrap();
+        assert_eq!(&cut[at as usize..(at + len) as usize], &jpeg_bytes()[..]);
+        assert_eq!(dims, (640, 480));
+        assert!(too_big.is_none());
     }
 
     #[test]

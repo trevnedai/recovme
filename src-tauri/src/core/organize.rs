@@ -7,16 +7,19 @@
 //! Duplicates are removed (size first, then BLAKE3 only when sizes collide),
 //! empty files are dropped, tiny embedded thumbnails are set aside, files whose
 //! content the drive already wiped (all zeros) are set aside, and only the kinds
-//! of file the user asked for are kept.
+//! of file the user asked for are kept. Files found by name in old folders
+//! (see `fatnames`) join the Quick Scan results, and a damaged camera RAW photo
+//! gives up the full-size JPEG picture it carries inside.
 
 use super::categories::{category_of, folder_name, has_exif, is_structure, previewable, ORDER};
+use super::fatnames::NAMES_DIR;
 use super::health::{self, Report, Status};
 use super::progress::is_engine_report;
 use super::types::{CategoryCount, Summary};
 use chrono::{Datelike, NaiveDateTime};
 use std::collections::HashMap;
 use std::fs;
-use std::io::{BufReader, Read};
+use std::io::{BufReader, Read, Seek, SeekFrom};
 use std::path::{Path, PathBuf};
 
 pub struct OrgOptions {
@@ -56,6 +59,11 @@ const CLUTTER_FOLDER: &str = "_System and cache files";
 /// another program holds open). They are kept, never deleted.
 pub const UNSORTED_FOLDER: &str = "_Not sorted";
 const DAMAGED_LIST: &str = "Damaged files.txt";
+/// Added to the name of the picture saved from inside a damaged RAW photo.
+pub const FROM_RAW: &str = " (from RAW)";
+/// The picture inside a RAW photo is only saved when it is at least this big
+/// on its longer side (smaller ones are thumbnails, not a copy of the photo).
+const MIN_INNER_SIDE: u32 = 640;
 /// Pictures no bigger than this on their longer side are previews, not photos.
 const SMALL_IMAGE_SIDE: u32 = 320;
 
@@ -389,6 +397,25 @@ fn set_file_dates(p: &Path, dt: NaiveDateTime) {
     }
 }
 
+/// A damaged camera RAW photo often still holds a whole, full-size JPEG copy of
+/// the picture. It is saved next to the RAW (the RAW itself is not changed),
+/// and its path is returned.
+fn save_inner_picture(raw: &Path) -> Option<PathBuf> {
+    let (at, len, _) = health::inner_picture(raw, MIN_INNER_SIDE)?;
+    let stem = raw.file_stem()?.to_string_lossy().to_string();
+    let out = unique(raw.with_file_name(format!("{stem}{FROM_RAW}.jpg")));
+    let mut src = fs::File::open(raw).ok()?;
+    src.seek(SeekFrom::Start(at)).ok()?;
+    let mut dst = fs::OpenOptions::new().write(true).create_new(true).open(&out).ok()?;
+    let copied = std::io::copy(&mut src.take(len), &mut dst).ok();
+    drop(dst);
+    if copied != Some(len) {
+        let _ = fs::remove_file(&out);
+        return None;
+    }
+    Some(out)
+}
+
 pub(crate) fn unique(dest: PathBuf) -> PathBuf {
     if !dest.exists() {
         return dest;
@@ -426,13 +453,25 @@ pub fn organize(
 ) -> Summary {
     let quick_dir = work.join("quick");
     let deep_dir = work.join("deep");
+    let names_dir = work.join(NAMES_DIR);
 
-    let quick_files: Vec<PathBuf> = walkdir::WalkDir::new(&quick_dir)
-        .into_iter()
-        .filter_map(|e| e.ok())
-        .filter(|e| e.file_type().is_file())
-        .map(|e| e.into_path())
-        .collect();
+    // Quick Scan's files first, then those found by name in old folders (so a
+    // file both found is kept once, from Quick Scan).
+    let files_in = |dir: &Path, old: bool| -> Vec<(PathBuf, PathBuf, bool)> {
+        walkdir::WalkDir::new(dir)
+            .sort_by_file_name()
+            .into_iter()
+            .filter_map(|e| e.ok())
+            .filter(|e| e.file_type().is_file())
+            .map(|e| {
+                let p = e.into_path();
+                let rel = p.strip_prefix(dir).unwrap_or(&p).to_path_buf();
+                (p, rel, old)
+            })
+            .collect()
+    };
+    let mut quick_files = files_in(&quick_dir, false);
+    quick_files.extend(files_in(&names_dir, true));
     let mut deep_files: Vec<PathBuf> = walkdir::WalkDir::new(&deep_dir)
         .sort_by_file_name()
         .into_iter()
@@ -484,9 +523,10 @@ pub fn organize(
         }
     }
 
-    // 1) Quick Scan results keep their real names and folder structure.
+    // 1) Quick Scan results keep their real names and folder structure, and so
+    // do the files found in old folders.
     let orig_root = session.join(ORIGINAL_NAMES);
-    for src in quick_files {
+    for (src, rel, old) in quick_files {
         done += 1;
         if done % 200 == 0 {
             progress(done, total);
@@ -496,8 +536,12 @@ pub fn organize(
             let _ = fs::remove_file(&src);
             continue;
         }
-        let rel = src.strip_prefix(&quick_dir).unwrap_or(&src).to_path_buf();
         if opts.dedupe && !saved.by_size.is_empty() && saved.is_duplicate(&src, size).0 {
+            let _ = fs::remove_file(&src);
+            summary.duplicates_removed += 1;
+            continue;
+        }
+        if old && opts.dedupe && dedupe.is_duplicate(&src, size).0 {
             let _ = fs::remove_file(&src);
             summary.duplicates_removed += 1;
             continue;
@@ -521,6 +565,28 @@ pub fn organize(
             summary.health_checked += 1;
         }
         if let Some(folder) = Damage::folder(&rep) {
+            if rep.status == Status::Partial && health::is_raw(&ext_of(&src)) {
+                if let Some(pic) = save_inner_picture(&src) {
+                    let name = pic.file_name().map(PathBuf::from).unwrap_or_default();
+                    let dest = unique(orig_root.join(&rel).with_file_name(name));
+                    let pic_size = fs::metadata(&pic).map(|m| m.len()).unwrap_or(0);
+                    if move_file(&pic, &dest).is_ok() {
+                        if let Some(dt) = content_date(&dest, "jpg") {
+                            set_file_dates(&dest, dt);
+                        }
+                        if opts.dedupe {
+                            // Deep Scan often finds the same RAW again.
+                            dedupe.add(dest.clone(), pic_size, None);
+                        }
+                        summary.raw_pictures += 1;
+                        summary.original_names += 1;
+                        summary.total_bytes += pic_size;
+                        photos_for_preview.push((pic_size, dest));
+                    } else {
+                        let _ = fs::remove_file(&pic);
+                    }
+                }
+            }
             let dest = unique(session.join(folder).join(ORIGINAL_NAMES).join(&rel));
             if move_file(&src, &dest).is_ok() {
                 damage.note(session, &dest, &rep, &mut summary);
@@ -537,6 +603,9 @@ pub fn organize(
                 dedupe.add(dest.clone(), size, None);
             }
             summary.original_names += 1;
+            if old {
+                summary.old_names += 1;
+            }
             summary.total_bytes += size;
             let ext = ext_of(&dest);
             if category_of(&ext) == "photos" && previewable(&ext) && size >= SMALL_IMAGE_BYTES {
@@ -546,6 +615,8 @@ pub fn organize(
     }
 
     // 2) Deep Scan results get sorted, renamed and de-duplicated.
+    // Pictures saved from inside damaged RAW photos, sorted after the loop.
+    let mut from_raw: Vec<PathBuf> = Vec::new();
     for src in deep_files {
         done += 1;
         if done % 200 == 0 {
@@ -592,6 +663,9 @@ pub fn organize(
                 || (size < SMALL_IMAGE_BYTES
                     && matches!(ext.as_str(), "jpg" | "jpeg" | "png" | "gif" | "bmp" | "ico")));
         if let Some(folder) = Damage::folder(&rep).filter(|_| !small) {
+            if rep.status == Status::Partial && health::is_raw(&ext) {
+                from_raw.extend(save_inner_picture(&src));
+            }
             let dest = unique(session.join(folder).join(folder_name(cat)).join(&name));
             if move_file(&src, &dest).is_ok() {
                 if opts.dedupe {
@@ -633,13 +707,46 @@ pub fn organize(
             summary.total_bytes += size;
         }
     }
+    // The pictures from inside damaged RAW photos join the other photos.
+    let photos_dir = session.join(folder_name("photos"));
+    for pic in from_raw {
+        let size = fs::metadata(&pic).map(|m| m.len()).unwrap_or(0);
+        if opts.dedupe && dedupe.is_duplicate(&pic, size).0 {
+            let _ = fs::remove_file(&pic);
+            continue;
+        }
+        let name = pic.file_name().map(PathBuf::from).unwrap_or_default();
+        let dated = content_date(&pic, "jpg");
+        let dest = match dated.filter(|_| opts.rename_photos) {
+            Some(dt) => photos_dir.join(month_folder(dt)).join(format!("{}{FROM_RAW}.jpg", date_name(dt))),
+            None => photos_dir.join("No date").join(name),
+        };
+        let dest = unique(dest);
+        if move_file(&pic, &dest).is_ok() {
+            if let Some(dt) = dated {
+                set_file_dates(&dest, dt);
+            }
+            if opts.dedupe {
+                dedupe.add(dest.clone(), size, None);
+            }
+            let e = counts.entry("photos").or_default();
+            e.0 += 1;
+            e.1 += size;
+            summary.raw_pictures += 1;
+            summary.total_bytes += size;
+            photos_for_preview.push((size, dest));
+        } else {
+            let _ = fs::remove_file(&pic);
+        }
+    }
+
     progress(total, total);
     damage.save(session);
 
     // Whatever is left in the engines' folders couldn't be moved where it
     // belongs. It is never deleted: it goes into its own folder, under its
     // bare name (the shorter path is often what makes the move work).
-    for dir in [&quick_dir, &deep_dir] {
+    for dir in [&quick_dir, &names_dir, &deep_dir] {
         let left: Vec<PathBuf> = walkdir::WalkDir::new(dir)
             .into_iter()
             .filter_map(|e| e.ok())
@@ -690,6 +797,7 @@ pub fn organize(
     // Only empty folders are removed: a file that couldn't be moved stays.
     remove_empty_dirs(&deep_dir);
     remove_empty_dirs(&quick_dir);
+    remove_empty_dirs(&names_dir);
     summary
 }
 
@@ -737,6 +845,9 @@ pub fn write_report(session: &Path, s: &Summary, device_label: &str) {
     if s.original_names > 0 || s.categories.is_empty() {
         t.push_str(&format!("  With original names: {}\n", s.original_names));
     }
+    if s.old_names > 0 {
+        t.push_str(&format!("    of which found in old folders (for example from before a format): {}\n", s.old_names));
+    }
     for c in &s.categories {
         t.push_str(&format!("  {}: {}\n", c.label, c.count));
     }
@@ -757,6 +868,12 @@ pub fn write_report(session: &Path, s: &Summary, device_label: &str) {
     if s.unsorted > 0 {
         t.push_str(&format!("Couldn't be sorted, kept in \"{UNSORTED_FOLDER}\": {}\n", s.unsorted));
     }
+    if s.raw_pictures > 0 {
+        t.push_str(&format!(
+            "Pictures saved from inside damaged RAW photos (named \"…{FROM_RAW}.jpg\"): {}\n",
+            s.raw_pictures
+        ));
+    }
     if s.health_checked > 0 {
         t.push_str(&format!(
             "\nHealth check: {} files had their structure read.\n  Partly damaged, set aside: {}\n  Cannot be opened, set aside: {}\n",
@@ -772,4 +889,70 @@ pub fn write_report(session: &Path, s: &Summary, device_label: &str) {
     }
     t.push_str("\nTip: recovered files can be damaged if parts of them were overwritten.\nOpen the important ones and copy them to a safe place (and a backup).\n");
     let _ = fs::write(session.join("Recovery report.txt"), t);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn opts() -> OrgOptions {
+        OrgOptions {
+            skip_small: true,
+            dedupe: true,
+            rename_photos: true,
+            categories: Vec::new(),
+            existing_roots: Vec::new(),
+            check_health: true,
+            hide_clutter: true,
+            recovered_roots: Vec::new(),
+        }
+    }
+
+    /// A results folder and its work folder.
+    fn session(tag: &str) -> (PathBuf, PathBuf) {
+        let s = std::env::temp_dir().join(format!("recovme-org-{tag}-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&s);
+        let w = s.join(".recovme");
+        fs::create_dir_all(&w).unwrap();
+        (s, w)
+    }
+
+    fn put(p: &Path, bytes: &[u8]) {
+        fs::create_dir_all(p.parent().unwrap()).unwrap();
+        fs::write(p, bytes).unwrap();
+    }
+
+    #[test]
+    fn a_cut_raw_photo_gives_up_the_picture_inside() {
+        let (session, work) = session("raw");
+        let raw = health::tests::raw_bytes(5000);
+        let cut = &raw[..raw.len() - 3000];
+        put(&work.join("quick/DCIM/IMG_1.CR2"), cut);
+        // Deep Scan found the same RAW again.
+        put(&work.join("deep/recup_dir.1/f0001.cr2"), cut);
+        let s = organize(&session, &work, &opts(), &|_, _| {});
+        let pic = session.join(ORIGINAL_NAMES).join("DCIM").join(format!("IMG_1{FROM_RAW}.jpg"));
+        assert_eq!(fs::read(&pic).unwrap(), health::tests::jpeg_bytes());
+        assert!(session.join(PARTIAL_FOLDER).join(ORIGINAL_NAMES).join("DCIM/IMG_1.CR2").exists());
+        assert!(session.join(PARTIAL_FOLDER).join(folder_name("photos")).join("f0001.cr2").exists());
+        // The second copy of the same picture was left out.
+        assert!(!session.join(folder_name("photos")).join("No date").exists());
+        assert_eq!((s.raw_pictures, s.partly_damaged, s.unsorted), (1, 2, 0));
+        let _ = fs::remove_dir_all(&session);
+    }
+
+    #[test]
+    fn files_from_old_folders_join_the_original_names() {
+        let (session, work) = session("names");
+        put(&work.join("quick/x.txt"), b"hello");
+        put(&work.join(NAMES_DIR).join("Lost folder 1/a.txt"), b"hello"); // Quick Scan has it already
+        put(&work.join(NAMES_DIR).join("DCIM/100CANON/b.txt"), b"world!");
+        let s = organize(&session, &work, &opts(), &|_, _| {});
+        let names = session.join(ORIGINAL_NAMES);
+        assert!(names.join("x.txt").exists());
+        assert_eq!(fs::read(names.join("DCIM/100CANON/b.txt")).unwrap(), b"world!");
+        assert!(!names.join("Lost folder 1").exists());
+        assert_eq!((s.original_names, s.old_names, s.duplicates_removed), (2, 1, 1));
+        let _ = fs::remove_dir_all(&session);
+    }
 }

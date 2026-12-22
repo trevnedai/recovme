@@ -340,9 +340,21 @@ pub fn clean_part(s: &str) -> String {
     let t = t.trim_start_matches('.').trim_end_matches(['.', ' ']).trim().to_string();
     if t.is_empty() {
         "_".into()
+    } else if windows_device_name(&t) {
+        format!("_{t}")
     } else {
         t
     }
+}
+
+/// Names Windows keeps for devices ("NUL", "CON.txt", "com1.jpg"…): a file
+/// saved under one of them can vanish or fail to save.
+fn windows_device_name(name: &str) -> bool {
+    let stem = name.split('.').next().unwrap_or("").trim_end().to_ascii_uppercase();
+    let numbered = |p: &str| {
+        stem.strip_prefix(p).is_some_and(|n| matches!(n, "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "¹" | "²" | "³"))
+    };
+    matches!(stem.as_str(), "CON" | "PRN" | "AUX" | "NUL" | "CONIN$" | "CONOUT$") || numbered("COM") || numbered("LPT")
 }
 
 /// A relative path from a phone, made safe part by part.
@@ -459,6 +471,15 @@ mod tests {
         assert_eq!(clean_rel("../.Statuses/x.jpg"), PathBuf::from("Statuses").join("x.jpg"));
         assert_eq!(clean_part("Meeting 3/4"), "Meeting 3-4");
         assert_eq!(clean_part("../../x.jpg"), "-..-x.jpg");
+        // Windows device names get a mark in front; names that only start alike don't.
+        assert_eq!(clean_part("NUL"), "_NUL");
+        assert_eq!(clean_part("con.txt"), "_con.txt");
+        assert_eq!(clean_part("Com1.JPG"), "_Com1.JPG");
+        assert_eq!(clean_part("lpt9"), "_lpt9");
+        assert_eq!(clean_part("COM¹.txt"), "_COM¹.txt");
+        assert_eq!(clean_part("Console.txt"), "Console.txt");
+        assert_eq!(clean_part("COM10.jpg"), "COM10.jpg");
+        assert_eq!(clean_part("auxiliary"), "auxiliary");
     }
 
     #[test]

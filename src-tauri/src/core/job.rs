@@ -1,7 +1,9 @@
 // RecovMe — Copyright © 2026 Dhan Denvert Asuncion
 // SPDX-License-Identifier: GPL-3.0-or-later (with additional terms: see NOTICE.md)
 //! Runs a scan: Quick Scan (tsk_recover, original names) then Deep Scan
-//! (PhotoRec carving), with live progress, Stop, and tidy results.
+//! (PhotoRec carving), then, on FAT and exFAT drives the app may read itself,
+//! the files in old folders (`fatnames`), with live progress, Stop, and tidy
+//! results.
 //!
 //! The engines need raw disk access:
 //!   macOS   – one password prompt (osascript "with administrator privileges")
@@ -13,8 +15,11 @@
 use super::categories::{category_of, photorec_fileopt, previewable};
 use super::drives::check_output_not_on_source;
 use super::engines::Engines;
+use super::fatnames;
 use super::imaging;
-use super::organize::{is_clutter, organize, unsorted_notes, write_report, OnDrive, OrgOptions};
+use super::organize::{
+    is_clutter, organize, unsorted_notes, write_report, OnDrive, OrgOptions, FROM_RAW, ORIGINAL_NAMES,
+};
 use super::progress::{count_tree, parse_deep, read_status, tail, DeepTracker, Screen};
 use super::snapshots;
 use super::sniff;
@@ -150,6 +155,10 @@ Deep Scan still searched it."
         }
     }
     let image = Path::new(&opts.device).is_file().then(|| PathBuf::from(&opts.device));
+    // Old folders on FAT and exFAT drives (names from before a format): the app
+    // reads the drive itself for these, so only where it may, a disk image or
+    // any drive on Windows. On a Mac drive it would need the root runner.
+    let do_names = want_quick && matches!(quick_fs, Some("fat" | "exfat")) && (cfg!(windows) || image.is_some());
 
     // A drive that is almost full (security cameras and dashcams fill their
     // cards with pre-made recording files) has no free space worth searching:
@@ -422,6 +431,8 @@ but the save folder's drive has {} free. Choose a folder on a bigger drive, or t
         hide_clutter: opts.hide_clutter,
         recovered_roots: Vec::new(),
     };
+    // After Safe Copy, the copy is read instead of the drive.
+    let names_source = do_names.then(|| source_path.clone());
     let label = opts.device_label.clone();
     let whole_disk = opts.is_whole_disk;
     let whole_area = opts.whole_area;
@@ -649,11 +660,43 @@ A drive that doesn't answer at all may need a data recovery lab."
                 return;
             }
         }
+        // ── Old folders (FAT, exFAT): files with their names from before a format ──
+        let names_dir = work.join(fatnames::NAMES_DIR);
+        let mut names_outcome: Option<fatnames::Outcome> = None;
+        if let Some(source) = names_source.as_deref().filter(|_| !stopped) {
+            let counters = fatnames::Counters::default();
+            let base_found = count_tree(&quick_dir) + tracker.scan(&deep_dir).0;
+            let hide = org.hide_clutter;
+            let keep = |rel: &Path| {
+                let ext = rel.extension().map(|e| e.to_string_lossy().to_ascii_lowercase()).unwrap_or_default();
+                org.wants(category_of(&ext)) && !(hide && is_clutter(rel))
+            };
+            let stop_now = || stop_flag.load(Ordering::SeqCst) || stop_file.exists();
+            let room = || disk_space(&session.to_string_lossy()).map(|(free, _)| free);
+            let since = Instant::now();
+            let o = std::thread::scope(|sc| {
+                let h = sc.spawn(|| fatnames::find(source, &names_dir, &keep, &stop_now, &room, &counters));
+                while !h.is_finished() {
+                    std::thread::sleep(Duration::from_millis(700));
+                    emit(names_progress(&counters, base_found, since, stop_now()));
+                }
+                h.join().unwrap_or_default()
+            });
+            let mut fresh = new_previews(&names_dir, &mut seen, true);
+            if !fresh.is_empty() {
+                fresh.truncate(48);
+                emit(ScanEvent::Files { files: fresh });
+            }
+            names_outcome = Some(o);
+        }
+        let stopped = stopped || names_outcome.as_ref().is_some_and(|o| o.stopped);
+        let _ = fs::remove_file(&stop_file);
+
         let saved_outcome = saved_result.lock().unwrap().take();
         if saved_outcome.as_ref().is_some_and(|o| o.copied > 0) {
             org.recovered_roots.push(saved_dir.clone());
         }
-        let total_raw = count_tree(&quick_dir) + tracker.scan(&deep_dir).0;
+        let total_raw = count_tree(&quick_dir) + count_tree(&names_dir) + tracker.scan(&deep_dir).0;
         let em = emit.clone();
         let progress = move |done: u64, total: u64| {
             em(ScanEvent::Progress {
@@ -705,6 +748,78 @@ A drive that doesn't answer at all may need a data recovery lab."
                         .into(),
                 );
             }
+        }
+        if let Some(o) = &names_outcome {
+            let plural = |n: u64| if n == 1 { "" } else { "s" };
+            let n = summary.old_names;
+            if n > 0 {
+                summary.notes.push(format!(
+                    "{n} file{} came back with {} real name{} from folders left on the drive (from before it was formatted, or from deleted folders). {} in “{ORIGINAL_NAMES}”{}.",
+                    plural(n),
+                    if n == 1 { "its" } else { "their" },
+                    plural(n),
+                    if n == 1 { "It is" } else { "They are" },
+                    if o.lost_folders > 0 { ", in folders called “Lost folder” where a folder's own name was gone" } else { "" }
+                ));
+            }
+            if o.overwritten > 0 {
+                summary.notes.push(format!(
+                    "{} more file{} {} listed in those folders, but other files have been saved over {} since.",
+                    o.overwritten,
+                    plural(o.overwritten),
+                    if o.overwritten == 1 { "was" } else { "were" },
+                    if o.overwritten == 1 { "it" } else { "them" }
+                ));
+            }
+            if o.failed > 0 {
+                summary.notes.push(format!(
+                    "{} file{} in old folders couldn't be read from the drive.",
+                    o.failed,
+                    plural(o.failed)
+                ));
+            }
+            if o.full {
+                summary.notes.push(
+                    "Copying files from old folders stopped early because the save drive is almost full.".into(),
+                );
+            }
+            if o.left_out > 0 {
+                summary.notes.push(format!(
+                    "{} more file{} listed in old folders {} left out: in all they would be more than the drive can hold, \
+which happens when folders from several formats list the same space.",
+                    o.left_out,
+                    plural(o.left_out),
+                    if o.left_out == 1 { "was" } else { "were" }
+                ));
+            }
+            if o.not_searched {
+                summary.notes.push(format!(
+                    "Old folders on this drive weren't looked through: the drive's own record of which space is in use couldn't be read{}.",
+                    if o.unreadable > 0 { ". If the drive is failing, make a Safe Copy of it first, then scan the copy" } else { "" }
+                ));
+            } else if o.gave_up {
+                summary.notes.push(
+                    "Looking through old folders stopped early: too many places on this drive couldn't be read, and \
+reading it more could wear it further. Make a Safe Copy of the drive first, then scan the copy."
+                        .into(),
+                );
+            } else if o.unreadable > 0 {
+                summary.notes.push(format!(
+                    "{} place{} on the drive couldn't be read while looking through old folders, and {} stepped over. \
+If the drive is failing, a Safe Copy first keeps it from wearing further.",
+                    o.unreadable,
+                    plural(o.unreadable),
+                    if o.unreadable == 1 { "was" } else { "were" }
+                ));
+            }
+        }
+        if summary.raw_pictures > 0 {
+            let n = summary.raw_pictures;
+            summary.notes.push(format!(
+                "{n} damaged camera RAW photo{} still held a whole, full-size JPEG copy of the picture. {} saved with your photos, named “…{FROM_RAW}.jpg”.",
+                if n == 1 { "" } else { "s" },
+                if n == 1 { "It was" } else { "They were" }
+            ));
         }
         if let (Some(Ok(o)), Some(path)) = (&img_outcome, &img_path) {
             summary.image_path = path.to_string_lossy().to_string();
@@ -825,6 +940,52 @@ To get original names, scan a volume listed under the drive. Deep Scan still sea
         emit(ScanEvent::Done(summary));
     });
     Ok(job)
+}
+
+/// Progress while old folders are looked for, then copied out.
+fn names_progress(c: &fatnames::Counters, base: u64, since: Instant, stopping: bool) -> ScanEvent {
+    let (looked, to_look) = (c.looked.load(Ordering::Relaxed), c.to_look.load(Ordering::Relaxed));
+    let (copied, to_copy) = (c.copied.load(Ordering::Relaxed), c.to_copy.load(Ordering::Relaxed));
+    let folders = c.folders.load(Ordering::Relaxed);
+    let copying = to_copy > 0;
+    let percent = if copying {
+        Some((copied as f32 / to_copy as f32 * 100.0).min(100.0))
+    } else if to_look > 0 {
+        Some((looked as f32 / to_look as f32 * 100.0).min(100.0))
+    } else {
+        None
+    };
+    let secs = since.elapsed().as_secs_f64();
+    let eta = (!copying && looked > 0 && secs > 5.0)
+        .then(|| (to_look.saturating_sub(looked) as f64 * secs / looked as f64) as u64);
+    ScanEvent::Progress {
+        phase: "names".into(),
+        label: "Old folders — finding files with their real names".into(),
+        percent,
+        files_found: base + copied,
+        eta_secs: eta,
+        pass: None,
+        detail: if stopping {
+            "Stopping…".into()
+        } else if copying {
+            format!("Copying {copied} of {to_copy} file{} with {} name{}", plural_s(to_copy), if to_copy == 1 { "its" } else { "their" }, plural_s(to_copy))
+        } else {
+            format!(
+                "{} of {} of free space looked through · {folders} old folder{} found",
+                human_size(looked),
+                human_size(to_look),
+                plural_s(folders)
+            )
+        },
+    }
+}
+
+fn plural_s(n: u64) -> &'static str {
+    if n == 1 {
+        ""
+    } else {
+        "s"
+    }
 }
 
 /// Shown when permission was given but the scan never reported in.

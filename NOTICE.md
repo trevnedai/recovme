@@ -15,7 +15,7 @@ third-party programs listed at the end, which keep their own licenses.
 
 1. **Author attribution (section 7b).** Copies and modified versions must keep the notice
    "RecovMe by Dhan Denvert Asuncion" (or "© Dhan Denvert Asuncion") where the original shows
-   it: in the app's sidebar, in this file, and in the copyright headers of the source files.
+   it: in the app's Settings, in this file, and in the copyright headers of the source files.
    A modified version may add its own notices next to it.
 
 2. **Modified versions must say so (section 7c).** A modified version must not claim to be,
@@ -36,6 +36,12 @@ The RecovMe name, logo, app icon (`src/icon.png`, `src-tauri/icons/`, `scripts/i
 `site/assets/icon-256.png`, `site/assets/favicon.png`) and banner artwork (`src/banner.webp`,
 `site/assets/banner.webp`, `site/assets/og.png`) identify the official RecovMe. Unmodified official builds may be shared with them. Modified versions must
 replace them (see TRADEMARKS.md).
+
+## Font
+
+The app's headings are set in **Outfit** (`src/fonts/outfit-latin.woff2`) © 2021 The Outfit Project
+Authors (https://github.com/Outfitio/Outfit-Fonts), under the SIL Open Font License 1.1 (see
+`src/fonts/OFL-Outfit.txt`). It keeps that license.
 
 ## Third-party programs bundled with RecovMe
 

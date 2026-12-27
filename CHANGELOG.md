@@ -1,5 +1,26 @@
 # What's New in RecovMe
 
+## 0.4.0 (not released yet)
+
+- **A completely new look.** RecovMe is now made of living dots, like the trail in
+  its icon. They come together into the drive you point at, into the arrow that
+  shows how far a scan is, and into the number of files that came back. Dark by
+  default; Light and Match This Computer are in Settings.
+- **Drive Map.** While a scan runs you see which part of the drive has been read,
+  and where files were found.
+- **Photos open large,** during and after a scan. The arrow keys go to the next.
+- **Past Recoveries.** Every finished scan that brought files back, with a button
+  that opens its folder. The list stays on your computer, and you can clear it.
+- **Drives appear by themselves** when you plug them in (on Windows, when you come
+  back to RecovMe).
+- A scan says what time it should be done, shows its progress on the Dock or
+  taskbar icon, and asks for your attention when it has finished.
+- Nothing found? RecovMe says what to try next, and one button does it.
+- RecovMe remembers which files you looked for and which scan you chose.
+- F5, Ctrl+R and the right-click menu can no longer reload the window during a scan.
+- **Settings:** look, movement (turn the dots off), updates, help and licenses in
+  one place. RecovMe also follows the computer's Reduce Motion setting.
+
 ## 0.3.5 (not released yet)
 
 - **Real names from formatted memory cards.** When a memory card or USB stick

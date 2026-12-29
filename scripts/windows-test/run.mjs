@@ -24,7 +24,6 @@ const PROGRAM = path.join(process.env.ProgramFiles, "RecovMe");
 const HOME = os.homedir(); // where RecovMe saves when nothing else is chosen
 const PORT = 9333;
 const DAMAGED = ["_Partly damaged (may open with parts missing)", "_Cannot be opened"];
-const OLD_ENGINE = path.join(TEMP, "old-engine");
 const { OLD_FILE, NEW_FILE, NEW_VERSION } = process.env;
 fs.mkdirSync(TEMP, { recursive: true });
 fs.mkdirSync(REPORT, { recursive: true });
@@ -85,11 +84,11 @@ async function desktop(name) {
 }
 
 class Drive {
-  constructor(letter, label, fs_, mb) {
-    Object.assign(this, { letter, label, fs: fs_, mb, file: path.join(TEMP, `${label}.vhd`), root: `${letter}:\\` });
+  constructor(letter, label, fs_, mb, before = 0) {
+    Object.assign(this, { letter, label, fs: fs_, mb, before, file: path.join(TEMP, `${label}.vhd`), root: `${letter}:\\` });
   }
   #do(what, more = {}) { return script("drives.ps1", { Do: what, File: this.file, MB: this.mb, Letter: this.letter, ...more }); }
-  make() { this.#do("make", { Fs: this.fs, Label: this.label }); return this; }
+  make() { this.#do("make", { Fs: this.fs, Label: this.label, Before: this.before }); return this; }
   flush() { this.#do("flush"); }
   format() { this.flush(); this.#do("format", { Fs: this.fs, Label: this.label }); }
   savedCopy() { this.flush(); this.#do("saved-copy"); }
@@ -174,8 +173,8 @@ async function close(seconds = 20) {
 }
 const picture = (name) => win.picture(path.join(REPORT, `${name}.png`));
 
-/** Back to the list of drives, then a press on the volume with this name. */
-async function choose(label) {
+/** Back to the list of drives, then a press on the volume with this name (or on the whole drive that holds it). */
+async function choose(label, whole = false) {
   if (await win.shown("#modal")) await win.click("#modalOk");
   if (await win.shown("#btnAgain")) await win.click("#btnAgain");
   else if (await win.shown("#btnBack")) await win.click("#btnBack");
@@ -183,7 +182,8 @@ async function choose(label) {
   const find = () => win.ask(`(() => {
     document.querySelectorAll("[data-test]").forEach((x) => x.removeAttribute("data-test"));
     const row = [...document.querySelectorAll("#drives .drv.vol")].find((x) => x.querySelector(".name").textContent.startsWith(${JSON.stringify(label)}));
-    if (row) row.dataset.test = "drive";
+    const press = row && ${whole} ? row.closest(".card.disk").querySelector(".drv:not(.vol)") : row;
+    if (press) press.dataset.test = "drive";
     return !!row;
   })()`);
   for (let i = 0; i < 3 && !(await find()); i++) {
@@ -209,8 +209,8 @@ async function setKinds(kinds) {
 }
 const ALL_FIVE = ["photos", "videos", "audio", "documents", "archives"];
 /** Every option is set through the window; the save folder is the one RecovMe offers. */
-async function start({ label, kinds = ALL_FIVE, mode = "smart", first }) {
-  await choose(label);
+async function start({ label, whole = false, kinds = ALL_FIVE, mode = "smart", first }) {
+  await choose(label, whole);
   if (first) await until(() => win.shown(first), { seconds: 40, why: first });
   const before = new Set(fs.readdirSync(HOME));
   await setKinds(kinds);
@@ -221,14 +221,14 @@ async function start({ label, kinds = ALL_FIVE, mode = "smart", first }) {
     if (await win.shown("#modal")) throw new Error(`RecovMe said: ${await win.text("#modalText")}`);
     return (await win.shown("#viewScan")) && (await win.ask("window.__news.length > 0"));
   }, { seconds: 60, why: "the scan to start" });
-  const name = await until(() => fs.readdirSync(HOME).find((n) => n.startsWith(`Recovered - ${label}`) && !before.has(n)), { why: "the results folder" });
+  const name = await until(() => fs.readdirSync(HOME).find((n) => n.startsWith(whole ? "Recovered - " : `Recovered - ${label}`) && !before.has(n)), { why: "the results folder" });
   return path.join(HOME, name);
 }
 const news = () => win.ask(`(() => { const p = window.__news.filter((e) => e.type === "progress").at(-1) || {}; return { phase: p.phase, percent: p.percent, files: p.filesFound, over: window.__news.some((e) => e.type === "done" || e.type === "error") }; })()`);
 async function finished(seconds = 600) {
   await until(async () => {
     if (await win.shown("#viewDone")) return true;
-    if ((await win.shown("#modal")) && !(await win.shown("#viewScan"))) throw new Error(`RecovMe said: ${await win.text("#modalText")}`);
+    if ((await win.shown("#modal")) && (!(await win.shown("#viewScan")) || (await win.ask(`window.__news.some((e) => e.type === "error")`)))) throw new Error(`RecovMe said: ${await win.text("#modalText")}`);
     return false;
   }, { seconds, every: 500, why: "the scan to end" });
   await wait(1500);
@@ -267,8 +267,14 @@ async function plainProgramCanWrite(dir) {
   }
 }
 
+/** A scan that found files can still say that one of its engines failed. */
+function noProblem(t, s) {
+  const bad = (s.notes || []).filter((n) => /stopped because of a problem|couldn't read/i.test(n));
+  t.ok(!bad.length, bad.length ? `RecovMe says: ${bad.join(" / ")}` : "No engine stopped because of a problem");
+}
 /** The numbers on the results screen against the folders on the drive. */
 async function checkResults(t, s, dir) {
+  noProblem(t, s);
   const found = walk(dir);
   const damaged = found.filter((f) => DAMAGED.some((d) => f.rel.startsWith(`${d}\\`)));
   const head = await win.text("#healthShare"), words = await win.text("#healthText");
@@ -375,7 +381,7 @@ async function checkCard(t, s, dir, before, deleted) {
 
 // ═════════════════════════════════════════════════════════════ the rows
 const CARD = new Drive("R", "CARD A", "exFAT", 16_384);
-const STICK = new Drive("S", "STICK F", "FAT32", 2048);
+const STICK = new Drive("S", "STICK F", "FAT32", 2048, 64); // S: is its second partition
 const EMPTY = new Drive("T", "EMPTY E", "exFAT", 512);
 const DISK = new Drive("U", "DISK B", "NTFS", 2048);
 console.log(`${os.version()}, ${os.release()}. Installed with ${process.env.INSTALL_ARGS}`);
@@ -386,7 +392,6 @@ await row("A0", true, "The update from the last public version", async (t) => {
   t.ok(old.status === 0 && fs.existsSync(PROGRAM), "The old version is installed");
   const adb = path.join(PROGRAM, "resources", "engines", "adb");
   t.ok(fs.existsSync(path.join(adb, "adb.exe")), "The old version brought adb.exe along");
-  fs.cpSync(path.join(PROGRAM, "resources", "engines", "photorec"), OLD_ENGINE, { recursive: true }); // for E1
   await open();
   const mine = () => running("adb.exe").filter((p) => p.toLowerCase().startsWith(adb.toLowerCase()));
   await until(() => mine().length, { seconds: 60, every: 1000, why: "the old version's adb.exe" });
@@ -610,6 +615,21 @@ await row("A3", true, "An empty card, All File Types, Deep Scan", async (t) => {
   await nextButton(t);
 });
 
+await row("A9", true, "A whole drive with two partitions, Deep Scan", async (t) => {
+  const put = [15, 16, 17].map((n) => ({ rel: `Whole\\In the second partition ${n}.jpg`, sha: sha(photo(n)), data: photo(n) }));
+  put.forEach((f) => STICK.put(f.rel, f.data, WHEN));
+  STICK.flush();
+  put.forEach((f) => fs.rmSync(path.join(STICK.root, f.rel)));
+  STICK.flush();
+  const dir = await start({ label: STICK.label, whole: true, kinds: ["photos"], mode: "deep" });
+  t.ok(!path.basename(dir).includes(STICK.label), `It scans the whole drive, not the volume (${path.basename(dir)})`);
+  const s = await finished();
+  await picture("A9-whole-drive");
+  const { found } = await checkResults(t, s, dir);
+  const back = put.filter((f) => found.some((x) => x.sha === f.sha));
+  t.ok(back.length === 3, `${back.length} of 3 photos deleted from its second partition are back, the same to the last byte`);
+});
+
 await row("A4", false, "Photos deleted from a card, Quick Scan", async (t) => {
   for (let i = 1; i <= 5; i++) EMPTY.put(`Party\\Photo number ${i}.jpg`, photo(i), WHEN);
   const before = EMPTY.files();
@@ -666,6 +686,7 @@ await row("A6", true, "Windows' saved copies (NTFS)", async (t) => {
   const dir = await start({ label: DISK.label, first: "#savedBlock" });
   const s = await finished();
   await picture("A6-results");
+  noProblem(t, s);
   t.ok((await phases()).includes("saved"), "The saved copies were searched");
   const back = walk(path.join(dir, "From Windows saved copies"));
   const wanted = before.filter((f) => gone.includes(f.rel));
@@ -708,71 +729,6 @@ await row("A8", false, "RecovMe ended by force during a scan", async (t) => {
 });
 
 await close();
-
-// For one run only: the search engine by itself. Which name for a drive can it
-// open, and what does it search on a whole drive? It only reads. A name counts
-// when the photos put there just for this come back, the same to the last byte.
-await row("E1", false, "The names the search engine takes for a drive", async (t) => {
-  const FIND = "options,keep_corrupted_file_no,fileopt,everything,disable,jpg,enable,search";
-  const onT = [15, 16].map(photo), onU = [17, 18].map(photo);
-  onT.forEach((p, i) => EMPTY.put(`Names\\t${i}.jpg`, p));
-  onU.forEach((p, i) => DISK.put(`Names\\u${i}.jpg`, p));
-  EMPTY.flush();
-  DISK.flush();
-
-  // A whole drive as a file: two partitions, and a photo in each, between and after them.
-  const inFile = [11, 12, 13, 14].map(photo);
-  const file = Buffer.alloc(96 << 20);
-  [[0x0c, 2048, 32768], [0x07, 40960, 122880]].forEach(([type, first, count], i) => {
-    const at = 446 + 16 * i;
-    file.set([0, 0xfe, 0xff, 0xff, type, 0xfe, 0xff, 0xff], at);
-    file.writeUInt32LE(first, at + 8);
-    file.writeUInt32LE(count, at + 12);
-  });
-  file.set([0x55, 0xaa], 510);
-  [4, 18, 40, 88].forEach((mb, i) => file.set(inFile[i], mb << 20));
-  const image = path.join(TEMP, "whole.img");
-  fs.writeFileSync(image, file);
-
-  const number = (letter) => script("device-number.ps1", { Letter: letter }).split(" ").map(Number);
-  const sd = (disk) => `/dev/sd${String.fromCharCode(97 + disk)}`;
-  const [diskT, partT] = number(EMPTY.letter), [diskU, partU] = number(DISK.letter);
-  t.note(`Windows says: ${EMPTY.letter}: is disk ${diskT} partition ${partT}, ${DISK.letter}: is disk ${diskU} partition ${partU}`);
-  const tries = [
-    ["a disk image", image.replaceAll("\\", "/"), `wholespace,${FIND}`, inFile],
-    ["a disk image, partition_none", image.replaceAll("\\", "/"), `partition_none,wholespace,${FIND}`, inFile],
-  ];
-  for (const [drive, disk, part, photos] of [[EMPTY, diskT, partT, onT], [DISK, diskU, partU, onU]]) {
-    for (const name of [`\\\\.\\${drive.letter}:`, `//./${drive.letter}:`, `${sd(disk)}${part}`]) tries.push([drive.fs, name, `partition_none,wholespace,${FIND}`, photos]);
-    for (const name of [`\\\\.\\PhysicalDrive${disk}`, sd(disk)]) tries.push([`the whole disk of ${drive.letter}:`, name, `partition_none,wholespace,${FIND}`, photos]);
-  }
-  // The machine's own spare drive: opened, not searched ("search" is left out).
-  if (fs.existsSync("D:\\")) {
-    const [disk, part] = number("D");
-    for (const name of ["\\\\.\\D:", `${sd(disk)}${part}`]) tries.push(["the machine's own D:, only opened", name, "partition_none,wholespace", null]);
-  } else t.note("This machine has no D:");
-
-  const engines = { [process.env.OLD_TAG]: OLD_ENGINE, [NEW_VERSION]: path.join(PROGRAM, "resources", "engines", "photorec") };
-  const sums = Object.values(engines).map((d) => walk(d).map((f) => `${f.rel} ${f.sha}`).sort().join());
-  t.note(`${Object.keys(engines).join(" and ")} bring ${sums[0] === sums[1] ? "the same" : "not the same"} search engine (photorec_win.exe ${Object.values(engines).map((d) => sha(fs.readFileSync(path.join(d, "photorec_win.exe"))).slice(0, 16)).join(", ")})`);
-  for (const [version, folder] of Object.entries(engines)) {
-    for (const [i, [what, name, words, photos]] of tries.entries()) {
-      const work = path.join(TEMP, `engine-${version}-${i}`);
-      fs.mkdirSync(work);
-      const r = spawnSync(path.join(folder, "photorec_win.exe"), ["/log", "/d", path.join(work, "recup").replaceAll("\\", "/"), "/cmd", name, words],
-        { cwd: work, timeout: 60_000, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, PATH: `${folder};${path.join(process.env.SystemRoot, "System32")};${process.env.SystemRoot}` } });
-      const back = new Set(walk(work).filter((f) => /\\recup/.test(`\\${f.rel}`) && !/^report\.xml$/.test(f.name)).map((f) => f.sha));
-      let log = "";
-      try { log = fs.readFileSync(path.join(work, "photorec.log"), "utf8"); } catch { /* none was written */ }
-      const size = log.split(/\r?\n/).find((l) => /^Disk .* - /.test(l)) || "no size in its log";
-      const why = `${r.stdout}\n${r.stderr}`.split(/[\r\n]+/).find((l) => /unable to|cannot|error|denied/i.test(l)) || "";
-      const count = photos ? `${photos.filter((p) => back.has(sha(p))).length} of ${photos.length} known photos` : `${back.size} files`;
-      const says = `${version}, ${what}, ${name}: ${count}; ${size.trim().slice(0, 110)}; code ${r.status ?? r.signal}${why ? `; ${why.trim().slice(0, 140)}` : ""}`;
-      if (i === 1) t.ok(inFile.every((p) => back.has(sha(p))), says); // the engine itself works
-      else t.note(says);
-    }
-  }
-}, "the search engine by itself");
 
 // ───────────────────────────────────────────────────────────── the end
 const failed = rows.filter((r) => !r.pass);

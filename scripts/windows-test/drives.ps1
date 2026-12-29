@@ -8,7 +8,9 @@ param(
   [Parameter(Mandatory)][int]$MB,
   [ValidateSet('exFAT', 'FAT32', 'NTFS')][string]$Fs,
   [string]$Label,
-  [ValidatePattern('^[R-U]$')][string]$Letter
+  [ValidatePattern('^[R-U]$')][string]$Letter,
+  # 'make' only: an empty partition of this many MB in front, without a letter.
+  [ValidateRange(0, 256)][int]$Before = 0
 )
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
@@ -48,6 +50,7 @@ switch ($Do) {
     Mount-DiskImage -ImagePath $File -StorageType VHD -NoDriveLetter | Out-Null
     $number = (Get-TestDisk).Number
     Initialize-Disk -Number $number -PartitionStyle MBR
+    if ($Before) { New-Partition -DiskNumber $number -Size ($Before * 1MB) | Out-Null }
     New-Partition -DiskNumber $number -UseMaximumSize -DriveLetter $Letter | Out-Null
     Format-Test
   }

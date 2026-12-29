@@ -218,9 +218,25 @@
           <button class="btn" id="btnTryAgain"></button>
         </div>
         <div class="coffee hidden" id="coffeeNote">
-          <i data-icon="cup"></i>
-          <p><b>RecovMe is free, and stays free.</b> If it brought your files back and saved you paying for a recovery app, you can buy me a coffee. It's completely optional.</p>
-          <button class="btn" id="btnCoffee">Buy Me a Coffee</button>
+          <span class="qr"><img src="paypal-qr.png" alt="QR code that opens the PayPal page to buy me a coffee" /></span>
+          <div>
+            <h2><i data-icon="cup"></i> Did RecovMe Help You?</h2>
+            <p>RecovMe is free, and stays free. If it brought your files back, you can buy me a coffee. It's completely optional.</p>
+            <p class="help">Scan the code with your phone camera, or open PayPal here.</p>
+            <button class="btn" id="btnCoffee">Buy Me a Coffee</button>
+          </div>
+        </div>
+        <!-- Our other apps, on the dotted trail of the RecovMe icon. It leads to dcegno.com. -->
+        <div class="family hidden" id="family">
+          <h2>More From Our Family Studio</h2>
+          <div class="family-trail" id="familyTrail">
+            <svg viewBox="0 0 980 190" aria-hidden="true" id="familyDots"></svg>
+            <button class="family-home" id="btnDcegno" title="Open dcegno.com in your browser">
+              <svg viewBox="-30 -26 248 248" aria-hidden="true"><rect x="-30" y="-26" width="248" height="248" rx="56" fill="#0f0f12"/><rect width="150" height="35" rx="17.5" fill="#9b5cff"/><rect y="53.5" width="188" height="35" rx="17.5" fill="#ff4d8d"/><rect y="107" width="188" height="35" rx="17.5" fill="#ff6a3d"/><rect y="160.5" width="150" height="35" rx="17.5" fill="#ffb13d"/></svg>
+              <b>Dcegno.com</b><small>See them all</small>
+            </button>
+          </div>
+          <p class="help" id="familyText"></p>
         </div>
       </section>
     </main>
@@ -306,7 +322,7 @@
       <h2 id="coffeeTitle">Buy Me a Coffee</h2>
       <p>RecovMe is free, and stays free. If it helped you, a coffee keeps it going. It's completely optional.</p>
       <div class="coffee-ways">
-        <img src="paypal-qr.png" alt="QR code that opens the PayPal page to buy me a coffee" class="qr" width="148" height="148" />
+        <span class="qr"><img src="paypal-qr.png" alt="QR code that opens the PayPal page to buy me a coffee" /></span>
         <div>
           <p>Scan the code with your phone camera, or open PayPal here.</p>
           <button class="btn primary" id="coffeeOpen">Open PayPal</button>

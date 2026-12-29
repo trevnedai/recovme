@@ -241,15 +241,16 @@ fn legal_texts() -> LegalTexts {
     LegalTexts { license: include_str!("../../LICENSE"), notice: include_str!("../../NOTICE.md") }
 }
 
-/// Opens one of RecovMe's own web pages (donation, source code) in the browser.
+/// Opens one of our own web pages (donation, source code, our other apps) in the browser.
 #[tauri::command]
 fn open_url(app: AppHandle, url: String) -> Result<(), String> {
-    const ALLOWED: [&str; 5] = [
+    const ALLOWED: [&str; 6] = [
         "https://paypal.me/",
         "https://www.paypal.com/paypalme/",
         "https://github.com/trevnedai/recovme",
         "https://trevnedai.github.io/recovme",
         "https://recovme.app/",
+        "https://www.dcegno.com/",
     ];
     // A prefix must end at a path boundary, so ".../recovme" can't match ".../recovme-fake".
     let allowed = ALLOWED.iter().any(|p| {

@@ -12,6 +12,9 @@
 - **Photos open large,** during and after a scan. The arrow keys go to the next.
 - **A look at your files.** After a scan you see the photos that came back, and a few
   videos, sounds, documents and archives by name. A click shows where they are.
+- **After a scan that brought files back:** the code to buy me a coffee, if you want to,
+  and our other apps on a dotted trail to dcegno.com. RecovMe itself still loads
+  nothing from there: a click opens your browser.
 - **Past Recoveries.** Every finished scan that brought files back, with a button
   that opens its folder. The list stays on your computer, and you can clear it.
 - **Drives appear by themselves** when you plug them in (on Windows, when you come

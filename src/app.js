@@ -796,7 +796,7 @@
     home: ".lead, .stop, .shelf-head, .home-foot",
     setup: ".side > *:not(.stage), .choices > .block",
     scan: ".scan-info > *, .map, .live",
-    done: "h1, .meta, #doneNotes, .next, .result, #donePhotos, .coffee",
+    done: "h1, .meta, #doneNotes, .next, .result, #donePhotos, .coffee, .family",
   };
 
   function show(view) {
@@ -1220,13 +1220,76 @@
     showFinds(files);
     $("lookTitle").textContent = files.length ? "A Look at Your Files" : "A Look at Your Photos";
     $("donePhotos").classList.toggle("hidden", !photos.length && !files.length);
+    // Only after a scan that brought files back.
     $("coffeeNote").classList.toggle("hidden", !(s.total > 0 && DONATE_URL));
+    $("family").classList.toggle("hidden", !s.total);
+    Family.rest();
     showHealth(s);
     whatNext(s);
     if (s.total) addPast(s, label);
     show("done");
     $("barText").textContent = s.total ? "Check the important files, then back them up." : "";
   }
+
+  /**
+   * Our other apps stand on a dotted trail, like the files in the RecovMe icon, and the trail ends
+   * in an arrow to dcegno.com. It lights up once when it comes into view; after that it lights up
+   * as far as the app you point at. Nothing is loaded from the internet: a click opens the browser.
+   */
+  const Family = (() => {
+    const SITE = "https://www.dcegno.com/";
+    const REST = "Small apps and games that keep your data on your device. A click opens your browser.";
+    const APPS = [
+      ["scantuary", "Scantuary", "iPhone and iPad", "Scan papers. Keep them private.", "scantuary"],
+      ["liubo", "Liubo", "iPhone and iPad", "The lost board game of ancient China.", "liubo"],
+      ["chelvie", "Chelvie's World", "Play now", "A gentle world where children draw, learn and play.", "worldofchelvie"],
+      ["cantofi", "CantoFi", "Coming soon", "Your own music, lit up.", "cantofi"],
+      ["nexpiry", "Nexpiry", "Coming soon", "Every important document, in one safe place.", "apps/nexpiry"],
+    ];
+    const W = 980, H = 190, FROM = 12, TO = 806, STEP = 13.2;
+    const wave = (x) => 70 + 17 * Math.sin((x / W) * Math.PI * 4.1);
+    const spot = (i) => 84 + i * 158;
+    let dots = [];
+    const light = (upTo) => dots.forEach((d) => d.el.classList.toggle("on", d.x <= upTo));
+    const rest = () => {
+      $("familyText").textContent = REST;
+      light(W);
+    };
+    function bind() {
+      const box = $("familyTrail"), rows = [];
+      for (let x = FROM; x <= TO; x += STEP) rows.push([x, wave(x), 1.6 + 4 * ((x - FROM) / (TO - FROM))]);
+      // The head of the arrow.
+      const y = wave(TO);
+      for (let k = 1; k <= 3; k++) rows.push([TO + 14 - k * 11, y - k * 11, 5], [TO + 14 - k * 11, y + k * 11, 5]);
+      rows.push([TO + 14, y, 5.6]);
+      const mix = (t) => `rgb(${[[240, 249], [127, 166], [90, 43]].map(([a, b]) => Math.round(a + (b - a) * t)).join(" ")})`;
+      $("familyDots").innerHTML = rows.map(([x, cy, r]) => `<circle cx="${x.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" style="--c:${mix(x / TO)};--at:${Math.round(x * 1.1)}ms"/>`).join("");
+      dots = [...$("familyDots").children].map((el, i) => ({ el, x: rows[i][0] }));
+      APPS.forEach(([pic, name, where, line, page], i) => {
+        const b = document.createElement("button");
+        b.className = "family-app";
+        b.style.cssText = `left:${(spot(i) / W) * 100}%;top:${(wave(spot(i)) / H) * 100}%;--turn:${[-7, 6, -5, 7, -6][i]}deg;--at:${Math.round(spot(i) * 1.1)}ms`;
+        b.innerHTML = `<img src="apps/${pic}.jpg" alt="" width="68" height="68"/><b>${esc(name)}</b><small>${esc(where)}</small>`;
+        b.setAttribute("aria-label", `${name}. ${line} ${where}. Opens your browser.`);
+        const point = () => {
+          $("familyText").textContent = `${name}: ${line}`;
+          light(spot(i));
+        };
+        b.onpointerenter = b.onfocus = point;
+        b.onpointerleave = b.onblur = rest;
+        b.onclick = () => openUrl(SITE + page);
+        box.insertBefore(b, $("btnDcegno"));
+      });
+      $("btnDcegno").onclick = () => openUrl(SITE);
+      new IntersectionObserver(([e]) => {
+        if (e.isIntersecting && !box.classList.contains("seen")) {
+          box.classList.add("seen");
+          setTimeout(() => box.classList.add("calmed"), 1700);
+        }
+      }, { threshold: 0.5 }).observe(box);
+    }
+    return { bind, rest };
+  })();
 
   /** The share of the checked files that open completely: counted, never guessed. */
   function showHealth(s) {
@@ -1605,7 +1668,8 @@
       goHome();
       loadDrives();
     };
-    $("btnCoffee").onclick = openDonate;
+    $("btnCoffee").onclick = () => openUrl(DONATE_URL);
+    Family.bind();
     $("updateNow").onclick = installUpdate;
     $("updateNotes").onclick = () => openUrl("https://github.com/trevnedai/recovme/blob/main/CHANGELOG.md");
     $("updateLater").onclick = () => {

@@ -61,13 +61,16 @@ async function row(id, must, title, work, how = "the app's window") {
 // ───────────────────────────────────────────────────────────── Windows
 const system = (name) => path.join(process.env.SystemRoot, "System32", name);
 const POWERSHELL = system("WindowsPowerShell\\v1.0\\powershell.exe");
+// The step runs in PowerShell 7, whose list of modules would hide Windows
+// PowerShell's own commands from it. Without the list it uses its own.
+const PLAIN = Object.fromEntries(Object.entries(process.env).filter(([k]) => k.toLowerCase() !== "psmodulepath"));
 function ps(command) {
   return execFileSync(POWERSHELL, ["-NoProfile", "-NonInteractive", "-Command",
-    `$ProgressPreference='SilentlyContinue'; [Console]::OutputEncoding=[Text.Encoding]::UTF8; ${command}`], { encoding: "utf8", timeout: 120_000 }).trim();
+    `$ProgressPreference='SilentlyContinue'; [Console]::OutputEncoding=[Text.Encoding]::UTF8; ${command}`], { encoding: "utf8", timeout: 120_000, env: PLAIN }).trim();
 }
 function script(name, args) {
   return execFileSync(POWERSHELL, ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", path.join(HERE, name),
-    ...Object.entries(args).flatMap(([k, v]) => [`-${k}`, String(v)])], { encoding: "utf8", timeout: 240_000 }).trim();
+    ...Object.entries(args).flatMap(([k, v]) => [`-${k}`, String(v)])], { encoding: "utf8", timeout: 240_000, env: PLAIN }).trim();
 }
 /** The programs with this name that run now, by their full path. */
 const running = (name) => ps(`Get-CimInstance Win32_Process -Filter "Name='${name}'" | ForEach-Object { $_.ExecutablePath }`).split(/\r?\n/).filter(Boolean);
@@ -401,7 +404,12 @@ await row("A0", true, "The update from the last public version", async (t) => {
   await close();
 }, "the installer, then the app's window");
 
-for (const d of [CARD, STICK, EMPTY, DISK]) d.make();
+await row("Drives", true, "The virtual drives for this test", async (t) => {
+  for (const d of [CARD, STICK, EMPTY, DISK]) {
+    d.make();
+    t.ok(fs.existsSync(d.root), `${d.label}: ${d.letter}:, ${d.fs}, ${d.mb} MB`);
+  }
+}, "set-up, no part of RecovMe");
 
 await row("B1", true, "The start screen", async (t) => {
   await open();

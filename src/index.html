@@ -58,6 +58,7 @@
           <div id="chanceBox" class="chance hidden">
             <p class="chance-head"><span class="meter" id="chanceMeter" aria-hidden="true"><i></i><i></i><i></i><i></i></span><b id="driveChance"></b></p>
             <p id="chanceReason"></p>
+            <p class="honest">No app can know the percentage before a scan. RecovMe counts it for you afterwards.</p>
             <ul id="chanceTips"></ul>
           </div>
           <div class="tm-row hidden" id="tmRow">
@@ -199,15 +200,20 @@
         <p class="meta" id="doneSub"></p>
         <p class="meta" id="doneEyebrow">Finished</p>
         <div id="doneNotes"></div>
-        <div id="doneNext" class="next hidden">
-          <h2>What to Try Next</h2>
-          <ul id="nextList"></ul>
-          <button class="btn primary" id="btnTryAgain"></button>
+        <div class="health hidden" id="doneHealth">
+          <p class="health-head"><b id="healthShare"></b> <span>of the checked files open completely</span></p>
+          <div class="health-dots" id="healthDots" aria-hidden="true"></div>
+          <p class="help" id="healthText"></p>
         </div>
         <div class="results" id="results"></div>
         <div class="block hidden" id="donePhotos">
           <h2>A Look at Your Photos</h2>
           <div class="grid" id="doneGrid"></div>
+        </div>
+        <div id="doneNext" class="next hidden">
+          <h2 id="nextTitle">What to Try Next</h2>
+          <ul id="nextList"></ul>
+          <button class="btn" id="btnTryAgain"></button>
         </div>
         <div class="coffee hidden" id="coffeeNote">
           <i data-icon="cup"></i>

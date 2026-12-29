@@ -1231,17 +1231,32 @@
     addThumbs($("doneGrid"), s.samplePhotos || [], 24, false);
     $("donePhotos").classList.toggle("hidden", !(s.samplePhotos || []).length);
     $("coffeeNote").classList.toggle("hidden", !(s.total > 0 && DONATE_URL));
+    showHealth(s);
     whatNext(s);
     if (s.total) addPast(s, label);
     show("done");
     $("barText").textContent = s.total ? "Check the important files, then back them up." : "";
   }
 
-  /** Nothing came back: say what to try, and do it with one button where RecovMe can. */
+  /** The share of the checked files that open completely: counted, never guessed. */
+  function showHealth(s) {
+    const checked = s.healthChecked || 0, bad = (s.partlyDamaged || 0) + (s.cantOpen || 0);
+    $("doneHealth").classList.toggle("hidden", !checked);
+    if (!checked) return;
+    // Rounded down: 100% is only said when every one of them opens.
+    const share = Math.max(0, Math.floor(((checked - bad) / checked) * 100));
+    $("healthShare").textContent = `${share}%`;
+    const lit = Math.min(bad ? 24 : 25, Math.max(share ? 1 : 0, Math.round(share / 4)));
+    $("healthDots").innerHTML = Array.from({ length: 25 }, (_, k) => `<i${k < lit ? ' class="on"' : ""}></i>`).join("");
+    $("healthText").textContent = `${fmtNum(checked - bad)} of ${fmtNum(checked)} files. How many were lost in the first place, no app can know.`;
+  }
+
+  /** What else can be done, and one button that does it where RecovMe can. */
   function whatNext(s) {
     const d = state.selected, run = state.run || {};
-    $("doneNext").classList.toggle("hidden", s.total > 0);
-    if (s.total || !d) return;
+    $("doneNext").classList.toggle("hidden", !d);
+    if (!d) return;
+    $("nextTitle").textContent = s.total ? "Still Missing Something?" : "What to Try Next";
     const tips = [];
     let label = "", again = null;
     if (s.stopped) tips.push("The scan was stopped before it was finished. Let it run to the end to search everything.");
@@ -1264,11 +1279,14 @@
         if (!again) [label, again] = ["Look for All File Types", () => ((state.categories = new Set(["everything"])), markChips())];
       }
       if (!d.isWholeDisk) tips.push("The files may have been in another part of this drive. Go back and choose the whole drive.");
+      if (s.total && !tips.length) tips.push("Everything RecovMe can search has been searched. The same scan again finds the same files.");
       tips.push("Look for a backup: Time Machine, File History, OneDrive, iCloud or Google Drive.");
+      tips.push("Can't be replaced? Stop using the drive and ask a data recovery lab before anything else is saved on it.");
     }
     fillList($("nextList"), tips);
     const b = $("btnTryAgain");
     b.classList.toggle("hidden", !again);
+    b.classList.toggle("primary", !s.total);
     b.textContent = label;
     b.onclick = () => {
       again();

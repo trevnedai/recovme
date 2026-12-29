@@ -393,6 +393,14 @@ input:focus-visible + .switch { outline: 2.5px solid var(--teal); outline-offset
 #doneNotes { width: 100%; max-width: 820px; }
 .next { width: 100%; max-width: 620px; margin-top: 22px; padding: 22px 26px 24px; border-radius: 22px; background: var(--panel); text-align: left; color: var(--ink-2); }
 .next h2 { color: var(--ink); }
+.chance .honest { margin-top: 8px; font-size: 13.5px; color: var(--ink-3); }
+.health { width: 100%; max-width: 620px; margin-top: 20px; }
+.health-head { color: var(--ink-2); font-size: 16px; }
+.health-head b { font: 600 26px/1.2 var(--head); color: var(--teal); }
+.health-dots { display: flex; justify-content: space-between; max-width: 420px; margin: 10px auto 0; }
+.health-dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--coral); }
+.health-dots i.on { background: var(--teal); }
+.health .help { margin-top: 10px; }
 .next .btn { margin-top: 18px; }
 .results { display: grid; grid-template-columns: repeat(var(--cols, 3), 1fr); gap: 10px; width: 100%; max-width: 980px; margin-top: 24px; }
 .result { display: flex; align-items: center; gap: 14px; min-height: 76px; padding: 12px 18px 12px 16px; }

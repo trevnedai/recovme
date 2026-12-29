@@ -131,7 +131,7 @@
       await wait(fast ? 100 : 1600);
       const done = { type: "done", sessionDir: `${home}/Recovered - CAMERA`, stopped: this.stopped, elapsedSecs: 1312, notes: [], samplePhotos: [], total: 0, totalBytes: 0, categories: [] };
       this.handler(empty ? { ...done, elapsedSecs: 74 } : {
-        ...done, total: 412, totalBytes: 2.9e9, originalNames: 58, originalNamesPath: "/x/Original names", duplicatesRemoved: 61, smallSetAside: 133,
+        ...done, total: 412, totalBytes: 2.9e9, originalNames: 58, originalNamesPath: "/x/Original names", duplicatesRemoved: 61, smallSetAside: 133, healthChecked: 322,
         partlyDamaged: 9, partlyDamagedPath: "/x/_Partly damaged", cantOpen: 4, cantOpenPath: "/x/_Cannot be opened",
         categories: [
           { key: "photos", label: "Photos", count: 287, bytes: 1.9e9, path: "/x/Photos" },

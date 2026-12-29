@@ -37,13 +37,14 @@
         <h1 id="homeTitle" data-form="words">Get Your Files Back</h1>
         <p class="lead">Pick the drive they were on. RecovMe only reads it: nothing is ever written to it.</p>
         <p class="stop"><span class="dot3" aria-hidden="true"><i></i><i></i><i></i></span><span><b>Stop using that drive now.</b> Every new file on it can cover what you want back.</span></p>
-        <div class="shelf-head">
-          <h2 id="shelfTitle">Drives</h2>
-          <button class="quiet" id="btnRefresh"><i data-icon="refresh"></i><span>Refresh</span></button>
+        <div class="drives" id="drivesBox">
+          <div class="shelf-head">
+            <h2 id="shelfTitle">Drives</h2>
+            <button class="quiet" id="btnRefresh"><i data-icon="refresh"></i><span>Refresh</span></button>
+          </div>
+          <nav id="drives" class="shelf" aria-labelledby="shelfTitle" aria-live="polite"></nav>
         </div>
-        <nav id="drives" class="shelf" aria-labelledby="shelfTitle" aria-live="polite"></nav>
         <div class="home-foot">
-          <button class="quiet" id="btnImage"><i data-icon="image"></i><span>Open a Disk Image…</span></button>
           <button class="quiet" id="btnPhoneHelp"><i data-icon="android"></i><span>Lost Files on a Phone?</span></button>
         </div>
       </section>

@@ -391,7 +391,7 @@
       if (!quietly && ask > shownAsk) {
         shownAsk = ask;
         listed = "";
-        $("drives").innerHTML = `<p class="shelf-empty">Couldn't list drives: ${esc(e)}</p>`;
+        renderDrives(`Couldn't list drives: ${e}`);
       }
     }
     if (quietly) {
@@ -438,12 +438,19 @@
     </button>`;
   }
 
-  function renderDrives() {
+  function renderDrives(trouble) {
     const cards = [
       ...state.groups.map((g) => ({ id: g.disk.id, disk: true, html: driveRow(g.disk, false) + g.volumes.map((v) => driveRow(v, true)).join("") })),
       ...state.phones.map((p) => ({ id: p.id, html: driveRow(p, false) })),
     ];
-    const now = cards.map((c) => c.html).join("");
+    // Without a drive the first place says why; the last one always opens a file.
+    if (trouble) cards.length = 0;
+    const why = trouble || (state.groups.length ? "" : "No drives found. Plug one in and it shows up here.");
+    const file = `<button class="drv" data-open>
+      <span class="ico">${ICON.image}</span>
+      <span class="txt"><span class="name">Open a Disk Image…</span><span class="sub">A whole card or drive, saved as one file</span></span>
+    </button>`;
+    const now = why + cards.map((c) => c.html).join("");
     if (now === listed) return;
     listed = now;
     // A phone is one row high, a drive with its volume two: two phones share a column.
@@ -453,15 +460,17 @@
       if (i > state.groups.length && last.length === 1) last.push(c);
       else columns.push([c]);
     });
+    columns.push([{ id: "file", html: file }]);
     const cardOf = (c) => `<div class="card${c.disk ? " disk" : ""}" data-form data-card="${esc(c.id)}">${c.html}</div>`;
     const shelf = $("drives");
     const focused = document.activeElement?.dataset?.id;
-    shelf.innerHTML = state.groups.length
-      ? columns.map((col) => `<div class="column">${col.map(cardOf).join("")}</div>`).join("")
-      : `<div class="column"><p class="shelf-empty">No drives found. Plug one in and it shows up here.</p></div>${columns.map((col) => `<div class="column">${col.map(cardOf).join("")}</div>`).join("")}`;
+    shelf.innerHTML = (why ? `<div class="column"><p class="shelf-empty">${esc(why)}</p></div>` : "")
+      + columns.map((col) => `<div class="column">${col.map(cardOf).join("")}</div>`).join("");
+    // The title and Refresh are as wide as the cards under them.
+    $("drivesBox").style.setProperty("--n", columns.length + (why ? 1 : 0));
     if (focused) shelf.querySelector(`[data-id="${CSS.escape(focused)}"]`)?.focus();
     const fresh = [...shelf.querySelectorAll(".card")].filter((el) => !known.has(el.dataset.card));
-    known = new Set(cards.map((c) => c.id));
+    known = new Set(["file", ...cards.map((c) => c.id)]);
     if (launching) fresh.forEach((el) => el.classList.add("forming"));
     else if (fresh.length && state.view === "home") formUp(fresh, 760);
   }
@@ -472,12 +481,12 @@
     const shelf = $("drives");
     shelf.addEventListener("click", (e) => {
       const row = e.target.closest(".drv");
-      if (row) selectDrive(row.dataset.id);
+      if (row) "open" in row.dataset ? pickImage() : selectDrive(row.dataset.id);
     });
     let shown = null;
     const over = (e) => {
       const row = e.target.closest(".drv");
-      const d = row && allDrives().find((x) => x.id === row.dataset.id);
+      const d = row && ("open" in row.dataset ? { kind: "image", isWholeDisk: true } : allDrives().find((x) => x.id === row.dataset.id));
       if (!d || !dots || launching || state.view !== "home") return;
       clearTimeout(homeTimer);
       const kind = artKind(d);
@@ -1582,7 +1591,6 @@
     document.querySelectorAll(".windows-only").forEach((el) => el.classList.toggle("hidden", state.platform !== "windows"));
 
     $("btnRefresh").onclick = () => loadDrives();
-    $("btnImage").onclick = pickImage;
     $("btnPhoneHelp").onclick = openPhoneHelp;
     $("btnBack").onclick = goHome;
     $("btnPast").onclick = openPast;

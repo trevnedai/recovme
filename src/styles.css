@@ -199,11 +199,13 @@ body.mac .top { padding-left: 92px; } /* the window's own buttons */
 .dot3 i { border-radius: 50%; background: var(--coral); width: 5px; height: 5px; }
 .dot3 i:nth-child(2) { width: 7px; height: 7px; background: #f58f43; }
 .dot3 i:nth-child(3) { width: 9px; height: 9px; background: var(--amber); }
-.shelf-head { display: flex; align-items: center; justify-content: space-between; width: 100%; max-width: 1160px; margin-top: clamp(10px, 2.4vh, 26px); }
+/* As wide as its cards (--n of them), so the title and Refresh line up with them. */
+.drives { width: min(100%, calc(var(--n, 2) * 332px - 12px)); margin-top: clamp(10px, 2.4vh, 26px); }
+.shelf-head { display: flex; align-items: center; justify-content: space-between; padding-left: 6px; }
 .spin .ri { animation: turn 1s linear infinite; }
 @keyframes turn { to { transform: rotate(-360deg); } }
-.shelf { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; width: 100%; max-width: 1160px; margin-top: 6px; -webkit-perspective: 900px; perspective: 900px; }
-.column { display: flex; flex-direction: column; gap: 12px; flex: 1 1 232px; min-width: 0; max-width: 320px; }
+.shelf { display: grid; grid-template-columns: repeat(auto-fit, minmax(232px, 1fr)); gap: 12px; margin-top: 6px; -webkit-perspective: 900px; perspective: 900px; }
+.column { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .card { flex: 1 1 auto; padding: 6px; transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
 .drv { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px; border-radius: 13px; text-align: left; transition: background 0.2s, transform 0.3s var(--spring); }
 .drv:hover { background: var(--panel-2); }
@@ -216,6 +218,8 @@ body.mac .top { padding-left: 92px; } /* the window's own buttons */
 .drv .name { font-size: 16px; font-weight: 600; }
 .drv .sub { font: 13px/1.4 var(--sans); color: var(--ink-3); }
 .card:not(.disk) .drv .sub { white-space: normal; }
+/* A box with one row is one button, up to its edges. */
+.card:not(.disk) { display: flex; }
 .drv .flag { display: block; margin-top: 2px; font-size: 13px; font-weight: 600; color: var(--warn); }
 .drv.vol { padding: 7px 10px; }
 .drv.vol .ico { width: 34px; display: flex; justify-content: center; }

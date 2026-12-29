@@ -181,7 +181,7 @@ body.mac .top { padding-left: 92px; } /* the window's own buttons */
 .stage img.plain { width: auto; height: 100%; margin: 0 auto; }
 .stage .plain > .ri { width: 116px; height: 116px; color: var(--teal); }
 .stage .plain > .ri .ri-l { stroke-width: 1.1; }
-.dots-on .stage:not(#stageDone) .plain { opacity: 0; pointer-events: none; }
+.dots-on .stage:not(#stageDone):not(#stageScan) .plain, .dots-on #stageScan .track { opacity: 0; pointer-events: none; }
 /* The dots make the thing first, then the thing itself is there. */
 .forming { opacity: 0 !important; }
 [data-form] { transition: opacity 0.35s, background 0.25s, box-shadow 0.25s, transform 0.35s var(--spring), border-radius 0.35s var(--spring); }
@@ -339,6 +339,7 @@ input:focus-visible + .switch { outline: 2.5px solid var(--teal); outline-offset
 .scan .stage { height: clamp(230px, 42vh, 340px); }
 .stage-word { position: absolute; left: 0; right: 0; top: 64%; text-align: center; font: 500 15px/1.2 var(--head); color: var(--ink-2); }
 .pct { font: 600 60px/1 var(--head); font-variant-numeric: tabular-nums; }
+.pct.long { font-size: 38px; }
 .track { width: 70%; height: 10px; border-radius: 5px; background: var(--panel-2); overflow: hidden; }
 .fill { width: 0; height: 100%; border-radius: 5px; background: var(--amber); transition: width 0.5s linear; }
 .track.indet .fill { width: 34%; animation: seek 1.6s ease-in-out infinite alternate; }

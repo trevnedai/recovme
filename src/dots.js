@@ -426,34 +426,9 @@
   // The kinds of files, and how much of a drive each takes in the drawing.
   const KINDS = ["photos", "photos", "photos", "videos", "videos", "documents", "documents", "audio", "archives"];
 
-  /** 5 by 7 dot letters, one row a number. */
-  const FONT = {
-    0: [14, 17, 17, 17, 17, 17, 14], 1: [4, 12, 4, 4, 4, 4, 14], 2: [14, 17, 1, 6, 8, 16, 31], 3: [14, 17, 1, 6, 1, 17, 14],
-    4: [2, 6, 10, 18, 31, 2, 2], 5: [31, 16, 30, 1, 1, 17, 14], 6: [6, 8, 16, 30, 17, 17, 14], 7: [31, 1, 2, 4, 8, 8, 8],
-    8: [14, 17, 17, 14, 17, 17, 14], 9: [14, 17, 17, 15, 1, 2, 12], "%": [24, 25, 2, 4, 8, 19, 3], K: [17, 18, 20, 24, 20, 18, 17], M: [17, 27, 21, 21, 17, 17, 17],
-  };
-  /** Narrow signs: their own width. */
-  const NARROW = { ",": [2, [0, 0, 0, 0, 0, 1, 2]], ".": [1, [0, 0, 0, 0, 0, 0, 1]], " ": [2, [0, 0, 0, 0, 0, 0, 0]], "…": [5, [0, 0, 0, 0, 0, 0, 21]] };
-
   const Shapes = {
-    /** A number as a dot matrix, as large as fits. */
-    matrix(text, w, h, colour, cy = 0) {
-      const glyphs = [...String(text)].map((ch) => NARROW[ch] || [5, FONT[ch] || NARROW[" "][1]]);
-      const cols = glyphs.reduce((s, g) => s + g[0] + 1, -1);
-      const pitch = Math.min(h / 7, w / cols);
-      const rows = [];
-      let x = (-(cols - 1) / 2) * pitch;
-      for (const [width, bits] of glyphs) {
-        for (let r = 0; r < 7; r++)
-          for (let b = 0; b < width; b++)
-            if (bits[r] & (1 << (width - 1 - b))) rows.push(x + b * pitch, cy + (r - 3) * pitch, 7, ...colour, pitch * 0.4);
-        x += (width + 1) * pitch;
-      }
-      return points(rows);
-    },
-
     /** A picture (the app's icon) as a relief of dots. */
-    picture(img, size, max, dark) {
+    picture(img, size, max, P) {
       const g = Math.max(20, Math.min(Math.floor(Math.sqrt(max)), Math.floor(size / 4.4)));
       const c = document.createElement("canvas");
       c.width = c.height = g;
@@ -469,9 +444,9 @@
           if (px[at + 3] < 130) continue;
           const [r, gr, b] = [px[at] / 255, px[at + 1] / 255, px[at + 2] / 255];
           const l = 0.2126 * r + 0.7152 * gr + 0.0722 * b;
-          // The green tile stays a quiet field, what stands on it comes forward.
+          // The tile stays a quiet field of dots, what stands on it comes forward.
           const front = l > 0.3 && gr < r + 0.07;
-          rows.push((i - (g - 1) / 2) * pitch, (j - (g - 1) / 2) * pitch, front ? 8 + l * 22 : -6, ...(front ? [r, gr, b].map((v) => (dark ? v : v * (1.02 - l * 0.3))) : [r * 0.8, gr * 0.8 + 0.05, b * 0.8 + 0.05]), pitch * (front ? 0.42 : 0.27));
+          rows.push((i - (g - 1) / 2) * pitch, (j - (g - 1) / 2) * pitch, front ? 8 + l * 22 : -6, ...(front ? [r, gr, b].map((v) => (P.dark ? v : v * (1.02 - l * 0.3))) : P.quiet), pitch * (front ? 0.42 : 0.27));
         }
       return points(rows);
     },

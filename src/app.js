@@ -229,21 +229,17 @@
   const stage = {
     home(kind) {
       if (kind) dots.show("hero", $("stageHome"), (w, h, P) => Shapes.device(kind, w * 0.9, h * 0.94, new Set(["everything"]), P), { tilt: true, quick: true });
-      else if (appIcon.complete && appIcon.naturalWidth) dots.show("hero", $("stageHome"), (w, h) => Shapes.picture(appIcon, Math.min(w, h), 1500, PALETTE[lookNow()].dark), { tilt: true, quick: state.view === "home" && !launching });
+      else if (appIcon.complete && appIcon.naturalWidth) dots.show("hero", $("stageHome"), (w, h, P) => Shapes.picture(appIcon, Math.min(w, h), 1500, P), { tilt: true, quick: state.view === "home" && !launching });
     },
     setup() {
       const d = state.selected;
       if (d) dots.show("hero", $("stageSetup"), (w, h, P) => Shapes.device(artKind(d), Math.min(w * 0.84, 330), h * 0.92, state.categories, P), { tilt: true, keep: true });
     },
     scan() {
-      const { percent, text } = scanNow;
+      const { percent } = scanNow;
       dots.show("hero", $("stageScan"), (w, h, P) => Shapes.arrow(Math.min(w, h), percent == null ? null : percent / 100, P), { tilt: true, keep: true });
-      dots.show("number", $("stageScan"), (w, h, P) => {
-        const s = Math.min(w, h);
-        return Shapes.matrix(text, s * 0.44, s * 0.17, P.cream, -s * 0.03);
-      }, { quick: true });
     },
-    // The number of files is written in the app's own font, so it reads at a glance.
+    // Numbers are written in the app's own font, so they read at a glance.
     done() {
       dots.drop("hero");
     },
@@ -251,14 +247,8 @@
   function drawStage(kind) {
     if (!dots || !stage[state.view]) return;
     dots.setWorking(state.view === "scan");
-    if (state.view !== "scan") dots.drop("number");
     stage[state.view](kind);
   }
-  /** A number as the dot letters can write it. */
-  const dotNum = (n) => {
-    const s = fmtNum(n).replace(/[^\d.,]/g, " ");
-    return /\d/.test(s) ? s : String(n);
-  };
 
   const KIND_LABEL = { removable: "Card or USB stick", external: "External drive", internal: "Internal drive", image: "Disk image", android: "Android phone", "ios-backup": "iPhone or iPad backup" };
   // What phone recovery can and can't do, said plainly. Shown before the first
@@ -1017,10 +1007,11 @@
 
   /** The ring, the number in it, the plain bar behind them, and the Dock or taskbar icon. */
   function showProgress(percent, files, phase) {
-    const text = percent == null ? dotNum(files) : `${Math.floor(percent)}%`;
+    const text = percent == null ? fmtNum(files) : `${Math.floor(percent)}%`;
     say($("statFiles"), fmtNum(files));
     say($("stageWord"), percent == null ? "files found" : { image: "copied", copy: "copied", organize: "organized" }[phase] || "searched");
-    say($("statPercent"), percent == null ? "—" : text);
+    say($("statPercent"), text);
+    $("statPercent").classList.toggle("long", text.length > 5);
     const bar = $("progress");
     bar.classList.toggle("indet", percent == null);
     percent == null ? bar.removeAttribute("aria-valuenow") : bar.setAttribute("aria-valuenow", Math.floor(percent));

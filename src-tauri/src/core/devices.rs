@@ -24,21 +24,28 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
+/// iPhone and iPad backups are switched off in the app: they promised more than a
+/// recovery app can keep, since only a backup made in time has anything in it.
+/// The code and its tests stay; the command line can still read a backup.
+pub const IPHONE_BACKUPS: bool = false;
+
 pub fn is_device(device: &str) -> bool {
     device.starts_with(android::PREFIX) || device.starts_with(iosbackup::PREFIX)
 }
 
-/// Connected Android phones and the iPhone / iPad backups on this computer.
+/// Connected Android phones (and iPhone / iPad backups, when switched on).
 pub fn list(engines: &Engines) -> Vec<Drive> {
     let mut v = Vec::new();
     if let Some(adb) = &engines.adb {
         v.extend(android::list(adb));
     }
-    v.extend(iosbackup::list());
+    if IPHONE_BACKUPS {
+        v.extend(iosbackup::list());
+    }
     v
 }
 
-/// A file picked with "Open…": an iPhone backup if it sits in one.
+/// A file picked by hand: an iPhone backup if it sits in one.
 pub fn picked(path: &Path) -> Option<Drive> {
     iosbackup::backup_dir_of(path).and_then(|d| iosbackup::drive_for(&d).ok())
 }

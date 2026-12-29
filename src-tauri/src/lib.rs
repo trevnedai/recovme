@@ -35,7 +35,7 @@ async fn list_drives() -> Result<Vec<DiskGroup>, String> {
         .map_err(|e| e.to_string())?
 }
 
-/// Android phones (USB debugging) and iPhone / iPad backups on this computer.
+/// Android phones (USB debugging).
 #[tauri::command]
 async fn list_phones(app: AppHandle) -> Result<Vec<Drive>, String> {
     let engines = engines_for(&app);
@@ -80,12 +80,13 @@ async fn pick_image(app: AppHandle) -> Result<Option<Drive>, String> {
     let picked = app
         .dialog()
         .file()
-        .set_title("Choose a disk image, or the Manifest.plist file of an iPhone backup")
+        .set_title("Choose a disk image")
         .blocking_pick_file()
         .and_then(|p| p.into_path().ok());
     match picked {
         Some(p) => match devices::picked(&p) {
-            Some(backup) => Ok(Some(backup)),
+            Some(backup) if devices::IPHONE_BACKUPS => Ok(Some(backup)),
+            Some(_) => Err("This is an iPhone or iPad backup. RecovMe doesn't read those: restore it with Finder, iTunes or Apple Devices.".into()),
             None => drives::image_drive(&p.to_string_lossy()).map(Some),
         },
         None => Ok(None),

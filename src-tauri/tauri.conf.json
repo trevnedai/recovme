@@ -43,7 +43,7 @@
     ],
     "category": "Utility",
     "shortDescription": "Free file and photo recovery",
-    "longDescription": "Finds deleted photos, videos and documents on SD cards, USB sticks, external drives and hard disks, and copies what is still on Android phones and in iPhone backups. Free and open source; your files never leave your computer.",
+    "longDescription": "Finds deleted photos, videos and documents on SD cards, USB sticks, external drives and hard disks, and copies what is still on Android phones. Free and open source; your files never leave your computer.",
     "copyright": "© 2026 Dhan Denvert Asuncion. GPL-3.0-or-later. Uses PhotoRec (CGSecurity), The Sleuth Kit and Android adb.",
     "resources": [
       "resources/engines/**/*"

@@ -50,7 +50,6 @@
   ];
   const PHONES = [
     { id: "adb:demo", label: "Galaxy S23", detail: "Android 14 · USB", device: "adb:demo", kind: "android", isWholeDisk: true, mountPoints: [] },
-    { id: "iosbackup:/x", label: "My iPhone", detail: "iPhone backup · iOS 18.1 · Encrypted", device: "iosbackup:/x", kind: "ios-backup", isWholeDisk: true, encrypted: true, mountPoints: ["/x"] },
   ];
 
   window.RecovDemo = {

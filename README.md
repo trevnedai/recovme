@@ -34,7 +34,7 @@
 
 Bring back deleted and formatted photos, videos, music, recordings, CCTV and dashcam footage
 and documents from SD cards, USB sticks, external drives and hard disks, and copy what still
-survives on Android phones and in iPhone or iPad backups. Free, open source,
+survives on Android phones. Free, open source,
 private (your files never leave your computer) and **read-only** on the drive you scan.
 
 Runs on **macOS 11 or later (Apple silicon)** and **Windows 10/11 (64-bit)**.
@@ -80,7 +80,6 @@ where deleted files really survive, and lists them under **Phones & Tablets**:
 | Device | How | What it brings back |
 |---|---|---|
 | **Android** | USB debugging, through Google's `adb` (bundled) | The system trash (Android 11+ keeps deleted photos and videos 30 days as hidden `.trashed-…` files; names are restored) and unfinished `.pending-…` files, gallery and file manager trash (Samsung Gallery and My Files, restored to their original folder; Xiaomi, Huawei, OPPO, OnePlus, vivo, Files by Google), Telegram's cache of viewed media, WhatsApp (statuses included), Telegram, Viber and other chat media, thumbnail caches (mostly useful before Android 10, which deletes thumbnails with the photo). Optionally a copy of everything in the phone's own folders. Files with no extension are identified by their content. |
-| **iPhone / iPad** | The backups Finder, iTunes or Apple Devices made on this computer, found automatically (or open one from another drive with *Open a Disk Image or Backup…*) | Camera Roll with original names (Recently Deleted and the Hidden album in their own folders, read from the Photos library), previews of iCloud-only photos, messages in Messages → Recently Deleted (iOS 16+) as a text file with their photos, Messages and WhatsApp attachments, voice memos with their titles, Notes, Files and app documents. **Encrypted backups** are opened with their password, which is never saved. |
 
 **What it can't do:** bring back files that are fully deleted from a phone. Nothing can:
 the data no longer exists on the phone. The app says so before the first phone scan.
@@ -113,8 +112,8 @@ reader. If an Android phone has a memory card, scanning the card in a reader fin
 - **Android:** turn on *USB debugging* (Settings → About phone → tap *Build number* 7 times →
   Developer options), connect the phone, and tap *Allow* on the phone. The app's
   *Phone Not Listed?* link shows the steps.
-- **iPhone / iPad:** scan an existing backup *before* making a new one, since a new backup
-  replaces the old one. On macOS, reading backups needs *Full Disk Access* for RecovMe.
+- **iPhone / iPad:** not supported. Apple doesn't let any app search one for deleted files:
+  look in *Recently Deleted* in Photos and Files, or restore an older backup.
 
 ## Building
 

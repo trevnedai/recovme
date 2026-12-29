@@ -240,8 +240,8 @@ body.mac .top { padding-left: 92px; } /* the window's own buttons */
 .chance-head b { font: 600 17px/1.3 var(--head); }
 .chance > p + p { margin-top: 4px; }
 .chance ul { margin-top: 8px; text-align: left; }
-.chance li, .expect-cols li, .next li { position: relative; padding-left: 18px; margin-top: 6px; }
-.chance li::before, .expect-cols li::before, .next li::before { content: ""; position: absolute; left: 2px; top: 0.52em; width: 7px; height: 7px; border-radius: 50%; background: var(--teal); }
+.chance li, .expect-cols li, .next li, #missTips li { position: relative; padding-left: 18px; margin-top: 6px; }
+.chance li::before, .expect-cols li::before, .next li::before, #missTips li::before { content: ""; position: absolute; left: 2px; top: 0.52em; width: 7px; height: 7px; border-radius: 50%; background: var(--teal); }
 .meter { display: inline-flex; align-items: center; gap: 4px; }
 .meter i { width: 7px; height: 7px; border-radius: 50%; background: var(--quiet); transition: background 0.4s; }
 .meter i:nth-child(2) { width: 9px; height: 9px; }
@@ -534,6 +534,94 @@ input:focus-visible + .switch { outline: 2.5px solid var(--teal); outline-offset
 .viewer .nextp { right: 14px; }
 .toast { position: fixed; z-index: 20; left: 50%; bottom: 96px; max-width: 80vw; padding: 13px 20px; border-radius: 16px; background: var(--ink); color: var(--ground); font-size: 14.5px; font-weight: 500; transform: translateX(-50%); animation: toast 0.4s var(--spring); }
 @keyframes toast { from { opacity: 0; transform: translate(-50%, 20px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+/* What came back, on one screen: the result on the left, thanks and our apps on the right. */
+.came, .thanks, .head { display: contents; }
+.done.won { display: grid; grid-template-columns: minmax(0, 1fr) 400px; grid-template-rows: 1fr auto 1fr; align-items: stretch; gap: 0 36px; padding: 6px 32px 18px; text-align: left; }
+.won .came, .won .thanks { grid-row: 2; } /* in the middle, and from the top when it is taller than the window */
+.won .came { display: flex; flex-direction: column; justify-content: space-between; gap: 18px; min-width: 0; max-width: 860px; }
+.won .thanks { display: flex; flex-direction: column; gap: 14px; }
+.won .head { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: 1fr auto auto 1fr; column-gap: 22px; align-items: center; }
+.won .head .stage { grid-row: 1 / 5; }
+.won .head h1 { grid-area: 2 / 2; margin: 0; }
+.won .head #doneSub { grid-area: 3 / 2; }
+.won .head #doneEyebrow { grid-area: 4 / 2; align-self: start; }
+.won .stage { width: auto; height: auto; margin: 0; }
+.won .stage .pct { position: static; display: block; transform: none; font-size: 104px; line-height: 0.92; margin-left: -5px; }
+.won h1 { font-size: 30px; }
+.won .meta { margin-top: 4px; }
+.won #doneNotes:empty { display: none; }
+.won .next { display: none; }
+.won .health { max-width: none; margin: 0; }
+.won .health-bar { max-width: none; margin: 8px 0 0; }
+.won .health .help { margin-top: 8px; }
+.aside-link { font: inherit; color: var(--ink-2); text-decoration: underline; text-decoration-color: var(--quiet); text-underline-offset: 3px; }
+.aside-link:hover { color: var(--ink); text-decoration-color: var(--teal); }
+.won .results { grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); max-width: none; margin: 0; gap: 8px; }
+.won .result { min-height: 58px; padding: 8px 16px 8px 14px; border-radius: 16px; }
+.won .result .ico .ri { width: 28px; height: 28px; }
+.won .result .cnt { font-size: 22px; }
+.won .result .lbl { font-size: 15px; }
+.won .result small { font-size: 12.5px; }
+/* Many kinds of files, or something to say about the scan: closer together, so it still fits. */
+.won.full { align-items: start; }
+.won.full .came { gap: 12px; }
+.won #doneNotes { max-width: none; }
+.won.full .result { min-height: 48px; padding: 5px 12px; gap: 10px; }
+.won.full .result .lbl { font-size: 13.5px; line-height: 1.2; }
+.won.full .result .ico .ri { width: 24px; height: 24px; }
+.won.full .result .cnt { font-size: 17px; }
+.won.full .result small { display: none; }
+.won .note { margin-top: 0; padding: 9px 14px; font-size: 13.5px; line-height: 1.4; }
+.won .note + .note { margin-top: 6px; }
+.won .block { max-width: none; margin: 0; }
+.won .grid { grid-template-columns: repeat(6, 1fr); }
+.won .thumb:nth-child(n + 7) { display: none; }
+.won .finds { grid-template-columns: repeat(3, 1fr); margin-top: 8px; }
+.won .find { min-height: 54px; padding: 7px 12px; }
+.won .find:nth-child(n + 4) { display: none; }
+.won .coffee { flex: 0 1 auto; flex-grow: 1; max-height: 420px; flex-wrap: wrap; align-content: center; gap: 12px 18px; margin: 0; padding: 18px; border-color: rgba(249, 166, 43, 0.42); }
+.won .coffee .qr { width: 148px; height: 148px; }
+.won .coffee h2 { flex: 0 0 100%; margin: 0; font-size: 20px; line-height: 1.2; }
+.won .coffee > div { flex: 1; min-width: 0; }
+.won .coffee p { font-size: 14px; line-height: 1.45; }
+.won .coffee .btn { background: var(--amber); color: var(--on-amber); width: 100%; min-height: 42px; margin-top: 12px; padding: 0 12px; }
+.won .family { margin: 0; padding: 16px 18px 12px; }
+.won .family-trail { padding-top: 62.1%; margin-top: 10px; }
+.won .family-app, .won .family-home { width: 112px; margin: -31px 0 0 -56px; padding-top: 2px; font-size: 13.5px; }
+.won .family-app img, .won .family-home svg { width: 58px; height: 58px; margin-bottom: 7px; border-radius: 15px; }
+.won .family-app small, .won .family-home small { font-size: 12px; line-height: 1.3; }
+.won .family-home { left: 17.03%; top: 66.4%; }
+#missTips .btn { margin-top: 16px; }
+@media (min-width: 1300px) {
+  .done.won { grid-template-columns: minmax(0, 860px) 420px; justify-content: center; gap: 0 48px; }
+  .won .grid { grid-template-columns: repeat(8, 1fr); }
+  .won .thumb:nth-child(-n + 8) { display: block; }
+}
+@media (max-height: 990px) { .won.full .finds { display: none; } }
+@media (min-height: 860px) {
+  .won .thumb:nth-child(-n + 12) { display: block; }
+  .won .find:nth-child(-n + 6) { display: flex; }
+  .won .coffee { gap: 14px 18px; }
+  .won .coffee .qr { width: 196px; height: 196px; margin: 0 auto; }
+  .won .coffee > div { flex: 0 0 100%; text-align: center; }
+  .won .coffee h2 { justify-content: center; }
+}
+@media (min-height: 860px) and (min-width: 1300px) { .won .thumb:nth-child(-n + 16) { display: block; } }
+@media (max-height: 740px) {
+  .won .finds, .won .family .help, .won .family-app small, .won .family-home small { display: none; }
+  .won .came { gap: 12px; }
+  .won .stage .pct { font-size: 84px; }
+  .won .family-app img, .won .family-home svg { width: 48px; height: 48px; margin-bottom: 5px; }
+  .won .family-app, .won .family-home { margin-top: -26px; font-size: 12.5px; }
+  .won .family-trail { padding-top: 60%; margin-top: 8px; }
+  .won .coffee, .won .family { padding: 14px 16px; }
+}
+@media (max-width: 1010px) {
+  .done.won { grid-template-columns: minmax(0, 1fr) 340px; gap: 0 22px; padding: 4px 22px 14px; }
+  .won .coffee .qr { width: 124px; height: 124px; }
+  .won .result small { display: none; }
+}
 
 /* ───────── scrollbars, small windows, calm ───────── */
 ::-webkit-scrollbar { width: 12px; height: 12px; }

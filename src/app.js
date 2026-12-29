@@ -815,6 +815,7 @@
     $("btnStop").classList.toggle("hidden", view !== "scan");
     $("btnOpen").classList.toggle("hidden", view !== "done" || !state.total);
     $("btnAgain").classList.toggle("hidden", view !== "done");
+    $("btnMissing").classList.toggle("hidden", view !== "done" || !state.total);
     if (view === "setup") renderSetup();
     if (view === "scan") {
       const d = state.selected;
@@ -1113,6 +1114,9 @@
       folder: RecovMe never opens a recovered file by itself. */
   function showFinds(files) {
     const KIND = { videos: "Video", audio: "Music & Audio", documents: "Document", archives: "Archive" };
+    // One of every kind first: a small window has room for three.
+    const turn = {}, order = new Map(files.map((f) => [f, (turn[f.category] = (turn[f.category] || 0) + 1)]));
+    files = [...files].sort((a, b) => order.get(a) - order.get(b));
     $("doneFiles").innerHTML = files.map((f, i) => `<button class="tile find" data-form data-i="${i}" title="Show in Folder">
         <span class="ico">${ICON["pic-" + f.category] || ICON.other}</span>
         <span class="lbl">${esc(f.name)}<small>${esc(KIND[f.category] || "File")} · ${fmtBytes(f.size)}</small></span></button>`).join("");
@@ -1180,11 +1184,17 @@
     $("doneWord").textContent = !s.total ? "No Files Found" : s.total === 1 ? "File Recovered" : "Files Recovered";
     $("doneEyebrow").textContent = s.stopped ? "Stopped early. Here is everything found until then." : `Finished in ${fmtDur(s.elapsedSecs)}`;
     const bits = s.total ? [`${fmtBytes(s.totalBytes)} restored from ${label}`] : [`Nothing on ${label} was changed.`];
-    if (s.duplicatesRemoved) bits.push(`${count(s.duplicatesRemoved, "duplicate", "duplicates")} removed`);
-    if (s.smallSetAside) bits.push(`${count(s.smallSetAside, "tiny thumbnail", "tiny thumbnails")} set aside`);
-    if (s.erased) bits.push(`${count(s.erased, "empty file", "empty files")} set aside`);
-    if (s.stillOnDrive) bits.push(`${count(s.stillOnDrive, "file", "files")} still on the drive left out`);
-    if (s.clutter) bits.push(`${count(s.clutter, "system file", "system files")} set aside`);
+    const aside = s.total ? [] : bits;
+    if (s.duplicatesRemoved) aside.push(`${count(s.duplicatesRemoved, "duplicate", "duplicates")} removed`);
+    if (s.smallSetAside) aside.push(`${count(s.smallSetAside, "tiny thumbnail", "tiny thumbnails")} set aside`);
+    if (s.erased) aside.push(`${count(s.erased, "empty file", "empty files")} set aside`);
+    if (s.stillOnDrive) aside.push(`${count(s.stillOnDrive, "file", "files")} still on the drive left out`);
+    if (s.clutter) aside.push(`${count(s.clutter, "system file", "system files")} set aside`);
+    if (s.total && !s.stopped) bits.push($("doneEyebrow").textContent.toLowerCase());
+    $("viewDone").classList.toggle("won", !!s.total);
+    $("doneEyebrow").classList.toggle("hidden", !!s.total && !s.stopped);
+    $("missAside").classList.toggle("hidden", !aside.length || !s.total);
+    $("missAsideText").textContent = aside.join(" · ");
     $("doneSub").textContent = bits.join(" · ");
     $("doneNotes").innerHTML = (s.notes || []).map((n) => `<p class="note">${esc(n)}</p>`).join("");
 
@@ -1198,21 +1208,15 @@
     for (const c of s.categories || []) {
       rows.push({ icon: c.key, tone: c.key, label: c.label, sub: fmtBytes(c.bytes), count: c.count, path: c.path });
     }
-    // The health check sets damaged files aside, each with its reason in "Damaged files.txt".
-    if (s.partlyDamaged) {
-      rows.push({ icon: "damaged", tone: "coral", label: "Partly Damaged", sub: "May open with parts missing", count: s.partlyDamaged, path: s.partlyDamagedPath });
-    }
-    if (s.cantOpen) {
-      rows.push({ icon: "broken", tone: "coral", label: "Can't Be Opened", sub: "Cut off or overwritten", count: s.cantOpen, path: s.cantOpenPath });
-    }
     $("results").innerHTML = rows
       .map((r, i) => `<button class="tile result" data-form data-tone="${esc(r.tone)}" data-i="${i}" title="Open the folder">
           <span class="ico">${ICON["pic-" + r.icon] || ICON[r.icon] || ICON.other}</span>
           <span class="lbl">${esc(r.label)}<small>${esc(r.sub)}</small></span>
           <span class="cnt">${fmtNum(r.count)}</span></button>`)
       .join("");
-    $("results").style.setProperty("--cols", rows.length === 4 ? 2 : Math.min(3, rows.length || 1));
+    $("results").style.setProperty("--cols", rows.length === 4 || rows.length === 2 ? 2 : Math.min(3, rows.length || 1));
     $("results").classList.toggle("hidden", !rows.length);
+    $("viewDone").classList.toggle("full", rows.length > 6 || (s.notes || []).length > 0);
     $("results").querySelectorAll(".result").forEach((el) => (el.onclick = () => openPath(rows[+el.dataset.i].path)));
     $("doneGrid").innerHTML = "";
     const photos = s.samplePhotos || [], files = s.sampleFiles || [];
@@ -1238,7 +1242,7 @@
    */
   const Family = (() => {
     const SITE = "https://www.dcegno.com/";
-    const REST = "Small apps and games that keep your data on your device. A click opens your browser.";
+    const REST = "A click opens your browser.";
     const APPS = [
       ["scantuary", "Scantuary", "iPhone and iPad", "Scan papers. Keep them private.", "scantuary"],
       ["liubo", "Liubo", "iPhone and iPad", "The lost board game of ancient China.", "liubo"],
@@ -1246,29 +1250,34 @@
       ["cantofi", "CantoFi", "Coming soon", "Your own music, lit up.", "cantofi"],
       ["nexpiry", "Nexpiry", "Coming soon", "Every important document, in one safe place.", "apps/nexpiry"],
     ];
-    const W = 980, H = 190, FROM = 12, TO = 806, STEP = 13.2;
-    const wave = (x) => 70 + 17 * Math.sin((x / W) * Math.PI * 4.1);
-    const spot = (i) => 84 + i * 158;
+    // Two rows with a bend: along the top, round, and back to dcegno.com.
+    const W = 364, H = 226, X = [62, 182, 302], TOP = 38, LOW = 150, R = (LOW - TOP) / 2, FROM = 6, END = 112, STEP = 11.5;
+    const ROW = X[2] - FROM, BEND = Math.PI * R, TO = ROW + BEND + X[2] - END;
+    const at = (d) => {
+      if (d <= ROW) return [FROM + d, TOP + 5 * Math.sin(d / 28)];
+      if (d <= ROW + BEND) { const t = (d - ROW) / R; return [X[2] + R * Math.sin(t), TOP + R - R * Math.cos(t)]; }
+      return [X[2] - (d - ROW - BEND), LOW];
+    };
+    const spot = (i) => (i < 3 ? X[i] - FROM : ROW + BEND + X[2] - X[5 - i]);
     let dots = [];
     const light = (upTo) => dots.forEach((d) => d.el.classList.toggle("on", d.x <= upTo));
     const rest = () => {
       $("familyText").textContent = REST;
-      light(W);
+      light(1e4);
     };
     function bind() {
       const box = $("familyTrail"), rows = [];
-      for (let x = FROM; x <= TO; x += STEP) rows.push([x, wave(x), 1.6 + 4 * ((x - FROM) / (TO - FROM))]);
+      for (let d = 0; d <= TO; d += STEP) rows.push([d, ...at(d), 1.4 + 2.7 * (d / TO)]);
       // The head of the arrow.
-      const y = wave(TO);
-      for (let k = 1; k <= 3; k++) rows.push([TO + 14 - k * 11, y - k * 11, 5], [TO + 14 - k * 11, y + k * 11, 5]);
-      rows.push([TO + 14, y, 5.6]);
+      for (let k = 1; k <= 2; k++) rows.push([TO, END - 8 + k * 8, LOW - k * 8, 4.1], [TO, END - 8 + k * 8, LOW + k * 8, 4.1]);
+      rows.push([TO, END - 8, LOW, 4.4]);
       const mix = (t) => `rgb(${[[240, 249], [127, 166], [90, 43]].map(([a, b]) => Math.round(a + (b - a) * t)).join(" ")})`;
-      $("familyDots").innerHTML = rows.map(([x, cy, r]) => `<circle cx="${x.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" style="--c:${mix(x / TO)};--at:${Math.round(x * 1.1)}ms"/>`).join("");
+      $("familyDots").innerHTML = rows.map(([d, x, cy, r]) => `<circle cx="${x.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" style="--c:${mix(d / TO)};--at:${Math.round(d * 1.3)}ms"/>`).join("");
       dots = [...$("familyDots").children].map((el, i) => ({ el, x: rows[i][0] }));
       APPS.forEach(([pic, name, where, line, page], i) => {
         const b = document.createElement("button");
         b.className = "family-app";
-        b.style.cssText = `left:${(spot(i) / W) * 100}%;top:${(wave(spot(i)) / H) * 100}%;--turn:${[-7, 6, -5, 7, -6][i]}deg;--at:${Math.round(spot(i) * 1.1)}ms`;
+        b.style.cssText = `left:${(at(spot(i))[0] / W) * 100}%;top:${(at(spot(i))[1] / H) * 100}%;--turn:${[-7, 6, -5, 7, -6][i]}deg;--at:${Math.round(spot(i) * 1.3)}ms`;
         b.innerHTML = `<img src="apps/${pic}.jpg" alt="" width="68" height="68"/><b>${esc(name)}</b><small>${esc(where)}</small>`;
         b.setAttribute("aria-label", `${name}. ${line} ${where}. Opens your browser.`);
         const point = () => {
@@ -1300,15 +1309,32 @@
     const share = Math.max(0, Math.floor(((checked - bad) / checked) * 100));
     $("healthShare").textContent = `${share}%`;
     $("healthBar").style.width = `${share}%`;
-    $("healthText").textContent = `${fmtNum(checked - bad)} of ${fmtNum(checked)} file${checked === 1 ? "" : "s"}. How many were lost in the first place, no app can know.`;
+    $("healthText").textContent = `${fmtNum(checked - bad)} of ${fmtNum(checked)} checked file${checked === 1 ? "" : "s"}`;
+    for (const [n, word, path] of [[s.partlyDamaged, "partly damaged", s.partlyDamagedPath], [s.cantOpen, "can't be opened", s.cantOpenPath]]) {
+      if (!n) continue;
+      const b = document.createElement("button");
+      b.className = "aside-link";
+      b.textContent = `${fmtNum(n)} ${word}`;
+      b.title = "Open the folder";
+      b.onclick = () => openPath(path);
+      $("healthText").append(" · ", b);
+    }
   }
+
+  $("btnMissing").onclick = () => {
+    const close = openModal($("missModal"), () => {}, $("missClose"));
+    $("missClose").onclick = () => close();
+  };
 
   /** What else can be done, and one button that does it where RecovMe can. */
   function whatNext(s) {
     const d = state.selected, run = state.run || {};
     $("doneNext").classList.toggle("hidden", !d);
     if (!d) return;
-    $("nextTitle").textContent = s.total ? "Still Missing Something?" : "What to Try Next";
+    $("nextTitle").textContent = "What to Try Next";
+    // After a good scan the tips wait behind one button; when nothing came back they are the screen.
+    if (s.total) $("missTips").append($("nextList"), $("btnTryAgain"));
+    else $("doneNext").append($("nextList"), $("btnTryAgain"));
     const tips = [];
     let label = "", again = null;
     if (s.stopped) tips.push("The scan was stopped before it was finished. Let it run to the end to search everything.");
@@ -1341,6 +1367,7 @@
     b.classList.toggle("primary", !s.total);
     b.textContent = label;
     b.onclick = () => {
+      if (closeOpenModal) closeOpenModal(false);
       again();
       remember();
       show("setup");

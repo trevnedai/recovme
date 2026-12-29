@@ -196,10 +196,13 @@
 
       <!-- ───────── 4. What came back ───────── -->
       <section id="viewDone" class="view done hidden" aria-labelledby="doneTitle">
+        <div class="came">
+        <div class="head">
         <div class="stage" id="stageDone"><span class="plain pct" id="donePlain" aria-hidden="true"></span></div>
         <h1 id="doneTitle"><span id="doneTotal" class="for-readers">0</span> <span id="doneWord">Files Recovered</span></h1>
         <p class="meta" id="doneSub"></p>
         <p class="meta" id="doneEyebrow">Finished</p>
+        </div>
         <div id="doneNotes"></div>
         <div class="health hidden" id="doneHealth">
           <p class="health-head"><b id="healthShare"></b> <span>of the checked files open completely</span></p>
@@ -217,12 +220,13 @@
           <ul id="nextList"></ul>
           <button class="btn" id="btnTryAgain"></button>
         </div>
+        </div>
+        <div class="thanks">
         <div class="coffee hidden" id="coffeeNote">
+          <h2><i data-icon="cup"></i> Did RecovMe Help You?</h2>
           <span class="qr"><img src="paypal-qr.png" alt="QR code that opens the PayPal page to buy me a coffee" /></span>
           <div>
-            <h2><i data-icon="cup"></i> Did RecovMe Help You?</h2>
-            <p>RecovMe is free, and stays free. If it brought your files back, you can buy me a coffee. It's completely optional.</p>
-            <p class="help">Scan the code with your phone camera, or open PayPal here.</p>
+            <p>It's free, and stays free. If it brought your files back, you can buy me a coffee. It's completely optional.</p>
             <button class="btn" id="btnCoffee">Buy Me a Coffee</button>
           </div>
         </div>
@@ -230,13 +234,14 @@
         <div class="family hidden" id="family">
           <h2>More From Our Family Studio</h2>
           <div class="family-trail" id="familyTrail">
-            <svg viewBox="0 0 980 190" aria-hidden="true" id="familyDots"></svg>
+            <svg viewBox="0 0 364 226" aria-hidden="true" id="familyDots"></svg>
             <button class="family-home" id="btnDcegno" title="Open dcegno.com in your browser">
               <svg viewBox="-30 -26 248 248" aria-hidden="true"><rect x="-30" y="-26" width="248" height="248" rx="56" fill="#0f0f12"/><rect width="150" height="35" rx="17.5" fill="#9b5cff"/><rect y="53.5" width="188" height="35" rx="17.5" fill="#ff4d8d"/><rect y="107" width="188" height="35" rx="17.5" fill="#ff6a3d"/><rect y="160.5" width="150" height="35" rx="17.5" fill="#ffb13d"/></svg>
               <b>Dcegno.com</b><small>See them all</small>
             </button>
           </div>
           <p class="help" id="familyText"></p>
+        </div>
         </div>
       </section>
     </main>
@@ -254,6 +259,7 @@
     <footer class="bar hidden" id="bar">
       <p class="bar-text" id="barText"></p>
       <div class="bar-actions">
+        <button class="quiet hidden" id="btnMissing"><span>Still Missing Something?</span></button>
         <button class="btn hidden" id="btnAgain">Scan Another Drive</button>
         <button class="btn danger hidden" id="btnStop">Stop</button>
         <button class="btn primary hidden" id="btnOpen" data-tone="amber">Open Recovered Files</button>
@@ -315,6 +321,14 @@
         <button class="btn" id="modalCancel">Cancel</button>
         <button class="btn primary" id="modalOk">Continue</button>
       </div>
+    </div>
+  </div>
+  <div class="modal hidden" id="missModal" role="dialog" aria-modal="true" aria-labelledby="missTitle">
+    <div class="modal-card">
+      <h2 id="missTitle">Still Missing Something?</h2>
+      <div id="missTips"></div>
+      <div id="missAside"><h3>What Was Set Aside</h3><p id="missAsideText"></p></div>
+      <div class="modal-actions"><button class="btn" id="missClose">Close</button></div>
     </div>
   </div>
   <div class="modal hidden" id="coffeeModal" role="dialog" aria-modal="true" aria-labelledby="coffeeTitle">

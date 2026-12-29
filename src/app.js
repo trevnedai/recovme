@@ -1322,7 +1322,7 @@
       if (run.mode === "quick") {
         tips.push("Quick Scan only reads the drive's file table. Smart Scan also searches every block.");
         [label, again] = ["Try Smart Scan", () => ((state.mode = "smart"), markMode("smart"))];
-      } else if (run.wholeArea === false) {
+      } else if (run.wholeArea === false && !(d.isWholeDisk && !d.filesystem && d.kind !== "image")) {
         tips.push("Only free space was searched. Search the whole drive to find the most.");
         [label, again] = ["Search the Whole Drive", () => ($("optWhole").checked = true)];
       }

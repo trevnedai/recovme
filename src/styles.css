@@ -340,6 +340,7 @@ input:focus-visible + .switch { outline: 2.5px solid var(--teal); outline-offset
 .stage-word { position: absolute; left: 0; right: 0; top: 64%; text-align: center; font: 500 15px/1.2 var(--head); color: var(--ink-2); }
 .pct { font: 600 60px/1 var(--head); font-variant-numeric: tabular-nums; }
 .pct.long { font-size: 38px; }
+.dots-on .stage-word { top: calc(50% + 32px); }
 .track { width: 70%; height: 10px; border-radius: 5px; background: var(--panel-2); overflow: hidden; }
 .fill { width: 0; height: 100%; border-radius: 5px; background: var(--amber); transition: width 0.5s linear; }
 .track.indet .fill { width: 34%; animation: seek 1.6s ease-in-out infinite alternate; }

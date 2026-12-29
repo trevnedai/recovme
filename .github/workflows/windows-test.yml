@@ -4,17 +4,18 @@ name: Windows test
 # through its own window: made-up files, virtual drives, no secrets. Builds and
 # publishes nothing. The machine is thrown away afterwards.
 #
-# Runs only when a branch called windows-test/... is pushed.
+# Runs only when this one branch is pushed.
 on:
   push:
-    branches: ["windows-test/**"]
+    branches: ["windows-test/040"]
 
 permissions:
   contents: read
   actions: read # to download the installer another run has built
 
+# Two runs never overlap.
 concurrency:
-  group: windows-test-${{ github.ref }}
+  group: windows-test
   cancel-in-progress: true
 
 env:
@@ -23,6 +24,7 @@ env:
   OLD_FILE: RecovMe_0.3.3_x64-setup.exe
   OLD_SHA256: 5b2d071d448c2ec1c4134c00d90aa317cbbb659a4f65f7b93c2bf490205eea92
   NEW_RUN: "52567594864"
+  NEW_ZIP_SHA256: 82d00adbd3c495a675d5d3e1974b938e57a1207f9ab9903574fe93cbf9a04f8b
   NEW_VERSION: 0.4.0
   NEW_FILE: RecovMe_0.4.0_x64-setup.exe
   NEW_SHA256: 4e8fe3903aea359df74d7dcfbdfece837a7d06c7b1c85b776a1cda2c42fa11cf
@@ -50,27 +52,31 @@ jobs:
           node-version: 22
           package-manager-cache: false
       - name: Get both installers and check them
-        shell: pwsh
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download $env:OLD_TAG -R $env:GITHUB_REPOSITORY -p $env:OLD_FILE -D installers
-          if ($LASTEXITCODE -ne 0) { throw 'The old installer could not be downloaded.' }
-          gh run download $env:NEW_RUN -R $env:GITHUB_REPOSITORY -n RecovMe-Windows -D installers
-          if ($LASTEXITCODE -ne 0) { throw 'The new installer could not be downloaded.' }
-          foreach ($pair in @(@($env:OLD_FILE, $env:OLD_SHA256), @($env:NEW_FILE, $env:NEW_SHA256))) {
-            $got = (Get-FileHash -Algorithm SHA256 (Join-Path installers $pair[0])).Hash.ToLower()
-            if ($got -ne $pair[1]) { throw "$($pair[0]) is not the expected file: $got" }
-            Write-Host "$($pair[0]): $got"
-          }
+          set -euo pipefail
+          mkdir installers && cd installers
+          # The public version, against its own release's list and the sum written above.
+          gh release download "$OLD_TAG" -R "$GITHUB_REPOSITORY" -p "$OLD_FILE" -p SHA256SUMS.txt
+          grep -F "  $OLD_FILE" SHA256SUMS.txt | sha256sum --check --strict -
+          echo "$OLD_SHA256 *$OLD_FILE" | sha256sum --check --strict -
+          # The finished build: the zip as GitHub keeps it, then the installer in it.
+          ID="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$NEW_RUN/artifacts" --jq '.artifacts[] | select(.name == "RecovMe-Windows") | .id')"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ID/zip" > new.zip
+          echo "$NEW_ZIP_SHA256 *new.zip" | sha256sum --check --strict -
+          7z x -y new.zip > /dev/null
+          echo "$NEW_SHA256 *$NEW_FILE" | sha256sum --check --strict -
       # No token and no secret from here on.
       - name: Use RecovMe
         env:
           INSTALL_ARGS: ${{ matrix.install }}
         run: node scripts/windows-test/run.mjs
+      # Pictures of RecovMe's window on this throwaway machine, to be looked at once.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: windows-test-${{ matrix.os }}
           path: windows-test-report
-          retention-days: 14
+          retention-days: 1

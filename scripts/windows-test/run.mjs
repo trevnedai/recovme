@@ -2,7 +2,8 @@
 // through its own window, on virtual drives with made-up files.
 //
 // It formats drives, so it only runs on GitHub's own test machine (see
-// .github/workflows/windows-test.yml). Rows marked "must" stop a release.
+// .github/workflows/windows-test.yml). Rows marked "must" stop a release. Nothing
+// is tried a second time to turn a failed row green.
 import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
@@ -29,8 +30,9 @@ fs.mkdirSync(REPORT, { recursive: true });
 
 // ───────────────────────────────────────────────────────────── the report
 const rows = [];
-async function row(id, must, title, work) {
-  const r = { id, must, title, checks: [], notes: [] };
+/** `how` says what a row went through: only "the app's window" counts as tested for a release. */
+async function row(id, must, title, work, how = "the app's window") {
+  const r = { id, must, title, how, checks: [], notes: [] };
   rows.push(r);
   console.log(`\n── ${id}: ${title}`);
   const say = (mark, words) => console.log(`   ${mark} ${words}`);
@@ -82,8 +84,8 @@ class Drive {
   constructor(letter, label, fs_, mb) {
     Object.assign(this, { letter, label, fs: fs_, mb, file: path.join(TEMP, `${label}.vhd`), root: `${letter}:\\` });
   }
-  #do(what, more = {}) { return script("drives.ps1", { Do: what, File: this.file, Letter: this.letter, ...more }); }
-  make() { this.#do("make", { MB: this.mb, Fs: this.fs, Label: this.label }); return this; }
+  #do(what, more = {}) { return script("drives.ps1", { Do: what, File: this.file, MB: this.mb, Letter: this.letter, ...more }); }
+  make() { this.#do("make", { Fs: this.fs, Label: this.label }); return this; }
   flush() { this.#do("flush"); }
   format() { this.flush(); this.#do("format", { Fs: this.fs, Label: this.label }); }
   savedCopy() { this.flush(); this.#do("saved-copy"); }
@@ -361,7 +363,10 @@ await row("A0", true, "The update from the last public version", async (t) => {
   t.ok(!mine().length, "That adb.exe no longer runs");
   t.ok(!walk(PROGRAM).some((f) => /adb/i.test(f.name)), "No adb file is left in the program folder");
   t.ok(ps(`(Get-Item '${exe()}').VersionInfo.ProductVersion`).startsWith(NEW_VERSION), `The program says ${NEW_VERSION}`);
-});
+  await open();
+  t.ok(await until(() => win.ask("document.querySelectorAll('#drives .drv.vol').length > 0"), { seconds: 60, why: "the drives" }), "It opens and lists the drives");
+  await close();
+}, "the installer, then the app's window");
 
 for (const d of [CARD, STICK, EMPTY, DISK]) d.make();
 
@@ -661,15 +666,15 @@ await close();
 
 // ───────────────────────────────────────────────────────────── the end
 const failed = rows.filter((r) => !r.pass);
-const line = (r) => `| ${r.id} | ${r.must ? "must" : "extra"} | ${r.pass ? "PASS" : "**FAIL**"} | ${r.title} | ${r.checks.filter((c) => c.good).length} of ${r.checks.length} | ${r.seconds} s |`;
+const line = (r) => `| ${r.id} | ${r.must ? "must" : "extra"} | ${r.pass ? "PASS" : "**FAIL**"} | ${r.title} | ${r.how} | ${r.checks.filter((c) => c.good).length} of ${r.checks.length} | ${r.seconds} s |`;
 const cell = (s) => s.replace(/\s+/g, " ").replace(/[<>|]/g, " ");
 const report = [
   `# RecovMe ${NEW_VERSION} on ${os.version()} (${os.release()})`, "",
   `Installed over ${process.env.OLD_TAG} with \`${process.env.INSTALL_ARGS}\`. Used through its own window. Virtual drives and made-up files; no real card or USB stick.`, "",
-  "| Row | | Result | What | Checks | Time |", "|---|---|---|---|---|---|", ...rows.map(line), "",
+  "| Row | | Result | What | How | Checks | Time |", "|---|---|---|---|---|---|---|", ...rows.map(line), "",
   ...rows.flatMap((r) => [`## ${r.id}: ${r.title}`, "", ...r.checks.map((c) => `- ${c.good ? "ok" : "**FAIL**"}: ${cell(c.words)}`), ...r.notes.map((n) => `- note: ${cell(n)}`), ""]),
 ].join("\n");
 fs.writeFileSync(path.join(REPORT, "report.md"), report);
 if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, report);
 console.log(`\n${rows.length - failed.length} of ${rows.length} rows pass${failed.length ? `; not: ${failed.map((r) => r.id).join(", ")}` : ""}`);
-process.exit(failed.some((r) => r.must) ? 1 : 0);
+process.exit(failed.length ? 1 : 0);

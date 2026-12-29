@@ -316,7 +316,7 @@ async function nextButton(t, expected) {
 // ───────────────────────────────────────────────────────────── the files that get lost
 const paint = path.join(TEMP, "photos");
 fs.mkdirSync(paint, { recursive: true });
-script("photos.ps1", { Folder: paint, Count: 14 });
+script("photos.ps1", { Folder: paint, Count: 18 });
 const photo = (n) => fs.readFileSync(path.join(paint, `${n}.jpg`));
 const WHEN = new Date("2026-05-17T10:20:30Z");
 
@@ -709,26 +709,67 @@ await row("A8", false, "RecovMe ended by force during a scan", async (t) => {
 
 await close();
 
-// The search engine by itself, on T: with the five photos A4 deleted: which name
-// for a drive can it open? Only reads the drive. The first name is RecovMe's own.
+// For one run only: the search engine by itself. Which name for a drive can it
+// open, and what does it search on a whole drive? It only reads. A name counts
+// when the photos put there just for this come back, the same to the last byte.
 await row("E1", false, "The names the search engine takes for a drive", async (t) => {
-  const [disk, part] = ps(`Get-Partition -DriveLetter ${EMPTY.letter} | ForEach-Object { "$($_.DiskNumber) $($_.PartitionNumber)" }`).split(" ").map(Number);
-  const sd = `/dev/sd${String.fromCharCode(97 + disk)}`;
-  const names = [`\\\\.\\${EMPTY.letter}:`, `//./${EMPTY.letter}:`, `${sd}${part}`, `\\\\.\\PhysicalDrive${disk}`, sd];
-  const engines = { [NEW_VERSION]: path.join(PROGRAM, "resources", "engines", "photorec"), [process.env.OLD_TAG]: OLD_ENGINE };
+  const FIND = "options,keep_corrupted_file_no,fileopt,everything,disable,jpg,enable,search";
+  const onT = [15, 16].map(photo), onU = [17, 18].map(photo);
+  onT.forEach((p, i) => EMPTY.put(`Names\\t${i}.jpg`, p));
+  onU.forEach((p, i) => DISK.put(`Names\\u${i}.jpg`, p));
+  EMPTY.flush();
+  DISK.flush();
+
+  // A whole drive as a file: two partitions, and a photo in each, between and after them.
+  const inFile = [11, 12, 13, 14].map(photo);
+  const file = Buffer.alloc(96 << 20);
+  [[0x0c, 2048, 32768], [0x07, 40960, 122880]].forEach(([type, first, count], i) => {
+    const at = 446 + 16 * i;
+    file.set([0, 0xfe, 0xff, 0xff, type, 0xfe, 0xff, 0xff], at);
+    file.writeUInt32LE(first, at + 8);
+    file.writeUInt32LE(count, at + 12);
+  });
+  file.set([0x55, 0xaa], 510);
+  [4, 18, 40, 88].forEach((mb, i) => file.set(inFile[i], mb << 20));
+  const image = path.join(TEMP, "whole.img");
+  fs.writeFileSync(image, file);
+
+  const number = (letter) => script("device-number.ps1", { Letter: letter }).split(" ").map(Number);
+  const sd = (disk) => `/dev/sd${String.fromCharCode(97 + disk)}`;
+  const [diskT, partT] = number(EMPTY.letter), [diskU, partU] = number(DISK.letter);
+  t.note(`Windows says: ${EMPTY.letter}: is disk ${diskT} partition ${partT}, ${DISK.letter}: is disk ${diskU} partition ${partU}`);
+  const tries = [
+    ["a disk image", image.replaceAll("\\", "/"), `wholespace,${FIND}`, inFile],
+    ["a disk image, partition_none", image.replaceAll("\\", "/"), `partition_none,wholespace,${FIND}`, inFile],
+  ];
+  for (const [drive, disk, part, photos] of [[EMPTY, diskT, partT, onT], [DISK, diskU, partU, onU]]) {
+    for (const name of [`\\\\.\\${drive.letter}:`, `//./${drive.letter}:`, `${sd(disk)}${part}`]) tries.push([drive.fs, name, `partition_none,wholespace,${FIND}`, photos]);
+    for (const name of [`\\\\.\\PhysicalDrive${disk}`, sd(disk)]) tries.push([`the whole disk of ${drive.letter}:`, name, `partition_none,wholespace,${FIND}`, photos]);
+  }
+  // The machine's own spare drive: opened, not searched ("search" is left out).
+  if (fs.existsSync("D:\\")) {
+    const [disk, part] = number("D");
+    for (const name of ["\\\\.\\D:", `${sd(disk)}${part}`]) tries.push(["the machine's own D:, only opened", name, "partition_none,wholespace", null]);
+  } else t.note("This machine has no D:");
+
+  const engines = { [process.env.OLD_TAG]: OLD_ENGINE, [NEW_VERSION]: path.join(PROGRAM, "resources", "engines", "photorec") };
+  const sums = Object.values(engines).map((d) => walk(d).map((f) => `${f.rel} ${f.sha}`).sort().join());
+  t.note(`${Object.keys(engines).join(" and ")} bring ${sums[0] === sums[1] ? "the same" : "not the same"} search engine (photorec_win.exe ${Object.values(engines).map((d) => sha(fs.readFileSync(path.join(d, "photorec_win.exe"))).slice(0, 16)).join(", ")})`);
   for (const [version, folder] of Object.entries(engines)) {
-    const program = path.join(folder, "photorec_win.exe");
-    t.note(`${version}: photorec_win.exe ${sha(fs.readFileSync(program)).slice(0, 16)}, cygwin1.dll ${sha(fs.readFileSync(path.join(folder, "cygwin1.dll"))).slice(0, 16)}`);
-    for (const [i, name] of names.entries()) {
+    for (const [i, [what, name, words, photos]] of tries.entries()) {
       const work = path.join(TEMP, `engine-${version}-${i}`);
       fs.mkdirSync(work);
-      const r = spawnSync(program, ["/log", "/d", path.join(work, "recup").replaceAll("\\", "/"), "/cmd", name, "freespace,options,keep_corrupted_file_no,fileopt,everything,disable,jpg,enable,search"],
-        { cwd: work, timeout: 60_000, encoding: "utf8", env: { ...process.env, PATH: `${folder};${system("")};${process.env.SystemRoot}` } });
-      const back = walk(work).filter((f) => /\.jpe?g$/i.test(f.name)).length;
+      const r = spawnSync(path.join(folder, "photorec_win.exe"), ["/log", "/d", path.join(work, "recup").replaceAll("\\", "/"), "/cmd", name, words],
+        { cwd: work, timeout: 60_000, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, PATH: `${folder};${path.join(process.env.SystemRoot, "System32")};${process.env.SystemRoot}` } });
+      const back = new Set(walk(work).filter((f) => /\\recup/.test(`\\${f.rel}`) && !/^report\.xml$/.test(f.name)).map((f) => f.sha));
+      let log = "";
+      try { log = fs.readFileSync(path.join(work, "photorec.log"), "utf8"); } catch { /* none was written */ }
+      const size = log.split(/\r?\n/).find((l) => /^Disk .* - /.test(l)) || "no size in its log";
       const why = `${r.stdout}\n${r.stderr}`.split(/[\r\n]+/).find((l) => /unable to|cannot|error|denied/i.test(l)) || "";
-      const words = `${version} with ${name}: ${back} of 5 photos, code ${r.status ?? r.signal} ${why.trim().slice(0, 160)}`;
-      if (i === 0) t.ok(back === 5, words);
-      else t.note(words);
+      const count = photos ? `${photos.filter((p) => back.has(sha(p))).length} of ${photos.length} known photos` : `${back.size} files`;
+      const says = `${version}, ${what}, ${name}: ${count}; ${size.trim().slice(0, 110)}; code ${r.status ?? r.signal}${why ? `; ${why.trim().slice(0, 140)}` : ""}`;
+      if (i === 1) t.ok(inFile.every((p) => back.has(sha(p))), says); // the engine itself works
+      else t.note(says);
     }
   }
 }, "the search engine by itself");

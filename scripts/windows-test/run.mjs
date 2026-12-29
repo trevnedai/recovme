@@ -24,6 +24,7 @@ const PROGRAM = path.join(process.env.ProgramFiles, "RecovMe");
 const HOME = os.homedir(); // where RecovMe saves when nothing else is chosen
 const PORT = 9333;
 const DAMAGED = ["_Partly damaged (may open with parts missing)", "_Cannot be opened"];
+const OLD_ENGINE = path.join(TEMP, "old-engine");
 const { OLD_FILE, NEW_FILE, NEW_VERSION } = process.env;
 fs.mkdirSync(TEMP, { recursive: true });
 fs.mkdirSync(REPORT, { recursive: true });
@@ -385,6 +386,7 @@ await row("A0", true, "The update from the last public version", async (t) => {
   t.ok(old.status === 0 && fs.existsSync(PROGRAM), "The old version is installed");
   const adb = path.join(PROGRAM, "resources", "engines", "adb");
   t.ok(fs.existsSync(path.join(adb, "adb.exe")), "The old version brought adb.exe along");
+  fs.cpSync(path.join(PROGRAM, "resources", "engines", "photorec"), OLD_ENGINE, { recursive: true }); // for E1
   await open();
   const mine = () => running("adb.exe").filter((p) => p.toLowerCase().startsWith(adb.toLowerCase()));
   await until(() => mine().length, { seconds: 60, every: 1000, why: "the old version's adb.exe" });
@@ -706,6 +708,30 @@ await row("A8", false, "RecovMe ended by force during a scan", async (t) => {
 });
 
 await close();
+
+// The search engine by itself, on T: with the five photos A4 deleted: which name
+// for a drive can it open? Only reads the drive. The first name is RecovMe's own.
+await row("E1", false, "The names the search engine takes for a drive", async (t) => {
+  const [disk, part] = ps(`Get-Partition -DriveLetter ${EMPTY.letter} | ForEach-Object { "$($_.DiskNumber) $($_.PartitionNumber)" }`).split(" ").map(Number);
+  const sd = `/dev/sd${String.fromCharCode(97 + disk)}`;
+  const names = [`\\\\.\\${EMPTY.letter}:`, `//./${EMPTY.letter}:`, `${sd}${part}`, `\\\\.\\PhysicalDrive${disk}`, sd];
+  const engines = { [NEW_VERSION]: path.join(PROGRAM, "resources", "engines", "photorec"), [process.env.OLD_TAG]: OLD_ENGINE };
+  for (const [version, folder] of Object.entries(engines)) {
+    const program = path.join(folder, "photorec_win.exe");
+    t.note(`${version}: photorec_win.exe ${sha(fs.readFileSync(program)).slice(0, 16)}, cygwin1.dll ${sha(fs.readFileSync(path.join(folder, "cygwin1.dll"))).slice(0, 16)}`);
+    for (const [i, name] of names.entries()) {
+      const work = path.join(TEMP, `engine-${version}-${i}`);
+      fs.mkdirSync(work);
+      const r = spawnSync(program, ["/log", "/d", path.join(work, "recup").replaceAll("\\", "/"), "/cmd", name, "freespace,options,keep_corrupted_file_no,fileopt,everything,disable,jpg,enable,search"],
+        { cwd: work, timeout: 60_000, encoding: "utf8", env: { ...process.env, PATH: `${folder};${system("")};${process.env.SystemRoot}` } });
+      const back = walk(work).filter((f) => /\.jpe?g$/i.test(f.name)).length;
+      const why = `${r.stdout}\n${r.stderr}`.split(/[\r\n]+/).find((l) => /unable to|cannot|error|denied/i.test(l)) || "";
+      const words = `${version} with ${name}: ${back} of 5 photos, code ${r.status ?? r.signal} ${why.trim().slice(0, 160)}`;
+      if (i === 0) t.ok(back === 5, words);
+      else t.note(words);
+    }
+  }
+}, "the search engine by itself");
 
 // ───────────────────────────────────────────────────────────── the end
 const failed = rows.filter((r) => !r.pass);

@@ -544,6 +544,9 @@ pub fn organize(
     // 1) Quick Scan results keep their real names and folder structure, and so
     // do the files found in old folders.
     let orig_root = session.join(ORIGINAL_NAMES);
+    // Files without a folder are only compared with those that have one, never
+    // with each other: the first of two could be the one with the short name.
+    let mut no_folder: Vec<(PathBuf, u64)> = Vec::new();
     for (src, rel, old) in quick_files {
         done += 1;
         if done % 200 == 0 {
@@ -595,7 +598,11 @@ pub fn organize(
                         }
                         if opts.dedupe {
                             // Deep Scan often finds the same RAW again.
-                            dedupe.add(dest.clone(), pic_size, None);
+                            if orphan {
+                                no_folder.push((dest.clone(), pic_size));
+                            } else {
+                                dedupe.add(dest.clone(), pic_size, None);
+                            }
                         }
                         summary.raw_pictures += 1;
                         summary.original_names += 1;
@@ -619,7 +626,11 @@ pub fn organize(
             }
             if opts.dedupe {
                 // Hashed lazily, only if a Deep Scan file turns up with the same size.
-                dedupe.add(dest.clone(), size, None);
+                if orphan {
+                    no_folder.push((dest.clone(), size));
+                } else {
+                    dedupe.add(dest.clone(), size, None);
+                }
             }
             summary.original_names += 1;
             if old {
@@ -631,6 +642,9 @@ pub fn organize(
                 photos_for_preview.push((size, dest));
             }
         }
+    }
+    for (p, size) in no_folder {
+        dedupe.add(p, size, None);
     }
 
     // 2) Deep Scan results get sorted, renamed and de-duplicated.
@@ -991,6 +1005,23 @@ mod tests {
         assert!(names.join("$OrphanFiles/only here.txt").exists());
         assert!(!names.join("$OrphanFiles/_NOT~3.TXT").exists());
         assert_eq!((s.original_names, s.duplicates_removed, s.clutter), (2, 1, 1));
+        let _ = fs::remove_dir_all(&session);
+    }
+
+    #[test]
+    fn two_copies_without_a_folder_are_both_kept() {
+        let (session, work) = session("twins");
+        put(&work.join("quick/$OrphanFiles/LETTE~3.DOC"), b"dear reader");
+        put(&work.join("quick/$OrphanFiles/letter.docx"), b"dear reader");
+        put(&work.join(NAMES_DIR).join("Lost folder 1/other.txt"), b"something else");
+        put(&work.join("deep/recup.1/f0000001.txt"), b"dear reader"); // left out: it has a name already
+        let o = OrgOptions { check_health: false, ..opts() };
+        let s = organize(&session, &work, &o, &|_, _| {});
+        let names = session.join(ORIGINAL_NAMES);
+        assert!(names.join("$OrphanFiles/letter.docx").exists());
+        assert!(names.join("$OrphanFiles/LETTE~3.DOC").exists());
+        assert!(names.join("Lost folder 1/other.txt").exists());
+        assert_eq!((s.original_names, s.duplicates_removed), (3, 1));
         let _ = fs::remove_dir_all(&session);
     }
 }

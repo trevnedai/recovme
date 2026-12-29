@@ -18,6 +18,10 @@
 - Nothing found? RecovMe says what to try next, and one button does it.
 - RecovMe remembers which files you looked for and which scan you chose.
 - F5, Ctrl+R and the right-click menu can no longer reload the window during a scan.
+- After a format, files keep the full names the old folders have for them
+  (letter.docx, in DCIM/100CANON), instead of a short copy such as LETTE~3.DOC.
+- **All File Types** no longer writes blank files for the empty space on a drive.
+  On an empty card that used to take as much room as the card itself.
 - **Settings:** look, movement (turn the dots off), updates, help and licenses in
   one place. RecovMe also follows the computer's Reduce Motion setting.
 

@@ -915,7 +915,7 @@ To get original names, scan a volume listed under the drive. Deep Scan still sea
                 if damaged == 1 { "" } else { "s" },
             ));
         }
-        if summary.total == 0 && damaged == 0 && !summary.stopped {
+        if summary.total == 0 && damaged == 0 && !summary.stopped && do_deep && !whole_area {
             summary.notes.push(
                 "Nothing was found. If the drive was formatted, try again with “Search the whole drive” turned on."
                     .into(),

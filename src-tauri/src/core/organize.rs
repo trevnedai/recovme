@@ -67,6 +67,18 @@ const MIN_INNER_SIDE: u32 = 640;
 /// Pictures no bigger than this on their longer side are previews, not photos.
 const SMALL_IMAGE_SIDE: u32 = 320;
 
+/// Quick Scan puts files whose folder is gone in "$OrphanFiles".
+fn is_orphan(rel: &Path) -> bool {
+    rel.components().any(|c| c.as_os_str() == "$OrphanFiles")
+}
+
+/// The "._name" files a Mac adds to cards and sticks, told by their content:
+/// a file without its folder may have lost that name (_NOT~3.TXT).
+fn is_apple_double(p: &Path) -> bool {
+    let mut head = [0u8; 8];
+    fs::File::open(p).and_then(|mut f| f.read_exact(&mut head)).is_ok() && head == [0, 5, 0x16, 7, 0, 2, 0, 0]
+}
+
 /// Files the system or an app made for itself, which nobody wants back: Finder
 /// and Explorer settings, thumbnail caches, search indexes. The Trash and the
 /// Recycle Bin are not in this list: what is in them is exactly what was lost.
@@ -456,7 +468,9 @@ pub fn organize(
     let names_dir = work.join(NAMES_DIR);
 
     // Quick Scan's files first, then those found by name in old folders (so a
-    // file both found is kept once, from Quick Scan).
+    // file both found is kept once, from Quick Scan). What Quick Scan found
+    // without its folder comes last: after a format that is everything, often
+    // under a short name (LETTE~3.DOC), and the old folders have the full one.
     let files_in = |dir: &Path, old: bool| -> Vec<(PathBuf, PathBuf, bool)> {
         walkdir::WalkDir::new(dir)
             .sort_by_file_name()
@@ -470,8 +484,12 @@ pub fn organize(
             })
             .collect()
     };
-    let mut quick_files = files_in(&quick_dir, false);
-    quick_files.extend(files_in(&names_dir, true));
+    let (orphans, mut quick_files): (Vec<_>, Vec<_>) =
+        files_in(&quick_dir, false).into_iter().partition(|(_, rel, _)| is_orphan(rel));
+    let named = files_in(&names_dir, true);
+    let any_named = !named.is_empty();
+    quick_files.extend(named);
+    quick_files.extend(orphans);
     let mut deep_files: Vec<PathBuf> = walkdir::WalkDir::new(&deep_dir)
         .sort_by_file_name()
         .into_iter()
@@ -541,7 +559,8 @@ pub fn organize(
             summary.duplicates_removed += 1;
             continue;
         }
-        if old && opts.dedupe && dedupe.is_duplicate(&src, size).0 {
+        let orphan = any_named && is_orphan(&rel);
+        if (old || orphan) && opts.dedupe && dedupe.is_duplicate(&src, size).0 {
             let _ = fs::remove_file(&src);
             summary.duplicates_removed += 1;
             continue;
@@ -553,7 +572,7 @@ pub fn organize(
             }
             continue;
         }
-        if opts.hide_clutter && is_clutter(&rel) {
+        if opts.hide_clutter && (is_clutter(&rel) || (is_orphan(&rel) && is_apple_double(&src))) {
             if move_file(&src, &unique(session.join(CLUTTER_FOLDER).join(&rel))).is_ok() {
                 summary.clutter += 1;
             }
@@ -953,6 +972,25 @@ mod tests {
         assert_eq!(fs::read(names.join("DCIM/100CANON/b.txt")).unwrap(), b"world!");
         assert!(!names.join("Lost folder 1").exists());
         assert_eq!((s.original_names, s.old_names, s.duplicates_removed), (2, 1, 1));
+        let _ = fs::remove_dir_all(&session);
+    }
+
+    #[test]
+    fn after_a_format_the_old_folders_names_win() {
+        let (session, work) = session("orphans");
+        let orphans = work.join("quick/$OrphanFiles");
+        put(&orphans.join("LETTE~3.DOC"), b"dear reader");
+        put(&orphans.join("only here.txt"), b"kept");
+        put(&orphans.join("_NOT~3.TXT"), &[0, 5, 0x16, 7, 0, 2, 0, 0, 1, 2, 3]);
+        put(&work.join(NAMES_DIR).join("Lost folder 1/letter.docx"), b"dear reader");
+        let o = OrgOptions { check_health: false, ..opts() };
+        let s = organize(&session, &work, &o, &|_, _| {});
+        let names = session.join(ORIGINAL_NAMES);
+        assert!(names.join("Lost folder 1/letter.docx").exists());
+        assert!(!names.join("$OrphanFiles/LETTE~3.DOC").exists());
+        assert!(names.join("$OrphanFiles/only here.txt").exists());
+        assert!(!names.join("$OrphanFiles/_NOT~3.TXT").exists());
+        assert_eq!((s.original_names, s.duplicates_removed, s.clutter), (2, 1, 1));
         let _ = fs::remove_dir_all(&session);
     }
 }

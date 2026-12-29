@@ -306,6 +306,11 @@ async function closeFolders() {
 }
 /** The advice under the results, and that its button does what it says. */
 async function nextButton(t, expected) {
+  // After a scan that brought files back, the advice waits behind "Still Missing Something?".
+  if ((await win.shown("#btnMissing")) && !(await win.shown("#missModal"))) {
+    await win.click("#btnMissing");
+    await until(() => win.shown("#missModal"), { why: "the advice" });
+  }
   const words = (await win.shown("#btnTryAgain")) ? await win.text("#btnTryAgain") : "";
   if (expected) t.ok(words === expected, `The button says “${words}”`);
   if (!words) return t.note("No button is shown: everything RecovMe can search was searched");
@@ -539,6 +544,15 @@ await row("A1", true, "A memory card (exFAT) after a format, Smart Scan", async 
 
 await row("B6", true, "The results screen", async (t) => {
   t.ok(await win.shown("#viewDone"), "The results of the card are on the screen");
+  // First in the window as it stands on this machine, then in the size RecovMe opens with.
+  await wait(2200);
+  await picture("B6-0-this-window");
+  const cut = await win.misfits();
+  t.ok(!cut.length, cut.length ? `In this window: ${cut.join("; ")}` : "In this window nothing sticks out or is cut off");
+  await win.send("Emulation.setDeviceMetricsOverride", { width: 1120, height: 780, deviceScaleFactor: 1, mobile: false });
+  const [tall, room] = await win.ask(`[document.querySelector("#viewDone").scrollHeight, document.querySelector("#viewDone").clientHeight]`);
+  t.ok(tall <= room + 1, `The results fit on one screen (${tall} of ${room})`);
+  t.ok(await win.shown("#btnCoffee") && await win.shown("#family"), "The coffee and the apps are beside them");
   const top = async (css, name) => {
     await win.ask(`document.querySelector(${JSON.stringify(css)}).scrollIntoView({ block: "center" })`);
     await wait(2200);
@@ -547,6 +561,8 @@ await row("B6", true, "The results screen", async (t) => {
   await top("#doneTitle", "B6-1-number");
   const bad = await win.misfits();
   t.ok(!bad.length, bad.length ? bad.join("; ") : "Nothing sticks out or is cut off");
+  // A large window shows every file by name; the usual one has room for three.
+  await win.send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
   await top("#donePhotos", "B6-2-files");
   const pictures = () => win.ask(`[document.querySelectorAll("#doneGrid .thumb").length, [...document.querySelectorAll("#doneGrid .thumb img")].filter((i) => i.complete && i.naturalWidth > 0).length]`);
   await until(async () => { const [all, drawn] = await pictures(); return all > 0 && all === drawn; }, { seconds: 10, why: "the photos" }).catch(() => {});
@@ -565,6 +581,7 @@ await row("B6", true, "The results screen", async (t) => {
   await closeFolders();
   await opensFolder(t, "#btnOpen", (f) => f.toLowerCase() === cardResults.normalize("NFC").toLowerCase(), "“Open Recovered Files” opens the results folder");
   await closeFolders();
+  await win.send("Emulation.setDeviceMetricsOverride", { width: 1120, height: 780, deviceScaleFactor: 1, mobile: false });
   await top("#coffeeNote", "B6-3-coffee");
   t.ok(await win.shown("#btnCoffee"), "“Buy Me a Coffee” is there");
   t.ok(await win.ask("document.querySelector('#coffeeNote img').naturalWidth > 0"), "With its code to scan");
@@ -582,11 +599,14 @@ await row("B6", true, "The results screen", async (t) => {
   }
   spawnSync(system("taskkill.exe"), ["/F", "/IM", "msedge.exe"]);
   await win.send("Page.bringToFront");
-  await top("#doneNext", "B6-5-next");
+  await win.click("#btnMissing");
+  await until(() => win.shown("#missModal"), { why: "the advice" });
+  await top("#missTips", "B6-5-next");
   const advice = await win.ask(`[...document.querySelectorAll("#nextList li")].map((x) => x.textContent)`);
-  t.ok((await win.text("#nextTitle")) === "Still Missing Something?" && advice.length > 0, `It gives advice: ${advice.join(" / ")}`);
+  t.ok((await win.text("#missTitle")) === "Still Missing Something?" && advice.length > 0, `It gives advice: ${advice.join(" / ")}`);
   t.ok(advice.some((a) => /Only photos, videos, music, documents and archives were looked for/.test(a)), "The advice fits this scan");
   await nextButton(t, "Look for All File Types");
+  await win.send("Emulation.clearDeviceMetricsOverride");
   t.ok(!win.errors.length, win.errors.length ? `Errors in the window: ${win.errors.slice(0, 3).join(" | ")}` : "No errors in the window");
 });
 

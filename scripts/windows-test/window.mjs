@@ -44,7 +44,8 @@ export class Window {
     };
     await w.send("Runtime.enable");
     await w.send("Page.enable");
-    await until(() => w.ask("document.readyState === 'complete'"), { why: "the page" });
+    // The web view starts with an empty page; only RecovMe's own page counts.
+    await until(() => w.ask("location.hostname === 'tauri.localhost' && document.readyState === 'complete' && !!window.__TAURI__?.event"), { seconds: 40, why: "RecovMe's page" });
     return w;
   }
 

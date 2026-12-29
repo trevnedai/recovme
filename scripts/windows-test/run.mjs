@@ -95,7 +95,8 @@ class Drive {
   savedList() { return this.#do("list-saved"); }
   put(rel, data, when) {
     const p = path.join(this.root, rel);
-    fs.mkdirSync(path.dirname(p), { recursive: true });
+    // Windows refuses to "make" the top folder of a drive, even when it is there.
+    if (path.dirname(p) !== this.root) fs.mkdirSync(path.dirname(p), { recursive: true });
     fs.writeFileSync(p, data);
     if (when) fs.utimesSync(p, when, when);
   }
@@ -150,7 +151,7 @@ async function open() {
     }
   }
   // Everything the scan tells the window is written down too.
-  await win.ask(`(async () => { window.__same = true; window.__news = []; await window.__TAURI__?.event?.listen("scan-event", (e) => window.__news.push(e.payload)); return true; })()`);
+  await win.ask(`(async () => { window.__same = true; window.__news = []; await window.__TAURI__.event.listen("scan-event", (e) => window.__news.push(e.payload)); return true; })()`);
   return win;
 }
 /** The web view lets go of its port a moment after the window has closed. */

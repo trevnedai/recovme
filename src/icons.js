@@ -21,6 +21,20 @@
   const FRAME = "M13.5 19.25H5.75a2 2 0 0 1-2-2V6.75a2 2 0 0 1 2-2h12.5a2 2 0 0 1 2 2v4.75";
   const FRAME_T = [[20.25, 14.2, 0.75], [19.7, 16.8, 1], [17.1, 18.75, 1.3]];
 
+  // Small pictures of files, drawn for RecovMe like the cards in its app icon.
+  const at = (x, y, turn, body) => `<g transform="translate(${x} ${y}) rotate(${turn})">${body}</g>`;
+  const fill = (color, d) => `<path fill="${color}" d="${d}"/>`;
+  const PAPER = "#fbf3e2", CORAL = "#f2694a", AMBER = "#faa62b";
+  const HILLS = fill("#ffcf93", "M3 3h42v32H3Z") + `<circle cx="34" cy="11.5" r="4.6" fill="${CORAL}"/>`
+    + fill("#3e9c86", "M3 26 14 14.5l10 10.5 6-5.5L45 32v3H3Z") + fill("#1f6457", "M3 31c9-6 17-5 25-1.5S41 32 45 29.5V35H3Z");
+  const PHOTO = `<rect width="48" height="38" rx="4" fill="${PAPER}"/>${HILLS}`;
+  const PAPER_PAGE = fill(PAPER, "M4 0h19l11 11v27a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4V4a4 4 0 0 1 4-4Z") + fill("#d8cbb1", "M23 0v8a3 3 0 0 0 3 3h8Z")
+    + fill(CORAL, "M7 15h13v3.2H7Z") + fill("#b8ac94", "M7 22.5h20v2.6H7ZM7 28.5h20v2.6H7ZM7 34.5h12v2.6H7Z");
+  const SONG = `<rect width="40" height="40" rx="9" fill="${CORAL}"/><path fill="none" stroke="${PAPER}" stroke-width="2.8" stroke-linejoin="round" d="M15.4 28V13.2l13.6-3V25"/>`
+    + `<circle cx="12" cy="28.2" r="3.9" fill="${PAPER}"/><circle cx="25.6" cy="25.2" r="3.9" fill="${PAPER}"/>`;
+  const FILM = `<rect width="46" height="36" rx="7" fill="${AMBER}"/><path fill="#0c211d" stroke="#0c211d" stroke-width="2.5" stroke-linejoin="round" d="M19 12v12l10-6Z"/>`;
+  const picture = (body) => `<svg class="pic" viewBox="0 0 168 58" aria-hidden="true" focusable="false">${body}</svg>`;
+
   window.RecovIcons = {
     // ── what can be searched ──
     removable: icon(
@@ -65,6 +79,14 @@
     folders: icon(
       ["M13.25 18.75h-8a1.5 1.5 0 0 1-1.5-1.5v-10.5a1.5 1.5 0 0 1 1.5-1.5h4l2 2.25h7.5a1.5 1.5 0 0 1 1.5 1.5v2.25"].map(line),
       [[20.25, 13.6, 0.75], [19.7, 16.2, 1], [17.1, 18.2, 1.3]]),
+    // ── how it looks for them ──
+    // Every kind of file; a folder with its files still in it; one file found among faded ones.
+    smart: picture(at(3, 11, -7, PAPER_PAGE) + at(118, 13, 6, FILM) + at(81, 9, -3, SONG) + at(33, 13, 3, PHOTO)),
+    quick: picture(fill("#c97c14", "M2 16a4 4 0 0 1 4-4h17l6 6h37a4 4 0 0 1 4 4v14H2Z") + at(9, 7, -5, PHOTO) + at(37, 1, 9, PAPER_PAGE)
+      + fill(AMBER, "M2 30h68a3 3 0 0 1 3 3.4l-2.6 20a4 4 0 0 1-4 3.6H6.6a4 4 0 0 1-4-3.6L0 33.4A3 3 0 0 1 2 30Z") + fill(PAPER, "M11 42h24v3.2H11ZM11 48.5h15v3.2H11Z")),
+    deep: picture(`<g opacity="0.3">${at(2, 10, 0, PAPER_PAGE)}${at(98, 12, 0, SONG)}</g>`
+      + `<path stroke="${AMBER}" stroke-width="7" stroke-linecap="round" d="m84 43 11 11"/><circle cx="66" cy="27" r="25" fill="${PAPER}"/>`
+      + `<clipPath id="lens"><circle cx="66" cy="27" r="21.5"/></clipPath><g clip-path="url(#lens)"><g transform="translate(33 1) scale(1.38)">${HILLS}</g></g>`),
     // ── what came back ──
     saved: icon([line("M12 7.75V12l2.75 1.75"), line("M4.6 13.4a7.6 7.6 0 1 0 2.2-6.8"), line("M4.5 4.5v3.9h3.9")]),
     names: icon(

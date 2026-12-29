@@ -680,28 +680,9 @@
     for (const id of TIDY) if (c.tidy && typeof c.tidy[id] === "boolean") $(id).checked = c.tidy[id];
   }
 
-  /** What a scan type reads, drawn: names in the file table, and what lies in the blocks. */
-  function drawModes() {
-    const rows = 4, cols = 14;
-    document.querySelectorAll("#modes .mode").forEach((m) => {
-      const mode = m.dataset.mode;
-      let out = "", i = 0;
-      for (let x = 0; x < cols; x++)
-        for (let y = 0; y < rows; y++) {
-          const named = x < 4 && mode !== "deep";
-          const deep = mode !== "quick" && (x * 7 + y * 5 + x * y) % 5 !== 0;
-          const kind = named ? "n" : deep && (x >= 4 || mode === "deep") ? "d" : "";
-          out += `<circle class="${kind}" cx="${x * 12 + 6}" cy="${y * 12 + 6}" r="${kind ? 4.1 : 2.5}"/>`;
-        }
-      m.querySelector(".blocks").innerHTML = `<svg viewBox="0 0 ${cols * 12} ${rows * 12}">${out}</svg>`;
-      m.querySelectorAll("circle[class]").forEach((c) => c.style.setProperty("--i", i++));
-    });
-  }
-
   function bindOptions() {
     const TICK = '<svg class="tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m2.5 8.6 3.6 3.6 7.4-8"/></svg>';
     document.querySelectorAll(".kind").forEach((k) => k.insertAdjacentHTML("beforeend", TICK));
-    drawModes();
     recall();
     markMode = radios($("modes"), "mode", (mode) => {
       state.mode = mode;

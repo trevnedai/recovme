@@ -29,14 +29,19 @@ use std::time::{Duration, Instant};
 /// The code and its tests stay; the command line can still read a backup.
 pub const IPHONE_BACKUPS: bool = false;
 
+/// Android phones are switched off too: RecovMe could only copy what was still on
+/// the phone, and people expect a recovery app to bring back what isn't. Google's
+/// adb is no longer in the download; the command line can use an installed one.
+pub const ANDROID_PHONES: bool = false;
+
 pub fn is_device(device: &str) -> bool {
     device.starts_with(android::PREFIX) || device.starts_with(iosbackup::PREFIX)
 }
 
-/// Connected Android phones (and iPhone / iPad backups, when switched on).
+/// Connected Android phones and iPhone / iPad backups, when switched on.
 pub fn list(engines: &Engines) -> Vec<Drive> {
     let mut v = Vec::new();
-    if let Some(adb) = &engines.adb {
+    if let Some(adb) = engines.adb.as_ref().filter(|_| ANDROID_PHONES) {
         v.extend(android::list(adb));
     }
     if IPHONE_BACKUPS {
@@ -161,7 +166,7 @@ pub fn start(opts: ScanOptions, engines: Engines, emit: Emit) -> Result<Job, Str
         let adb = engines
             .adb
             .clone()
-            .ok_or("The Android tools are missing from this copy of the app. Please reinstall it.")?;
+            .ok_or("RecovMe no longer reads Android phones. Look in the Trash of the phone's Gallery or Google Photos app.")?;
         Source::Android { adb, serial: serial.to_string() }
     } else {
         let dir = PathBuf::from(opts.device.trim_start_matches(iosbackup::PREFIX));

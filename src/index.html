@@ -38,13 +38,13 @@
         <p class="lead">Pick the drive they were on. RecovMe only reads it: nothing is ever written to it.</p>
         <p class="stop"><span class="dot3" aria-hidden="true"><i></i><i></i><i></i></span><span><b>Stop using that drive now.</b> Every new file on it can cover what you want back.</span></p>
         <div class="shelf-head">
-          <h2 id="shelfTitle">Drives and Phones</h2>
+          <h2 id="shelfTitle">Drives</h2>
           <button class="quiet" id="btnRefresh"><i data-icon="refresh"></i><span>Refresh</span></button>
         </div>
         <nav id="drives" class="shelf" aria-labelledby="shelfTitle" aria-live="polite"></nav>
         <div class="home-foot">
           <button class="quiet" id="btnImage"><i data-icon="image"></i><span>Open a Disk Image…</span></button>
-          <button class="quiet" id="btnPhoneHelp"><i data-icon="android"></i><span>Phone Not Listed?</span></button>
+          <button class="quiet" id="btnPhoneHelp"><i data-icon="android"></i><span>Lost Files on a Phone?</span></button>
         </div>
       </section>
 
@@ -270,7 +270,7 @@
       <div class="line"><p id="updateState" class="help" role="status"></p><button class="btn" id="btnUpdates">Check Now</button></div>
       <h3>Help</h3>
       <div class="links">
-        <button class="quiet" id="btnPhoneHelp2"><i data-icon="android"></i><span>Recover From a Phone or Tablet</span></button>
+        <button class="quiet" id="btnPhoneHelp2"><i data-icon="android"></i><span>Lost Files on a Phone?</span></button>
         <button class="quiet" id="btnAbout"><i data-icon="documents"></i><span>About &amp; Licenses</span></button>
         <button class="quiet" id="btnOfficial"><i data-icon="lock"></i><span>recovme.app, the Official Site</span></button>
         <button class="quiet" id="btnSupport"><i data-icon="cup"></i><span>Support RecovMe</span></button>
@@ -332,24 +332,22 @@
   </div>
   <div class="modal hidden" id="phoneModal" role="dialog" aria-modal="true" aria-labelledby="phoneTitle">
     <div class="modal-card wide">
-      <h2 id="phoneTitle">Recover From a Phone or Tablet</h2>
-      <p><b>Please read this first.</b> Phones can't be searched block by block like a memory card, so RecovMe can only bring back files that still exist somewhere: in the phone's trash, in thumbnail previews, or in chat apps. Files that are fully deleted from a phone can't be brought back by RecovMe or by any other app.</p>
+      <h2 id="phoneTitle">Lost Files on a Phone?</h2>
+      <p>RecovMe reads drives and memory cards, not phones. A phone can't be searched block by block, and files that are fully deleted from one can't be brought back by any app. But deleted files often wait in one of these places first:</p>
       <h3>Android</h3>
-      <ol>
-        <li>On the phone, open Settings → About phone and tap <b>Build number</b> seven times.</li>
-        <li>Open Settings → Developer options (on some phones under System) and turn on <b>USB debugging</b>.</li>
-        <li>Connect the phone with a USB cable, unlock it, and tap <b>Allow</b> when it asks “Allow USB debugging?”. Then press Refresh.</li>
-      </ol>
-      <p class="windows-only">On Windows, some phones also need their maker's USB driver.</p>
+      <ul>
+        <li>The Trash in the Gallery or Google Photos app, and photos.google.com → Trash.</li>
+        <li>The Trash in the phone's file app, such as Files by Google or Samsung My Files.</li>
+        <li>The chat where the photo or video was sent, in WhatsApp, Telegram or another app.</li>
+      </ul>
       <h3>iPhone and iPad</h3>
-      <p>RecovMe can't recover files from an iPhone or iPad: Apple doesn't let any app search one for deleted files. Look here instead:</p>
       <ul>
         <li>Photos → Recently Deleted, and Files → Recently Deleted (kept about 30 days).</li>
         <li>icloud.com → Photos → Recently Deleted.</li>
         <li>An older backup in iCloud, Finder, iTunes or Apple Devices. Restoring it replaces what is on the device now.</li>
       </ul>
-      <h3>Cameras, Drones, Dashcams and Consoles</h3>
-      <p>Take the memory card out and put it in a card reader. It shows up under Drives and can be searched block by block.</p>
+      <h3>Memory Cards</h3>
+      <p>Does the phone, camera, drone, dashcam or console have a memory card? Take it out and put it in a card reader. It shows up under Drives, and RecovMe can search it block by block.</p>
       <div class="modal-actions">
         <button class="btn primary" id="phoneClose">Got It</button>
       </div>
@@ -361,7 +359,7 @@
       <p id="aboutVersion">RecovMe</p>
       <p>RecovMe is free software: you can share it and change it under the GNU General Public License, version 3 or later, with the additional terms in the notices below. It comes with <b>absolutely no warranty</b>, as far as the law allows.</p>
       <h3>Use It Responsibly</h3>
-      <p>Only scan drives and phones you own or are allowed to access. RecovMe is not a forensic tool: it renames, re-dates and removes duplicate files and keeps no verified image, so its results are not legal evidence.</p>
+      <p>Only scan drives you own or are allowed to access. RecovMe is not a forensic tool: it renames, re-dates and removes duplicate files and keeps no verified image, so its results are not legal evidence.</p>
       <p>If a drive clicks, grinds or isn't detected, stop using it and contact a data recovery lab: every attempt to read it can make things worse.</p>
       <h3>Your Privacy</h3>
       <p>Your files never leave this computer. RecovMe has no account, no ads and no tracking. It goes online only to ask GitHub whether a newer version exists, and to download it when you choose to update. You can turn the check off in Settings. The list of past recoveries (the drive's name, the date, how many files and which folder) and your choices are kept only on this computer, and you can clear the list at any time.</p>

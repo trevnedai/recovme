@@ -14,8 +14,7 @@
 
   const state = {
     groups: [],
-    phones: [], // Android phones (iPhone backups are switched off in devices.rs)
-    phonesAsked: false, // they answer later than the drives
+    phones: [], // phones and backups are switched off in devices.rs: always empty
     selected: null, // Drive
     places: new Set(["trash", "thumbnails", "apps"]),
     categories: new Set(["photos", "videos", "documents"]),
@@ -377,7 +376,6 @@
         if (ask < shownPhones) return;
         shownPhones = ask;
         state.phones = p || [];
-        state.phonesAsked = true;
         refreshSelection();
       });
     }
@@ -445,13 +443,6 @@
       ...state.groups.map((g) => ({ id: g.disk.id, disk: true, html: driveRow(g.disk, false) + g.volumes.map((v) => driveRow(v, true)).join("") })),
       ...state.phones.map((p) => ({ id: p.id, html: driveRow(p, false) })),
     ];
-    // Phones have their own place from the start, so the drives never move aside for them.
-    if (!state.phones.length) {
-      cards.push({ id: "none", html: `<button class="drv none" data-help>
-        <span class="ico">${ICON.android}</span>
-        <span class="txt"><span class="name">${state.phonesAsked ? "No Phone Found" : "Looking for Phones…"}</span><span class="sub">${state.phonesAsked ? "How to connect an Android phone" : "Android, over USB"}</span></span>
-      </button>` });
-    }
     const now = cards.map((c) => c.html).join("");
     if (now === listed) return;
     listed = now;
@@ -481,7 +472,7 @@
     const shelf = $("drives");
     shelf.addEventListener("click", (e) => {
       const row = e.target.closest(".drv");
-      if (row) "help" in row.dataset ? openPhoneHelp() : selectDrive(row.dataset.id);
+      if (row) selectDrive(row.dataset.id);
     });
     let shown = null;
     const over = (e) => {

@@ -61,9 +61,6 @@ them.
   Carrier and contributors — IBM Public License, Common Public License and others (see
   `licenses/` in its engine folder). Source:
   https://github.com/sleuthkit/sleuthkit/releases/tag/sleuthkit-4.15.0
-- **adb** from Android SDK Platform-Tools 37.0.3 © Google — Apache-2.0, from the Android Open
-  Source Project (see `NOTICE.txt` in its engine folder). Source:
-  https://android.googlesource.com/platform/packages/modules/adb
 
 The complete source code of these programs is at the links above. For at least three years after
 each RecovMe release, anyone can also get the complete source code of the versions in that release,

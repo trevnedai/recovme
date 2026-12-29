@@ -29,9 +29,10 @@
   search lets your other programs go first when the processor is busy.
 - The small files a Mac adds to memory cards by itself no longer count as damaged
   photos, so the number of files that open completely is right.
-- **iPhone and iPad backups are no longer offered.** Only a backup made in time has
-  the lost files, so it disappointed more often than it helped. The help now says
-  where to look instead.
+- **Drives and memory cards only.** Android phones and iPhone or iPad backups are no
+  longer offered: RecovMe could only copy what was still there, so it disappointed
+  more often than it helped. *Lost Files on a Phone?* now says where to look instead.
+  Without Google's Android tool, RecovMe is also a much smaller download.
 - **Settings:** look, movement (turn the dots off), updates, help and licenses in
   one place. RecovMe also follows the computer's Reduce Motion setting.
 
@@ -64,7 +65,6 @@
   ddrescue's format lists any part that couldn't be read.
 - Files that can't be sorted are kept in a "_Not sorted" folder, and the end of
   the scan says so.
-- Copies from Android phones say how many files were left out, and why.
 - **About & Licenses** (in Settings): the license, the programs RecovMe uses, and
   how to use it responsibly.
 - Mac: when the advice for a drive mentions Time Machine, a button opens it.

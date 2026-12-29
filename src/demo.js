@@ -48,9 +48,6 @@
         warning: windows ? "Internal SSD: it erases deleted files by itself, so little can be found. Check the Recycle Bin, File History or OneDrive first." : "Mac internal drive: it is encrypted and uses TRIM, so deleted files can't be carved back. Check Trash, Time Machine or iCloud instead." },
       volumes: [] },
   ];
-  const PHONES = [
-    { id: "adb:demo", label: "Galaxy S23", detail: "Android 14 · USB", device: "adb:demo", kind: "android", isWholeDisk: true, mountPoints: [] },
-  ];
 
   window.RecovDemo = {
     version: "0.4.0",
@@ -82,7 +79,7 @@
         case "pick_image": return { id: "image", label: "old-card.img", detail: "32.0 GB · Disk image", size: 32e9, device: "/x/old-card.img", kind: "image", isWholeDisk: true, quickSupported: true, mountPoints: [] };
         case "check_update": await wait(500); return has("update") ? { version: "0.4.1", current: "0.4.0" } : null;
         case "install_update": return new Promise(() => {});
-        case "list_phones": await wait(900); return PHONES;
+        case "list_phones": return [];
         case "list_drives": await wait(120); return DRIVES;
         case "list_saved_copies": return windows ? [{ made: "20 December 2026" }, { made: "13 December 2026" }] : [];
         case "legal_texts": return { notice: "RecovMe\nCopyright © 2026 Dhan Denvert Asuncion\n\n(The notices appear here in the app.)", license: "GNU GENERAL PUBLIC LICENSE\nVersion 3, 29 June 2007\n\n(The full text appears here in the app.)" };

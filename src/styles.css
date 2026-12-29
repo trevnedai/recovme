@@ -216,9 +216,6 @@ body.mac .top { padding-left: 92px; } /* the window's own buttons */
 .drv .name { font-size: 16px; font-weight: 600; }
 .drv .sub { font: 13px/1.4 var(--sans); color: var(--ink-3); }
 .card:not(.disk) .drv .sub { white-space: normal; }
-.drv.none .ico { color: var(--ink-3); }
-.drv.none .ri-t { opacity: 0.4; }
-.drv.none .name { color: var(--ink-2); }
 .drv .flag { display: block; margin-top: 2px; font-size: 13px; font-weight: 600; color: var(--warn); }
 .drv.vol { padding: 7px 10px; }
 .drv.vol .ico { width: 34px; display: flex; justify-content: center; }

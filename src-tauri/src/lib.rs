@@ -35,7 +35,7 @@ async fn list_drives() -> Result<Vec<DiskGroup>, String> {
         .map_err(|e| e.to_string())?
 }
 
-/// Android phones (USB debugging).
+/// Phones and backups, when they are switched on (see devices.rs).
 #[tauri::command]
 async fn list_phones(app: AppHandle) -> Result<Vec<Drive>, String> {
     let engines = engines_for(&app);

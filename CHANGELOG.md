@@ -56,6 +56,12 @@ The biggest update so far. In short:
 
 ### More files, with their real names
 
+- **Fixed: Deep Scan on Windows could not open exFAT and FAT32 drives,** which most
+  memory cards and USB sticks are. The scan then said that it couldn't read the drive,
+  or that Deep Scan had stopped because of a problem. NTFS drives were not affected.
+  If that happened to you, scan the card or stick again.
+- **Fixed: a Deep Scan of a whole drive searched only its first partition** when the
+  drive had several, on Mac and Windows. Now it searches the drive from beginning to end.
 - **Real names from formatted memory cards.** When a memory card or USB stick
   (FAT or exFAT) was formatted, RecovMe now finds the folders left from before
   and brings the files back with their real names and folders, such as

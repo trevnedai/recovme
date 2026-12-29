@@ -615,13 +615,13 @@ await row("A3", true, "An empty card, All File Types, Deep Scan", async (t) => {
   await nextButton(t);
 });
 
-await row("A9", true, "A whole drive with two partitions, Deep Scan", async (t) => {
+await row("A9", true, "A whole drive with two partitions, All File Types, Deep Scan", async (t) => {
   const put = [15, 16, 17].map((n) => ({ rel: `Whole\\In the second partition ${n}.jpg`, sha: sha(photo(n)), data: photo(n) }));
   put.forEach((f) => STICK.put(f.rel, f.data, WHEN));
   STICK.flush();
   put.forEach((f) => fs.rmSync(path.join(STICK.root, f.rel)));
   STICK.flush();
-  const dir = await start({ label: STICK.label, whole: true, kinds: ["photos"], mode: "deep" });
+  const dir = await start({ label: STICK.label, whole: true, kinds: ["everything"], mode: "deep" });
   t.ok(!path.basename(dir).includes(STICK.label), `It scans the whole drive, not the volume (${path.basename(dir)})`);
   const s = await finished();
   await picture("A9-whole-drive");
@@ -687,12 +687,14 @@ await row("A6", true, "Windows' saved copies (NTFS)", async (t) => {
   const s = await finished();
   await picture("A6-results");
   noProblem(t, s);
-  t.ok((await phases()).includes("saved"), "The saved copies were searched");
+  t.note(`The steps that were seen: ${(await phases()).join(", ")}`);
   const back = walk(path.join(dir, "From Windows saved copies"));
   const wanted = before.filter((f) => gone.includes(f.rel));
   t.ok(wanted.length === 2 && wanted.every((f) => back.some((x) => x.rel === f.rel && x.sha === f.sha)), `The deleted files are whole, with names and folders (${back.map((f) => f.rel).join("; ")})`);
   t.ok(!back.some((x) => kept.includes(x.rel) || x.rel === names[2]), "Files that are still there, or only have a new name, are not copied");
   const note = (s.notes || []).find((n) => /Windows had kept/.test(n)) || "";
+  const said = +(note.match(/(\d+) deleted files? came back/) || [])[1];
+  t.ok(said === 2 && back.length === 2, `The saved copies were searched: the end says ${said} files came from them, and the folder holds ${back.length}`);
   t.ok(/\d{4}-\d\d-\d\d \d\d:\d\d/.test(note), `The end names the saved copy and its date: ${note}`);
   t.ok(DISK.savedList() === copies, "RecovMe made, changed and deleted no saved copy");
 });

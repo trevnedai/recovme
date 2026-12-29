@@ -132,7 +132,13 @@ pub fn assess(d: &Drive, env: &Env) -> Option<Chance> {
             "Memory cards and USB sticks keep deleted files until something new is saved over them.",
             &[
                 "Don't take new photos or copy anything onto it until you have your files back.",
-                "After a format, files come back without their names. Keep “Search the whole drive” turned on.",
+                // On Windows, the folders left from before a format still give the
+                // names (FAT and exFAT). A Mac reads them only from a disk image.
+                if env.os == Os::Windows && is_card_format(fs) {
+                    "After a format, RecovMe looks for the old folders and brings back the names it can. Keep “Search the whole drive” turned on."
+                } else {
+                    "After a format, files come back without their names. Keep “Search the whole drive” turned on."
+                },
             ],
         ),
         "external" => {
@@ -223,6 +229,17 @@ mod tests {
         assert_eq!(level(&drive("removable", None, Some("exfat")), Os::Mac, None), "good");
         assert_eq!(level(&drive("external", Some(false), Some("ntfs")), Os::Windows, None), "good");
         assert_eq!(level(&drive("image", None, None), Os::Linux, None), "good");
+    }
+
+    #[test]
+    fn names_after_a_format_are_promised_only_where_they_come_back() {
+        let tip = |os, fs| {
+            assess(&drive("removable", None, Some(fs)), &Env { os, trim_off: None }).unwrap().tips[1].clone()
+        };
+        assert!(tip(Os::Windows, "exFAT").contains("brings back the names"));
+        assert!(tip(Os::Windows, "FAT32").contains("brings back the names"));
+        assert!(tip(Os::Windows, "NTFS").contains("without their names"));
+        assert!(tip(Os::Mac, "exfat").contains("without their names"));
     }
 
     #[test]

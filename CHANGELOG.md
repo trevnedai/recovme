@@ -1,6 +1,17 @@
 # What's New in RecovMe
 
-## 0.4.0 (not released yet)
+## 0.4.0 (December 2026)
+
+The biggest update so far. In short:
+
+- **New look:** every screen is new, with a map of the drive while it is searched.
+- **Real names after a format:** on Windows, and on a Mac for disk images.
+- **Honest results:** how likely a recovery is before the scan, and how many files
+  really open after it.
+- **Drives and memory cards only:** phones and phone backups are no longer offered.
+- **Lighter and smaller:** easier on older computers, and a smaller download.
+
+### The new look
 
 - **A completely new look.** RecovMe is now made of living dots, like the trail in
   its icon. They come together into the drive you point at, and into the arrow that
@@ -38,7 +49,8 @@
 - **Drives and memory cards only.** Android phones and iPhone or iPad backups are no
   longer offered: RecovMe could only copy what was still there, so it disappointed
   more often than it helped. *Lost Files on a Phone?* now says where to look instead.
-  Without Google's Android tool, RecovMe is also a smaller download: about half the size on a Mac.
+  Without Google's Android tool, RecovMe is also a smaller download: 11 MB instead of
+  19 on a Mac, 23 MB instead of 26 on Windows.
 - **Settings:** look, movement (turn the dots off), updates, help and licenses in
   one place. RecovMe also follows the computer's Reduce Motion setting.
 
@@ -77,8 +89,6 @@
 - Security: results folders are private to the account that ran the scan, the
   window can only show pictures from the current results folder, and scans keep
   tighter control of where they write.
-- Command-line tool: `--password-stdin` reads an iPhone backup's password
-  without showing it to other programs.
 - **Chances check.** Before a scan, RecovMe says how likely it is to find
   anything on the drive you picked, why, and what to try first. It also tells
   you when a drive is locked with BitLocker or comes from a NAS.

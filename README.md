@@ -194,7 +194,7 @@ Genuine RecovMe comes only from [recovme.app](https://recovme.app) and this repo
 
 ## Signing the Windows installer
 
-The Windows installer isn't code-signed yet: RecovMe has applied to the [SignPath Foundation](https://signpath.org)'s free program for open-source projects (see the [code signing policy](https://recovme.app/code-signing.html)). Signing switches on by itself once these repository secrets exist:
+The Windows installer isn't code-signed yet (see the [code signing policy](https://recovme.app/code-signing.html)). The build can sign it through [SignPath](https://signpath.org): that switches on by itself once these repository secrets exist:
 
 | Secret | What it is |
 |---|---|

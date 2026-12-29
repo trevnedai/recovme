@@ -1113,11 +1113,11 @@
   /** Videos, music and documents that came back, by name. A click shows the file in its
       folder: RecovMe never opens a recovered file by itself. */
   function showFinds(files) {
-    const KIND = { videos: "Video", audio: "Music & Audio", documents: "Document", archives: "Archive" };
+    const KIND = { videos: "Video", audio: "Audio", documents: "Document", archives: "Archive" };
     // One of every kind first: a small window has room for three.
     const turn = {}, order = new Map(files.map((f) => [f, (turn[f.category] = (turn[f.category] || 0) + 1)]));
     files = [...files].sort((a, b) => order.get(a) - order.get(b));
-    $("doneFiles").innerHTML = files.map((f, i) => `<button class="tile find" data-form data-i="${i}" title="Show in Folder">
+    $("doneFiles").innerHTML = files.map((f, i) => `<button class="tile find" data-form data-i="${i}" title="${esc(f.name)} (Show in Folder)">
         <span class="ico">${ICON["pic-" + f.category] || ICON.other}</span>
         <span class="lbl">${esc(f.name)}<small>${esc(KIND[f.category] || "File")} · ${fmtBytes(f.size)}</small></span></button>`).join("");
     $("doneFiles").querySelectorAll(".find").forEach((el) => (el.onclick = () => {

@@ -575,9 +575,9 @@ input:focus-visible + .switch { outline: 2.5px solid var(--teal); outline-offset
 .won .note { margin-top: 0; padding: 9px 14px; font-size: 13.5px; line-height: 1.4; }
 .won .note + .note { margin-top: 6px; }
 .won .block { max-width: none; margin: 0; }
-.won .grid { grid-template-columns: repeat(6, 1fr); }
+.won .grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .won .thumb:nth-child(n + 7) { display: none; }
-.won .finds { grid-template-columns: repeat(3, 1fr); margin-top: 8px; }
+.won .finds { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 8px; }
 .won .find { min-height: 54px; padding: 7px 12px; }
 .won .find:nth-child(n + 4) { display: none; }
 .won .coffee { flex: 0 1 auto; flex-grow: 1; max-height: 420px; flex-wrap: wrap; align-content: center; gap: 12px 18px; margin: 0; padding: 18px; border-color: rgba(249, 166, 43, 0.42); }
@@ -595,7 +595,7 @@ input:focus-visible + .switch { outline: 2.5px solid var(--teal); outline-offset
 #missTips .btn { margin-top: 16px; }
 @media (min-width: 1300px) {
   .done.won { grid-template-columns: minmax(0, 860px) 420px; justify-content: center; gap: 0 48px; }
-  .won .grid { grid-template-columns: repeat(8, 1fr); }
+  .won .grid { grid-template-columns: repeat(8, minmax(0, 1fr)); }
   .won .thumb:nth-child(-n + 8) { display: block; }
 }
 @media (max-height: 990px) { .won.full .finds { display: none; } }

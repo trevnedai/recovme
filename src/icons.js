@@ -33,6 +33,10 @@
   const SONG = `<rect width="40" height="40" rx="9" fill="${CORAL}"/><path fill="none" stroke="${PAPER}" stroke-width="2.8" stroke-linejoin="round" d="M15.4 28V13.2l13.6-3V25"/>`
     + `<circle cx="12" cy="28.2" r="3.9" fill="${PAPER}"/><circle cx="25.6" cy="25.2" r="3.9" fill="${PAPER}"/>`;
   const FILM = `<rect width="46" height="36" rx="7" fill="${AMBER}"/><path fill="#0c211d" stroke="#0c211d" stroke-width="2.5" stroke-linejoin="round" d="M19 12v12l10-6Z"/>`;
+  const ZIP = `<rect width="36" height="42" rx="7" fill="#3e9c86"/>` + fill("#1f6457", "M13 0h10v24H13Z")
+    + fill(PAPER, "M13 3h5v3h-5ZM18 7h5v3h-5ZM13 11h5v3h-5ZM18 15h5v3h-5Z") + `<rect x="13" y="20" width="10" height="13" rx="3" fill="${PAPER}"/><rect x="16.2" y="26" width="3.6" height="4" rx="1" fill="#1f6457"/>`;
+  const small = (w, h, body) => `<svg class="kind-pic" viewBox="0 0 ${w} ${h}" aria-hidden="true" focusable="false">${body}</svg>`;
+  const mini = (x, y, turn, body) => at(x, y, turn, `<g transform="scale(0.86)">${body}</g>`);
   const picture = (body) => `<svg class="pic" viewBox="0 0 168 58" aria-hidden="true" focusable="false">${body}</svg>`;
 
   window.RecovIcons = {
@@ -81,12 +85,15 @@
       [[20.25, 13.6, 0.75], [19.7, 16.2, 1], [17.1, 18.2, 1.3]]),
     // ── how it looks for them ──
     // Every kind of file; a folder with its files still in it; one file found among faded ones.
-    smart: picture(at(3, 11, -7, PAPER_PAGE) + at(118, 13, 6, FILM) + at(81, 9, -3, SONG) + at(33, 13, 3, PHOTO)),
-    quick: picture(fill("#c97c14", "M2 16a4 4 0 0 1 4-4h17l6 6h37a4 4 0 0 1 4 4v14H2Z") + at(9, 7, -5, PHOTO) + at(37, 1, 9, PAPER_PAGE)
-      + fill(AMBER, "M2 30h68a3 3 0 0 1 3 3.4l-2.6 20a4 4 0 0 1-4 3.6H6.6a4 4 0 0 1-4-3.6L0 33.4A3 3 0 0 1 2 30Z") + fill(PAPER, "M11 42h24v3.2H11ZM11 48.5h15v3.2H11Z")),
-    deep: picture(`<g opacity="0.3">${at(2, 10, 0, PAPER_PAGE)}${at(98, 12, 0, SONG)}</g>`
-      + `<path stroke="${AMBER}" stroke-width="7" stroke-linecap="round" d="m84 43 11 11"/><circle cx="66" cy="27" r="25" fill="${PAPER}"/>`
-      + `<clipPath id="lens"><circle cx="66" cy="27" r="21.5"/></clipPath><g clip-path="url(#lens)"><g transform="translate(33 1) scale(1.38)">${HILLS}</g></g>`),
+    smart: picture(mini(1, 13, -7, PAPER_PAGE) + mini(133, 11, 6, ZIP) + mini(98, 15, 4, FILM) + mini(66, 9, -4, SONG) + mini(25, 15, 3, PHOTO)),
+    quick: picture(fill("#c97c14", "M2 16a4 4 0 0 1 4-4h17l6 6h61a4 4 0 0 1 4 4v14H2Z") + mini(58, 6, 9, SONG) + mini(6, 10, -5, PHOTO) + mini(38, 2, 4, PAPER_PAGE)
+      + fill(AMBER, "M2 30h92a3 3 0 0 1 3 3.4l-2.6 20a4 4 0 0 1-4 3.6H6.6a4 4 0 0 1-4-3.6L0 33.4A3 3 0 0 1 2 30Z") + fill(PAPER, "M11 42h24v3.2H11ZM11 48.5h15v3.2H11Z")),
+    deep: picture(`<g opacity="0.3">${mini(1, 12, 0, PAPER_PAGE)}${mini(93, 14, 0, SONG)}${mini(134, 12, 0, ZIP)}</g>`
+      + `<path stroke="${AMBER}" stroke-width="7" stroke-linecap="round" d="m77 43 11 11"/><circle cx="59" cy="27" r="25" fill="${PAPER}"/>`
+      + `<clipPath id="lens"><circle cx="59" cy="27" r="21.5"/></clipPath><g clip-path="url(#lens)"><g transform="translate(26 1) scale(1.38)">${HILLS}</g></g>`),
+    "pic-photos": small(48, 38, PHOTO), "pic-videos": small(46, 36, FILM), "pic-audio": small(40, 40, SONG),
+    "pic-documents": small(34, 42, PAPER_PAGE), "pic-archives": small(36, 42, ZIP),
+    "pic-everything": small(74, 60, `<g transform="scale(0.7)">${at(0, 3, 0, PHOTO)}${at(58, 1, 0, SONG)}${at(6, 48, 0, PAPER_PAGE)}${at(54, 50, 0, FILM)}</g>`),
     // ── what came back ──
     saved: icon([line("M12 7.75V12l2.75 1.75"), line("M4.6 13.4a7.6 7.6 0 1 0 2.2-6.8"), line("M4.5 4.5v3.9h3.9")]),
     names: icon(

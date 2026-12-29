@@ -136,6 +136,10 @@
           { key: "documents", label: "Documents", count: 33, bytes: 1.2e8, path: "/x/Documents" },
         ],
         samplePhotos: Array.from({ length: 16 }, (_, i) => photo(i)),
+        sampleFiles: [
+          ["videos", "Birthday party.mp4", 1.84e8], ["videos", "First steps.mov", 9.6e7], ["audio", "Voice memo 12.m4a", 4.1e6],
+          ["audio", "Our song.mp3", 7.9e6], ["documents", "Wedding speech.docx", 4.2e4], ["documents", "House contract.pdf", 2.3e6],
+        ].map(([category, name, size]) => ({ category, name, size, path: `/x/${name}` })),
       });
     },
   };

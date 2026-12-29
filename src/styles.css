@@ -181,7 +181,7 @@ body.mac .top { padding-left: 92px; } /* the window's own buttons */
 .stage img.plain { width: auto; height: 100%; margin: 0 auto; }
 .stage .plain > .ri { width: 116px; height: 116px; color: var(--teal); }
 .stage .plain > .ri .ri-l { stroke-width: 1.1; }
-.dots-on .stage .plain { opacity: 0; pointer-events: none; }
+.dots-on .stage:not(#stageDone) .plain { opacity: 0; pointer-events: none; }
 /* The dots make the thing first, then the thing itself is there. */
 .forming { opacity: 0 !important; }
 [data-form] { transition: opacity 0.35s, background 0.25s, box-shadow 0.25s, transform 0.35s var(--spring), border-radius 0.35s var(--spring); }
@@ -370,9 +370,15 @@ input:focus-visible + .switch { outline: 2.5px solid var(--teal); outline-offset
 .scan .live { max-width: 1100px; margin: 20px auto 0; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
 .grid .empty { grid-column: 1 / -1; color: var(--ink-3); font-size: 14.5px; }
+.finds { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; margin-top: 10px; }
+.find { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 9px 14px; }
+.find .lbl { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14.5px; font-weight: 500; }
+.find small { display: block; font: 12.5px/1.4 var(--sans); color: var(--ink-3); }
+.find .kind-pic, .result .kind-pic { opacity: 1; }
 .thumb { position: relative; display: block; overflow: hidden; border-radius: 14px; background: var(--panel-2); transition: transform 0.35s var(--spring), border-radius 0.35s var(--spring); }
 .thumb::before { content: ""; display: block; padding-top: 100%; }
 .thumb img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; }
+.thumb .kind-pic { position: absolute; top: 27%; left: 25%; width: 50%; height: 46%; }
 .thumb:hover { transform: scale(1.05); z-index: 1; }
 .thumb:active { transform: scale(0.96); border-radius: 20px; }
 /* A photo comes back in dots that grow until they touch. */
@@ -387,9 +393,10 @@ input:focus-visible + .switch { outline: 2.5px solid var(--teal); outline-offset
 
 /* 4. Files */
 .done { display: flex; flex-direction: column; align-items: center; text-align: center; }
-.done .stage { flex: none; width: min(560px, 90%); height: clamp(110px, 21vh, 170px); margin-top: 14px; }
-.done .stage .pct { font-size: 110px; }
-.done h1 { margin-top: 10px; font-size: 32px; }
+.done .stage { flex: none; width: min(560px, 90%); height: 104px; margin-top: 26px; }
+.done .stage .pct { font: 600 108px/1 var(--head); letter-spacing: -0.02em; color: var(--amber); animation: rise 0.5s var(--out); }
+.done .stage .pct.none { color: var(--teal); }
+.done h1 { margin-top: 6px; font-size: 32px; }
 .done .meta { margin-top: 6px; max-width: 76ch; }
 .done .meta + .meta { margin-top: 2px; color: var(--ink-3); }
 #doneNotes { width: 100%; max-width: 820px; }
@@ -399,9 +406,10 @@ input:focus-visible + .switch { outline: 2.5px solid var(--teal); outline-offset
 .health { width: 100%; max-width: 620px; margin-top: 20px; }
 .health-head { color: var(--ink-2); font-size: 16px; }
 .health-head b { font: 600 26px/1.2 var(--head); color: var(--teal); }
-.health-dots { display: flex; justify-content: space-between; max-width: 420px; margin: 10px auto 0; }
-.health-dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--coral); }
-.health-dots i.on { background: var(--teal); }
+/* One smooth bar that fills up to the counted share. */
+.health-bar { overflow: hidden; max-width: 420px; height: 10px; margin: 12px auto 0; border-radius: 5px; background: var(--panel-3); }
+.health-bar i { display: block; height: 100%; border-radius: 5px; background: var(--teal); animation: fill-up 0.9s var(--out) 0.15s backwards; }
+@keyframes fill-up { from { width: 0; } }
 .health .help { margin-top: 10px; }
 .next .btn { margin-top: 18px; }
 .results { display: grid; grid-template-columns: repeat(var(--cols, 3), 1fr); gap: 10px; width: 100%; max-width: 980px; margin-top: 24px; }

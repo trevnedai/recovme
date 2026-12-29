@@ -243,8 +243,9 @@
         return Shapes.matrix(text, s * 0.44, s * 0.17, P.cream, -s * 0.03);
       }, { quick: true });
     },
+    // The number of files is written in the app's own font, so it reads at a glance.
     done() {
-      dots.show("hero", $("stageDone"), (w, h, P) => Shapes.matrix(scanNow.text, w * 0.94, h * 0.86, state.total ? P.amber : P.teal), { tilt: true });
+      dots.drop("hero");
     },
   };
   function drawStage(kind) {
@@ -1107,13 +1108,27 @@
       img.alt = "";
       img.decoding = "async";
       img.src = imgSrc(path);
-      img.onerror = () => b.remove();
+      // A photo this screen can't draw shows our picture of a photo.
+      img.onerror = () => (b.innerHTML = ICON["pic-photos"]);
       img.onload = () => grid.querySelector(".empty")?.remove();
       b.appendChild(img);
       b.onclick = () => openViewer(grid, b);
       prepend ? grid.prepend(b) : grid.appendChild(b);
     }
     [...grid.querySelectorAll(".thumb")].slice(max).forEach((x) => x.remove());
+  }
+
+  /** Videos, music and documents that came back, by name. A click shows the file in its
+      folder: RecovMe never opens a recovered file by itself. */
+  function showFinds(files) {
+    const KIND = { videos: "Video", audio: "Music & Audio", documents: "Document", archives: "Archive" };
+    $("doneFiles").innerHTML = files.map((f, i) => `<button class="tile find" data-form data-i="${i}" title="Show in Folder">
+        <span class="ico">${ICON["pic-" + f.category] || ICON.other}</span>
+        <span class="lbl">${esc(f.name)}<small>${esc(KIND[f.category] || "File")} · ${fmtBytes(f.size)}</small></span></button>`).join("");
+    $("doneFiles").querySelectorAll(".find").forEach((el) => (el.onclick = () => {
+      const { path } = files[+el.dataset.i];
+      openPath(path.slice(0, cutAt(path)));
+    }));
   }
 
   // A photo, as large as the window. The arrow keys go to the next one.
@@ -1168,9 +1183,9 @@
     showUpdateBar();
     state.sessionDir = s.sessionDir;
     const label = state.selected ? state.selected.label : "the drive";
-    scanNow.text = dotNum(s.total);
     $("doneTotal").textContent = s.total ? fmtNum(s.total) : "";
     $("donePlain").textContent = fmtNum(s.total);
+    $("donePlain").classList.toggle("none", !s.total);
     $("doneWord").textContent = !s.total ? "No Files Found" : s.total === 1 ? "File Recovered" : "Files Recovered";
     $("doneEyebrow").textContent = s.stopped ? "Stopped early. Here is everything found until then." : `Finished in ${fmtDur(s.elapsedSecs)}`;
     const bits = s.total ? [`${fmtBytes(s.totalBytes)} restored from ${label}`] : [`Nothing on ${label} was changed.`];
@@ -1201,7 +1216,7 @@
     }
     $("results").innerHTML = rows
       .map((r, i) => `<button class="tile result" data-form data-tone="${esc(r.tone)}" data-i="${i}" title="Open the folder">
-          <span class="ico">${ICON[r.icon] || ICON.other}</span>
+          <span class="ico">${ICON["pic-" + r.icon] || ICON[r.icon] || ICON.other}</span>
           <span class="lbl">${esc(r.label)}<small>${esc(r.sub)}</small></span>
           <span class="cnt">${fmtNum(r.count)}</span></button>`)
       .join("");
@@ -1209,8 +1224,11 @@
     $("results").classList.toggle("hidden", !rows.length);
     $("results").querySelectorAll(".result").forEach((el) => (el.onclick = () => openPath(rows[+el.dataset.i].path)));
     $("doneGrid").innerHTML = "";
-    addThumbs($("doneGrid"), s.samplePhotos || [], 24, false);
-    $("donePhotos").classList.toggle("hidden", !(s.samplePhotos || []).length);
+    const photos = s.samplePhotos || [], files = s.sampleFiles || [];
+    addThumbs($("doneGrid"), photos, 24, false);
+    showFinds(files);
+    $("lookTitle").textContent = files.length ? "A Look at Your Files" : "A Look at Your Photos";
+    $("donePhotos").classList.toggle("hidden", !photos.length && !files.length);
     $("coffeeNote").classList.toggle("hidden", !(s.total > 0 && DONATE_URL));
     showHealth(s);
     whatNext(s);
@@ -1227,8 +1245,7 @@
     // Rounded down: 100% is only said when every one of them opens.
     const share = Math.max(0, Math.floor(((checked - bad) / checked) * 100));
     $("healthShare").textContent = `${share}%`;
-    const lit = Math.min(bad ? 24 : 25, Math.max(share ? 1 : 0, Math.round(share / 4)));
-    $("healthDots").innerHTML = Array.from({ length: 25 }, (_, k) => `<i${k < lit ? ' class="on"' : ""}></i>`).join("");
+    $("healthBar").style.width = `${share}%`;
     $("healthText").textContent = `${fmtNum(checked - bad)} of ${fmtNum(checked)} file${checked === 1 ? "" : "s"}. How many were lost in the first place, no app can know.`;
   }
 

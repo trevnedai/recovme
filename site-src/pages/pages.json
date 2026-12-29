@@ -3,7 +3,7 @@
   {
    "id": "about",
    "type": "AboutPage",
-   "updated": "2026-12-17",
+   "updated": "2026-12-29",
    "en": {
     "path": "/about/",
     "short": "About",
@@ -56,7 +56,7 @@
   {
    "id": "privacy",
    "type": "WebPage",
-   "updated": "2026-12-17",
+   "updated": "2026-12-29",
    "en": {
     "path": "/privacy/",
     "short": "Privacy",

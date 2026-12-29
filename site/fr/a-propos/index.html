@@ -15,15 +15,15 @@
 <link rel="alternate" hreflang="de" href="https://recovme.app/de/ueber-recovme/">
 <link rel="alternate" hreflang="fr" href="https://recovme.app/fr/a-propos/">
 <link rel="alternate" hreflang="x-default" href="https://recovme.app/about/">
-<link rel="icon" href="/assets/favicon.png?v=3" sizes="64x64" type="image/png">
-<link rel="icon" href="/assets/icon-192.png?v=3" sizes="192x192" type="image/png">
-<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=3">
+<link rel="icon" href="/assets/favicon.png?v=4" sizes="64x64" type="image/png">
+<link rel="icon" href="/assets/icon-192.png?v=4" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=4">
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#0e3b39">
 <meta property="og:site_name" content="RecovMe">
 <meta property="og:title" content="À propos de RecovMe et de son créateur | RecovMe">
 <meta property="og:description" content="Qui crée RecovMe, comment il récupère les fichiers avec PhotoRec et The Sleuth Kit, et comment vérifier que vous avez l’application officielle.">
-<meta property="og:image" content="https://recovme.app/assets/og.png?v=3">
+<meta property="og:image" content="https://recovme.app/assets/og.png?v=4">
 <meta property="og:url" content="https://recovme.app/fr/a-propos/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">
@@ -39,7 +39,7 @@
    "description": "Qui crée RecovMe, comment il récupère les fichiers avec PhotoRec et The Sleuth Kit, et comment vérifier que vous avez l’application officielle.",
    "url": "https://recovme.app/fr/a-propos/",
    "inLanguage": "fr",
-   "dateModified": "2026-12-17",
+   "dateModified": "2026-12-29",
    "mainEntity": {
     "@id": "https://recovme.app/#maker"
    },
@@ -66,7 +66,7 @@
    "url": "https://recovme.app/",
    "logo": {
     "@type": "ImageObject",
-    "url": "https://recovme.app/assets/icon-512.png?v=3",
+    "url": "https://recovme.app/assets/icon-512.png?v=4",
     "width": 512,
     "height": 512
    },
@@ -84,7 +84,7 @@
 <body>
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="/fr/"><img src="/assets/icon-256.png?v=3" width="36" height="36" alt="">RecovMe</a>
+    <a class="brand" href="/fr/"><img src="/assets/icon-256.png?v=4" width="36" height="36" alt="">RecovMe</a>
     <nav aria-label="Site">
       <a href="/fr/guides/">Guides</a>
       <a href="/fr/#questions">Questions</a>
@@ -100,7 +100,7 @@
     <div class="head">
       <h1>À propos de RecovMe</h1>
       <p class="lede">RecovMe est une application de récupération gratuite et open source, créée par un développeur indépendant et fondée sur deux moteurs open source reconnus.</p>
-      <p class="meta"><span>Mis à jour le 17 décembre 2026</span></p>
+      <p class="meta"><span>Mis à jour le 29 décembre 2026</span></p>
     </div>
     <article>
 <h2>Qui crée RecovMe</h2>
@@ -112,7 +112,6 @@
 <ul>
   <li><a href="https://www.sleuthkit.org" rel="noopener">The Sleuth Kit</a>, de Brian Carrier et ses contributeurs, récupère les fichiers supprimés récemment avec leurs noms et dossiers d’origine, sur les disques FAT, exFAT et NTFS (la plupart des cartes, clés USB et disques Windows). Sur les autres disques, les fichiers reviennent triés par type, avec de nouveaux noms.</li>
   <li><a href="https://www.cgsecurity.org/wiki/PhotoRec" rel="noopener">PhotoRec</a>, de Christophe Grenier (CGSecurity), reconnaît plus de 480 types de fichiers à leur contenu, même après un formatage.</li>
-  <li>Pour les téléphones Android, il utilise adb, l’outil de Google inclus dans Android SDK Platform-Tools ; pour les iPhone et iPad, il lit les sauvegardes sur votre ordinateur.</li>
 </ul>
 <p>RecovMe trie ensuite les résultats, nomme les photos et vidéos d’après leur date de prise de vue et supprime les doublons. Il ne fait que lire le disque que vous analysez et n’y enregistre jamais rien.</p>
 
@@ -120,7 +119,7 @@
 <ul>
   <li><strong>Open source.</strong> Chaque ligne de code est publique sur <a href="https://github.com/trevnedai/recovme" rel="noopener">GitHub</a>, sous licence GPL-3.0-or-later.</li>
   <li><strong>Compilé en public.</strong> Les versions sont compilées par GitHub Actions à partir de ce code source.</li>
-  <li><strong>Signature du code.</strong> L’application Mac est signée et notarisée par Apple. Le programme d’installation Windows n’est pas encore signé ; RecovMe a demandé à rejoindre le programme gratuit de la SignPath Foundation. Voir la <a href="/code-signing.html">politique de signature du code</a> (en anglais).</li>
+  <li><strong>Signature du code.</strong> L’application Mac est signée et notarisée par Apple. Le programme d’installation Windows n’est pas encore signé. Voir la <a href="/code-signing.html">politique de signature du code</a> (en anglais).</li>
   <li><strong>Sommes de contrôle.</strong> Chaque version publie les sommes SHA-256 dans <code>SHA256SUMS.txt</code>, pour que vous puissiez vérifier qu’un téléchargement est bien l’officiel.</li>
   <li><strong>Mises à jour signées.</strong> RecovMe refuse toute mise à jour qui n’est pas signée avec sa propre clé.</li>
   <li><strong>Une seule source officielle.</strong> Téléchargez RecovMe uniquement sur recovme.app ou sur sa <a href="https://github.com/trevnedai/recovme/releases" rel="noopener">page des versions sur GitHub</a>. Le nom et le logo sont protégés pour qu’aucune copie ne puisse se faire passer pour lui (<a href="https://github.com/trevnedai/recovme/blob/main/TRADEMARKS.md" rel="noopener">règles sur le nom et le logo</a>, en anglais).</li>
@@ -130,10 +129,10 @@
 <p>Pour vos questions, rapports de bug et résultats de récupération (bons ou mauvais), écrivez à <a href="mailto:support@dcegno.com">support@dcegno.com</a> ou ouvrez un ticket (issue) sur <a href="https://github.com/trevnedai/recovme/issues" rel="noopener">GitHub</a>. Par l’un ou l’autre, vous pouvez aussi signaler une copie qui se fait passer pour RecovMe. Problèmes de sécurité : voir la <a href="https://github.com/trevnedai/recovme/security/policy" rel="noopener">politique de sécurité</a> (en anglais).</p>
 
 <h2>Crédits</h2>
-<p>PhotoRec © Christophe Grenier, CGSecurity (GPL-2.0-or-later). The Sleuth Kit © Brian Carrier et ses contributeurs. Android Debug Bridge (adb), issu d’Android SDK Platform-Tools © Google (Apache-2.0).</p>
+<p>PhotoRec © Christophe Grenier, CGSecurity (GPL-2.0-or-later). The Sleuth Kit © Brian Carrier et ses contributeurs.</p>
     </article>
 <section class="get-box" id="download" aria-labelledby="download-title">
-  <img src="/assets/icon-256.png?v=3" width="76" height="76" alt="">
+  <img src="/assets/icon-256.png?v=4" width="76" height="76" alt="">
   <div><h2 id="download-title">Téléchargez RecovMe. C’est gratuit.</h2><p>Pas d’essai, pas de limite de taille, rien à payer après l’analyse. Vos fichiers ne quittent jamais votre ordinateur.</p></div>
   <div class="btns">
     <a class="btn btn-amber" data-dl="mac" href="https://github.com/trevnedai/recovme/releases/latest"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9-.7 0-1.8-.8-3-.8-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.3.9-1.3 1.3-2.6 1.3-2.6s-2.5-1-2.5-3.8ZM14.1 5.9c.6-.8 1.1-1.8 1-2.9-.9 0-2.1.6-2.7 1.4-.6.7-1.1 1.8-1 2.8 1 .1 2.1-.5 2.7-1.3Z"/></svg>Télécharger pour Mac</a>

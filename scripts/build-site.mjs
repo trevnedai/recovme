@@ -52,8 +52,8 @@ const L = {
     signing: "Code Signing Policy", source: "Source Code on GitHub", press: "Press",
     hubTitle: "File Recovery Guides | RecovMe",
     hubH1: "File Recovery Guides",
-    hubLede: "Step-by-step help for the most common ways files get lost, with an honest answer about your chances first. Every guide uses RecovMe, which is free with no limits.",
-    hubDesc: "Free step-by-step guides to recover deleted photos, videos and files from SD cards, USB sticks, hard drives, Android phones and iPhone backups on Mac and Windows.",
+    hubLede: "Step-by-step help for the most common ways files get lost, with an honest answer about your chances first. For cards and drives the guides use RecovMe, which is free with no limits.",
+    hubDesc: "Free step-by-step guides to recover deleted photos, videos and files from SD cards, USB sticks and hard drives on Mac and Windows, and where to look on a phone.",
     hubGuides: "Recovery guides", hubCompare: "Free alternatives and comparisons",
     read: "Read the guide", readCompare: "Read the comparison",
   },
@@ -71,8 +71,8 @@ const L = {
     signing: "Firma del codice", source: "Codice sorgente su GitHub", press: "Stampa",
     hubTitle: "Guide al recupero dati gratis | RecovMe",
     hubH1: "Guide al recupero dei file",
-    hubLede: "Aiuto passo passo per i modi più comuni in cui si perdono i file, con prima una risposta onesta sulle probabilità di recupero. Ogni guida usa RecovMe, gratis e senza limiti.",
-    hubDesc: "Guide gratuite passo passo per recuperare foto, video e file cancellati da schede SD, chiavette USB, hard disk, telefoni Android e backup di iPhone su Mac e Windows.",
+    hubLede: "Aiuto passo passo per i modi più comuni in cui si perdono i file, con prima una risposta onesta sulle probabilità di recupero. Per schede e unità le guide usano RecovMe, gratis e senza limiti.",
+    hubDesc: "Guide gratuite passo passo per recuperare foto, video e file cancellati da schede SD, chiavette USB e hard disk su Mac e Windows, e dove cercare su un telefono.",
     hubGuides: "Guide al recupero", hubCompare: "Alternative gratuite e confronti",
     read: "Leggi la guida", readCompare: "Leggi il confronto",
   },
@@ -91,7 +91,7 @@ const L = {
     pageNames: { about: "Acerca de", privacy: "Privacidad", terms: "Condiciones" },
     hubTitle: "Guías gratis de recuperación de archivos | RecovMe",
     hubH1: "Guías de recuperación de archivos",
-    hubLede: "Ayuda paso a paso para las formas más comunes de perder archivos, con una respuesta honesta sobre tus posibilidades primero. Cada guía usa RecovMe, gratis y sin límites.",
+    hubLede: "Ayuda paso a paso para las formas más comunes de perder archivos, con una respuesta honesta sobre tus posibilidades primero. Para tarjetas y discos, las guías usan RecovMe, gratis y sin límites.",
     hubDesc: "Guías gratuitas paso a paso para recuperar fotos, vídeos y archivos borrados de tarjetas SD, memorias USB y discos duros en Mac y Windows.",
     hubGuides: "Guías de recuperación", hubCompare: "Alternativas gratuitas y comparativas",
     read: "Leer la guía", readCompare: "Leer la comparativa",
@@ -111,7 +111,7 @@ const L = {
     pageNames: { about: "Sobre", privacy: "Privacidade", terms: "Termos" },
     hubTitle: "Guias grátis de recuperação de arquivos | RecovMe",
     hubH1: "Guias de recuperação de arquivos",
-    hubLede: "Ajuda passo a passo para as formas mais comuns de perder arquivos, com uma resposta honesta sobre suas chances primeiro. Todos os guias usam o RecovMe, grátis e sem limites.",
+    hubLede: "Ajuda passo a passo para as formas mais comuns de perder arquivos, com uma resposta honesta sobre suas chances primeiro. Para cartões e discos, os guias usam o RecovMe, grátis e sem limites.",
     hubDesc: "Guias gratuitos passo a passo para recuperar fotos, vídeos e arquivos apagados de cartões SD, pen drives e HDs no Mac e no Windows.",
     hubGuides: "Guias de recuperação", hubCompare: "Alternativas gratuitas e comparações",
     read: "Ler o guia", readCompare: "Ler a comparação",
@@ -131,7 +131,7 @@ const L = {
     pageNames: { about: "Über RecovMe", privacy: "Datenschutz", terms: "Nutzungsbedingungen" },
     hubTitle: "Kostenlose Anleitungen zur Datenrettung | RecovMe",
     hubH1: "Anleitungen zur Datenrettung",
-    hubLede: "Schritt-für-Schritt-Hilfe für die häufigsten Arten, Dateien zu verlieren, mit einer ehrlichen Einschätzung deiner Chancen vorweg. Jede Anleitung nutzt RecovMe, kostenlos und ohne Grenzen.",
+    hubLede: "Schritt-für-Schritt-Hilfe für die häufigsten Arten, Dateien zu verlieren, mit einer ehrlichen Einschätzung deiner Chancen vorweg. Für Karten und Laufwerke nutzen die Anleitungen RecovMe, kostenlos und ohne Grenzen.",
     hubDesc: "Kostenlose Schritt-für-Schritt-Anleitungen, um gelöschte Fotos, Videos und Dateien von SD-Karten, USB-Sticks und Festplatten auf Mac und Windows wiederherzustellen.",
     hubGuides: "Anleitungen zur Wiederherstellung", hubCompare: "Kostenlose Alternativen und Vergleiche",
     read: "Anleitung lesen", readCompare: "Vergleich lesen",
@@ -151,7 +151,7 @@ const L = {
     pageNames: { about: "À propos", privacy: "Confidentialité", terms: "Conditions" },
     hubTitle: "Guides gratuits de récupération de fichiers | RecovMe",
     hubH1: "Guides de récupération de fichiers",
-    hubLede: "Une aide pas à pas pour les façons les plus courantes de perdre des fichiers, avec d’abord une réponse honnête sur vos chances. Chaque guide utilise RecovMe, gratuit et sans limite.",
+    hubLede: "Une aide pas à pas pour les façons les plus courantes de perdre des fichiers, avec d’abord une réponse honnête sur vos chances. Pour les cartes et les disques, les guides utilisent RecovMe, gratuit et sans limite.",
     hubDesc: "Guides gratuits pas à pas pour récupérer des photos, vidéos et fichiers supprimés sur cartes SD, clés USB et disques durs, sur Mac et Windows.",
     hubGuides: "Guides de récupération", hubCompare: "Alternatives gratuites et comparatifs",
     read: "Lire le guide", readCompare: "Lire le comparatif",
@@ -185,7 +185,7 @@ const person = {
 };
 const org = {
   "@type": "Organization", "@id": SITE + "/#org", name: "RecovMe", url: SITE + "/",
-  logo: { "@type": "ImageObject", url: SITE + "/assets/icon-512.png?v=3", width: 512, height: 512 },
+  logo: { "@type": "ImageObject", url: SITE + "/assets/icon-512.png?v=4", width: 512, height: 512 },
   sameAs: ["https://github.com/trevnedai/recovme"], founder: { "@id": person["@id"] },
 };
 const app = { "@type": "SoftwareApplication", "@id": SITE + "/#app", name: "RecovMe", url: SITE + "/" };
@@ -206,15 +206,15 @@ function head({ lang, title, desc, canonical, alternates, type, ld }) {
 <meta name="author" content="Dhan Denvert Asuncion">
 <link rel="canonical" href="${canonical}">
 ${alt}
-<link rel="icon" href="/assets/favicon.png?v=3" sizes="64x64" type="image/png">
-<link rel="icon" href="/assets/icon-192.png?v=3" sizes="192x192" type="image/png">
-<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=3">
+<link rel="icon" href="/assets/favicon.png?v=4" sizes="64x64" type="image/png">
+<link rel="icon" href="/assets/icon-192.png?v=4" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=4">
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#0e3b39">
 <meta property="og:site_name" content="RecovMe">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
-<meta property="og:image" content="${SITE}/assets/og.png?v=3">
+<meta property="og:image" content="${SITE}/assets/og.png?v=4">
 <meta property="og:url" content="${canonical}">
 <meta property="og:type" content="${type}">
 <meta property="og:locale" content="${L[lang].locale}">
@@ -240,7 +240,7 @@ function topbar(lang, links, current) {
   const t = L[lang];
   return `<header class="top">
   <div class="wrap">
-    <a class="brand" href="${t.root}"><img src="/assets/icon-256.png?v=3" width="36" height="36" alt="">RecovMe</a>
+    <a class="brand" href="${t.root}"><img src="/assets/icon-256.png?v=4" width="36" height="36" alt="">RecovMe</a>
     <nav aria-label="Site">
       <a href="${t.hub}"${current ? ' aria-current="page"' : ""}>${t.hubName}</a>
       <a href="${t.root}#questions">${t.questions}</a>
@@ -255,7 +255,7 @@ function topbar(lang, links, current) {
 function getBox(lang) {
   const t = L[lang];
   return `<section class="get-box" id="download" aria-labelledby="download-title">
-  <img src="/assets/icon-256.png?v=3" width="76" height="76" alt="">
+  <img src="/assets/icon-256.png?v=4" width="76" height="76" alt="">
   <div><h2 id="download-title">${t.getTitle}</h2><p>${t.getText}</p></div>
   <div class="btns">
     <a class="btn btn-amber" data-dl="mac" href="${RELEASES}">${ICON_MAC}${t.mac}</a>
@@ -310,7 +310,7 @@ for (const g of guides) {
         {
           "@type": "Article", headline: p.h1, description: p.description, inLanguage: lang,
           datePublished: g.published, dateModified: date, author: { "@id": person["@id"] }, publisher: { "@id": org["@id"] },
-          image: SITE + "/assets/og.png?v=3", mainEntityOfPage: canonical, about: app,
+          image: SITE + "/assets/og.png?v=4", mainEntityOfPage: canonical, about: app,
         },
         person, org,
         {
@@ -536,7 +536,7 @@ for (const lang of homeLangs) {
         downloadUrl: RELEASES,
         releaseNotes: "https://github.com/trevnedai/recovme/blob/main/CHANGELOG.md",
         screenshot: ["app-setup.webp", "app-scan.webp", "app-done.webp"].map((f) => `${SITE}/assets/${f}`),
-        image: SITE + "/assets/og.png?v=3",
+        image: SITE + "/assets/og.png?v=4",
         author: { "@id": person["@id"] }, publisher: { "@id": org["@id"] },
         codeRepository: "https://github.com/trevnedai/recovme",
       },
@@ -566,11 +566,11 @@ ${sitemap.map(([loc, lastmod, alts]) => `  <url>
     .map((g) => `- [${g[lang].h1}](${url(lang, g[lang].slug)}): ${strip(g[lang].card)}`).join("\n");
   write(out("llms.txt"), `# RecovMe
 
-> RecovMe is a free, open-source (GPL-3.0-or-later) file and photo recovery app for Mac (Apple silicon, macOS 11 or later) and Windows 10/11. It recovers deleted and formatted photos, videos, music, recordings, CCTV and dashcam footage and documents from SD cards, USB sticks, external drives and PC hard drives, and copies what still survives on Android phones and in iPhone or iPad backups. It has no trial, no size limit and no paywall after the scan, needs no account, and your files never leave the computer.
+> RecovMe is a free, open-source (GPL-3.0-or-later) file and photo recovery app for Mac (Apple silicon, macOS 11 or later) and Windows 10/11. It recovers deleted and formatted photos, videos, music, recordings, CCTV and dashcam footage and documents from SD cards, USB sticks, external drives and PC hard drives. It has no trial, no size limit and no paywall after the scan, needs no account, and your files never leave the computer.
 
 Made by Dhan Denvert Asuncion. It runs two open-source recovery engines in one scan: The Sleuth Kit (recently deleted files with their original names, on FAT, exFAT and NTFS drives) and PhotoRec (480+ file types found by content, even after a format), then sorts the results by type, names photos and videos by the date they were taken and removes duplicates. It only reads the drive it scans and refuses to save onto it.
 
-Honest limits: once TRIM has run, files deleted from internal SSDs are usually gone for any app, and so are files deleted from an Apple silicon Mac's internal drive (encrypted, wiped by the Mac); on phones only copies that still exist (trash folders, chat apps, previews, backups) can come back; Intel Macs are not supported.
+Honest limits: once TRIM has run, files deleted from internal SSDs are usually gone for any app, and so are files deleted from an Apple silicon Mac's internal drive (encrypted, wiped by the Mac); RecovMe doesn't read phones or phone backups, only their memory cards in a card reader; Intel Macs are not supported.
 
 ## Download
 

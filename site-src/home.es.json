@@ -74,8 +74,8 @@
    ">Recupera tus archivos. Gratis.</h1>"
   ],
   [
-   "RecovMe brings back deleted and formatted files from SD cards, USB sticks, dashcam and CCTV cards and hard drives, and copies what is left on Android phones and in iPhone backups. It is free and open source, and you never pay to save what it finds.",
-   "RecovMe recupera archivos borrados y formateados de tarjetas SD, memorias USB, tarjetas de dashcams y cámaras de vigilancia y discos duros, y copia lo que queda en móviles Android y en copias de seguridad de iPhone. Es gratis y de código abierto, y nunca pagas por guardar lo que encuentra."
+   "RecovMe brings back deleted and formatted files from SD cards, USB sticks, dashcam and CCTV cards and hard drives. It is free and open source, and you never pay to save what it finds.",
+   "RecovMe recupera archivos borrados y formateados de tarjetas SD, memorias USB, tarjetas de dashcams y cámaras de vigilancia y discos duros. Es gratis y de código abierto, y nunca pagas por guardar lo que encuentra."
   ],
   [
    "aria-label=\"What it recovers\"",
@@ -458,8 +458,8 @@
    "<h3>Mira cómo busca</h3><p>Primero los nombres originales, luego una búsqueda profunda en cada bloque. Las fotos aparecen en cuanto se encuentran. Para cuando quieras y conserva lo encontrado.</p>"
   ],
   [
-   "alt=\"Results: 412 files recovered, 58 with original names, 287 photos, 21 videos, 46 documents.\"",
-   "alt=\"Resultados: 412 archivos recuperados, 58 con su nombre original, 287 fotos, 21 vídeos, 46 documentos.\""
+   "alt=\"Results: 412 files recovered, 58 with original names, 287 photos, 21 videos, 33 documents.\"",
+   "alt=\"Resultados: 412 archivos recuperados, 58 con su nombre original, 287 fotos, 21 vídeos, 33 documentos.\""
   ],
   [
    "<h3>Open Your Files</h3><p>Everything is sorted by type, with a button to open each folder and a short report of what was found.</p>",
@@ -534,8 +534,8 @@
    "<h3>Difícil para cualquier app</h3><p>Los SSD de los portátiles borran los archivos eliminados por sí solos en minutos. Todos los Mac con Apple silicon además cifran su disco. Prueba primero la Papelera, Time Machine u OneDrive.</p>"
   ],
   [
-   "<h3>Phones: What Survives</h3><p>Phones can't be searched block by block. RecovMe copies what still survives: trash folders, chat apps and previews on Android, and iPhone or iPad backups on your computer.</p>",
-   "<h3>Móviles: lo que sobrevive</h3><p>En los móviles no se puede buscar bloque a bloque. RecovMe copia lo que aún sobrevive: papeleras, apps de chat y miniaturas en Android, y copias de seguridad de iPhone o iPad en tu ordenador.</p>"
+   "<h3>Phones: Look on the Phone</h3><p>No app can search a phone's memory block by block, so RecovMe doesn't read phones. Deleted photos often wait in the phone's own trash. A phone's memory card can be scanned in a card reader.</p>",
+   "<h3>Móviles: mira en el móvil</h3><p>Ninguna app puede examinar la memoria de un móvil bloque a bloque, así que RecovMe no lee móviles. Las fotos borradas suelen esperar en la papelera del propio móvil. Su tarjeta de memoria sí se puede escanear en un lector.</p>"
   ],
   [
    ">Step-by-Step Guides</h2>",
@@ -622,8 +622,8 @@
    "<summary>¿Es seguro instalarlo?</summary>"
   ],
   [
-   "The Mac app is signed with an Apple Developer ID and checked by Apple (notarized); macOS asks once to confirm you want to open it. The Windows installer isn't code-signed yet; RecovMe has applied to the SignPath Foundation's free program. Until then, Windows may show a blue SmartScreen window: choose More info and then Run anyway. The full source code is public on GitHub. See the <a href=\"code-signing.html\">code signing policy</a>.",
-   "La app de Mac está firmada con un Apple Developer ID y verificada por Apple (notarizada); macOS te pide una vez que confirmes que quieres abrirla. El instalador de Windows todavía no tiene firma de código; RecovMe ha solicitado entrar en el programa gratuito de la SignPath Foundation. Mientras tanto, Windows puede mostrar una ventana azul de SmartScreen: elige Más información y luego Ejecutar de todas formas. Todo el código fuente es público en GitHub. Consulta la <a href=\"code-signing.html\">política de firma de código</a> (en inglés)."
+   "The Mac app is signed with an Apple Developer ID and checked by Apple (notarized); macOS asks once to confirm you want to open it. The Windows installer isn't code-signed yet, so Windows may show a blue SmartScreen window: choose More info and then Run anyway. The full source code is public on GitHub. See the <a href=\"code-signing.html\">code signing policy</a>.",
+   "La app de Mac está firmada con un Apple Developer ID y verificada por Apple (notarizada); macOS te pide una vez que confirmes que quieres abrirla. El instalador de Windows todavía no tiene firma de código, así que Windows puede mostrar una ventana azul de SmartScreen: elige Más información y luego Ejecutar de todas formas. Todo el código fuente es público en GitHub. Consulta la <a href=\"code-signing.html\">política de firma de código</a> (en inglés)."
   ],
   [
    "<summary>The card was formatted. Is it too late?</summary>",
@@ -682,20 +682,20 @@
    ">Informar de un problema</a>"
   ],
   [
-   "<p class=\"credits\">© 2026 Dhan Denvert Asuncion. Free and open source under GPL-3.0-or-later. Recovery engines: <a href=\"https://www.cgsecurity.org/wiki/PhotoRec\" target=\"_blank\" rel=\"noopener\">PhotoRec</a> by CGSecurity and <a href=\"https://www.sleuthkit.org\" target=\"_blank\" rel=\"noopener\">The Sleuth Kit</a>, plus <a href=\"https://developer.android.com/tools/releases/platform-tools\" target=\"_blank\" rel=\"noopener\">adb</a> (Android SDK Platform-Tools, Apache-2.0) for Android phones.</p>",
-   "<p class=\"credits\">© 2026 Dhan Denvert Asuncion. Gratis y de código abierto con licencia GPL-3.0-or-later. Motores de recuperación: <a href=\"https://www.cgsecurity.org/wiki/PhotoRec\" target=\"_blank\" rel=\"noopener\">PhotoRec</a> de CGSecurity y <a href=\"https://www.sleuthkit.org\" target=\"_blank\" rel=\"noopener\">The Sleuth Kit</a>, además de <a href=\"https://developer.android.com/tools/releases/platform-tools\" target=\"_blank\" rel=\"noopener\">adb</a> (Android SDK Platform-Tools, Apache-2.0) para los móviles Android.</p>"
+   "<p class=\"credits\">© 2026 Dhan Denvert Asuncion. Free and open source under GPL-3.0-or-later. Recovery engines: <a href=\"https://www.cgsecurity.org/wiki/PhotoRec\" target=\"_blank\" rel=\"noopener\">PhotoRec</a> by CGSecurity and <a href=\"https://www.sleuthkit.org\" target=\"_blank\" rel=\"noopener\">The Sleuth Kit</a>.</p>",
+   "<p class=\"credits\">© 2026 Dhan Denvert Asuncion. Gratis y de código abierto con licencia GPL-3.0-or-later. Motores de recuperación: <a href=\"https://www.cgsecurity.org/wiki/PhotoRec\" target=\"_blank\" rel=\"noopener\">PhotoRec</a> de CGSecurity y <a href=\"https://www.sleuthkit.org\" target=\"_blank\" rel=\"noopener\">The Sleuth Kit</a>.</p>"
   ],
   [
    "<p><a href=\"/guides/\">Guides</a> · <a href=\"/it/\" hreflang=\"it\" lang=\"it\">Italiano</a> · <a href=\"/about/\">About</a> · <a href=\"/privacy/\">Privacy</a> · <a href=\"/terms/\">Terms</a> · <a href=\"/press/\">Press</a> · <a href=\"code-signing.html\">Code Signing Policy</a>",
    "<p><a href=\"/es/guias/\">Guías</a> · <a href=\"/es/acerca-de/\">Acerca de</a> · <a href=\"/es/privacidad/\">Privacidad</a> · <a href=\"/es/condiciones/\">Condiciones</a> · <a href=\"/press/\">Prensa</a> · <a href=\"code-signing.html\">Política de firma de código</a>"
   ],
   [
-   "<a href=\"/guides/recover-deleted-photos-android/\"><h3>Deleted Photos on Android</h3><p>Trash folders, chat apps and previews often still hold them. No root needed.</p><span class=\"go\">Read the guide →</span></a>",
-   "<a href=\"/es/guias/recuperar-fotos-borradas-android/\"><h3>Fotos borradas en Android</h3><p>Las papeleras, las apps de chat y las miniaturas a menudo aún las guardan. Sin root.</p><span class=\"go\">Leer la guía →</span></a>"
+   "<a href=\"/guides/recover-deleted-photos-android/\"><h3>Deleted Photos on Android</h3><p>Where to look on the phone, and what its memory card can still give back.</p><span class=\"go\">Read the guide →</span></a>",
+   "<a href=\"/es/guias/recuperar-fotos-borradas-android/\"><h3>Fotos borradas en Android</h3><p>Dónde mirar en el móvil, y lo que aún puede devolver su tarjeta de memoria.</p><span class=\"go\">Leer la guía →</span></a>"
   ],
   [
-   "<a href=\"/guides/recover-photos-iphone-backup/\"><h3>iPhone Photos From a Backup</h3><p>A Finder or iTunes backup from before the deletion still has them.</p><span class=\"go\">Read the guide →</span></a>",
-   "<a href=\"/es/guias/recuperar-fotos-copia-seguridad-iphone/\"><h3>Fotos de iPhone desde una copia de seguridad</h3><p>Una copia de Finder o iTunes de antes del borrado todavía las tiene.</p><span class=\"go\">Leer la guía →</span></a>"
+   "<a href=\"/guides/recover-photos-iphone-backup/\"><h3>Deleted Photos on an iPhone</h3><p>Recently Deleted, iCloud and computer backups, and what no app can do.</p><span class=\"go\">Read the guide →</span></a>",
+   "<a href=\"/es/guias/recuperar-fotos-copia-seguridad-iphone/\"><h3>Fotos borradas en un iPhone</h3><p>Eliminado, iCloud y las copias en el ordenador, y lo que ninguna app puede hacer.</p><span class=\"go\">Leer la guía →</span></a>"
   ],
   [
    "<a href=\"/guides/best-free-data-recovery-software/\"><h3>Free Recovery Software Compared</h3><p>Every app’s free limit, checked on its maker’s site: from 100 MB to no limit at all.</p><span class=\"go\">Read the comparison →</span></a>",
@@ -706,12 +706,20 @@
    "<summary>¿Puede recuperar fotos de mi móvil?</summary>"
   ],
   [
-   "Partly. Phones can't be searched block by block like a memory card, so RecovMe copies what still exists: on Android, the trash, gallery trash, chat apps and previews, over USB debugging; on iPhone and iPad, the backups on your computer, encrypted ones too. Files fully deleted from a phone can't be brought back by any app. If an Android phone has a memory card, scan the card in a card reader.",
-   "En parte. En los móviles no se puede buscar bloque a bloque como en una tarjeta de memoria, así que RecovMe copia lo que aún existe: en Android, la papelera, la papelera de la galería, las apps de chat y las miniaturas, mediante la depuración USB; en iPhone y iPad, las copias de seguridad de tu ordenador, también las cifradas. Ninguna app puede recuperar archivos borrados por completo de un móvil. Si un móvil Android tiene tarjeta de memoria, escanea la tarjeta con un lector."
+   "Not from the phone itself. A phone's memory is encrypted and can't be searched block by block, so files fully deleted from it can't be brought back by any app. Look in Recently Deleted on an iPhone, or in the Trash of Google Photos or the gallery on Android. If the phone has a memory card, put the card in a card reader and scan that.",
+   "Del propio móvil, no. La memoria de un móvil está cifrada y no se puede examinar bloque a bloque, así que ninguna app puede recuperar los archivos borrados por completo. Mira en Eliminado en un iPhone, o en la papelera de Google Fotos o de la galería en Android. Si el móvil tiene tarjeta de memoria, ponla en un lector y escanea la tarjeta."
   ],
   [
    "<a class=\"btn btn-line\" href=\"/about/\">About RecovMe</a>",
    "<a class=\"btn btn-line\" href=\"/es/acerca-de/\">Acerca de RecovMe</a>"
+  ],
+  [
+   "<h3>Real Names, Even After a Format</h3><p>When a FAT or exFAT card or stick was formatted, RecovMe finds the folders left from before and brings files back with their own names. This works on Windows, and on a Mac for disk images; Mac drives come later.</p>",
+   "<h3>Los nombres reales, incluso tras formatear</h3><p>Si una tarjeta o memoria FAT o exFAT se formateó, RecovMe encuentra las carpetas de antes y recupera los archivos con sus nombres. Funciona en Windows, y en Mac con imágenes de disco; los discos en Mac llegarán más adelante.</p>"
+  ],
+  [
+   "<h3>Counts What Really Opens</h3><p>After a scan, RecovMe checks your photos, videos, documents and archives and says how many open completely. Damaged ones go into a folder of their own, with the reason.</p>",
+   "<h3>Cuenta lo que de verdad se abre</h3><p>Después del escaneo, RecovMe comprueba tus fotos, vídeos, documentos y archivos comprimidos y dice cuántos se abren completos. Los dañados van a una carpeta aparte, con el motivo.</p>"
   ]
  ]
 }

@@ -17,15 +17,15 @@
 <link rel="alternate" hreflang="fr" href="https://recovme.app/fr/">
 <link rel="alternate" hreflang="x-default" href="https://recovme.app/">
 <!--/hreflang-->
-<link rel="icon" href="/assets/favicon.png?v=3" sizes="64x64" type="image/png">
-<link rel="icon" href="/assets/icon-192.png?v=3" sizes="192x192" type="image/png">
-<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=3">
+<link rel="icon" href="/assets/favicon.png?v=4" sizes="64x64" type="image/png">
+<link rel="icon" href="/assets/icon-192.png?v=4" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=4">
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#0e3b39">
 <meta property="og:site_name" content="RecovMe">
 <meta property="og:title" content="RecovMe: get your files back, free">
 <meta property="og:description" content="Free, open-source file recovery for Mac and Windows: photos, videos, music, recordings, CCTV footage and documents. No paywall after the scan.">
-<meta property="og:image" content="https://recovme.app/assets/og.png?v=3">
+<meta property="og:image" content="https://recovme.app/assets/og.png?v=4">
 <meta property="og:url" content="https://recovme.app/">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
@@ -57,7 +57,7 @@
    "url": "https://recovme.app/",
    "logo": {
     "@type": "ImageObject",
-    "url": "https://recovme.app/assets/icon-512.png?v=3",
+    "url": "https://recovme.app/assets/icon-512.png?v=4",
     "width": 512,
     "height": 512
    },
@@ -100,7 +100,7 @@
     "https://recovme.app/assets/app-scan.webp",
     "https://recovme.app/assets/app-done.webp"
    ],
-   "image": "https://recovme.app/assets/og.png?v=3",
+   "image": "https://recovme.app/assets/og.png?v=4",
    "author": {
     "@id": "https://recovme.app/#maker"
    },
@@ -143,7 +143,7 @@
      "name": "Is it safe to install?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "The Mac app is signed with an Apple Developer ID and checked by Apple (notarized); macOS asks once to confirm you want to open it. The Windows installer isn't code-signed yet; RecovMe has applied to the SignPath Foundation's free program. Until then, Windows may show a blue SmartScreen window: choose More info and then Run anyway. The full source code is public on GitHub. See the code signing policy."
+      "text": "The Mac app is signed with an Apple Developer ID and checked by Apple (notarized); macOS asks once to confirm you want to open it. The Windows installer isn't code-signed yet, so Windows may show a blue SmartScreen window: choose More info and then Run anyway. The full source code is public on GitHub. See the code signing policy."
      }
     },
     {
@@ -175,7 +175,7 @@
      "name": "Can it recover photos from my phone?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Partly. Phones can't be searched block by block like a memory card, so RecovMe copies what still exists: on Android, the trash, gallery trash, chat apps and previews, over USB debugging; on iPhone and iPad, the backups on your computer, encrypted ones too. Files fully deleted from a phone can't be brought back by any app. If an Android phone has a memory card, scan the card in a card reader."
+      "text": "Not from the phone itself. A phone's memory is encrypted and can't be searched block by block, so files fully deleted from it can't be brought back by any app. Look in Recently Deleted on an iPhone, or in the Trash of Google Photos or the gallery on Android. If the phone has a memory card, put the card in a card reader and scan that."
      }
     },
     {
@@ -470,7 +470,7 @@ html[lang="en"] .hero h1 { font-size: clamp(40px, 4.8vw, 72px); }
 
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="#top" aria-label="RecovMe home"><img src="assets/icon-256.png?v=3" alt="">RecovMe</a>
+    <a class="brand" href="#top" aria-label="RecovMe home"><img src="assets/icon-256.png?v=4" alt="">RecovMe</a>
     <nav aria-label="Sections">
       <a href="#free">Really Free</a>
       <a href="#different">Why RecovMe</a>
@@ -488,7 +488,7 @@ html[lang="en"] .hero h1 { font-size: clamp(40px, 4.8vw, 72px); }
     <div class="wrap">
             <div>
         <h1 id="hero-title">Get Your Files Back. Free.</h1>
-        <p class="lede">RecovMe brings back deleted and formatted files from SD cards, USB sticks, dashcam and CCTV cards and hard drives, and copies what is left on Android phones and in iPhone backups. It is free and open source, and you never pay to save what it finds.</p>
+        <p class="lede">RecovMe brings back deleted and formatted files from SD cards, USB sticks, dashcam and CCTV cards and hard drives. It is free and open source, and you never pay to save what it finds.</p>
         <ul class="types" aria-label="What it recovers">
           <li>Photos</li><li>Videos</li><li>Music</li><li>Voice Recordings</li><li>CCTV &amp; Dashcam Footage</li><li>Documents</li><li>Archives</li>
         </ul>
@@ -543,6 +543,8 @@ html[lang="en"] .hero h1 { font-size: clamp(40px, 4.8vw, 72px); }
       <p class="lead2">It runs PhotoRec and The Sleuth Kit, two free tools that data recovery labs use too, then sorts what they find. By hand, that sorting takes hours.</p>
       <div class="cards">
         <article><h3>Two Engines in One Scan</h3><p>The Sleuth Kit brings back recently deleted files with their original names and folders, on FAT, exFAT and NTFS drives (most cards, USB sticks and Windows drives). PhotoRec then searches every block of the drive for files recognized by what is inside them, so they come back even after a format.</p></article>
+        <article><h3>Real Names, Even After a Format</h3><p>When a FAT or exFAT card or stick was formatted, RecovMe finds the folders left from before and brings files back with their own names. This works on Windows, and on a Mac for disk images; Mac drives come later.</p></article>
+        <article><h3>Counts What Really Opens</h3><p>After a scan, RecovMe checks your photos, videos, documents and archives and says how many open completely. Damaged ones go into a folder of their own, with the reason.</p></article>
         <article><h3>Sorted for You</h3><p>Results are filed by type. Photos and videos are named and sorted by the date they were taken, and keep that date on your computer. Duplicates are removed and tiny thumbnails are set aside.</p></article>
         <article><h3>Made for Camera Cards</h3><p>CCTV cameras and dashcams fill their cards with recording files. RecovMe searches the whole card by default, then leaves out files that were never deleted, so you only get what was lost.</p></article>
         <article><h3>Safe for Your Drive</h3><p>It only reads the drive you scan and won't save onto it. On a Mac it can unmount the drive during the scan so nothing else writes to it.</p></article>
@@ -605,7 +607,7 @@ html[lang="en"] .hero h1 { font-size: clamp(40px, 4.8vw, 72px); }
           <figcaption><h3>Watch It Search</h3><p>Original names first, then a deep search of every block. Photos appear as soon as they are found. Stop at any time and keep what it has found.</p></figcaption>
         </figure>
         <figure>
-          <img src="assets/app-done.webp" width="2240" height="1560" loading="lazy" alt="Results: 412 files recovered, 58 with original names, 287 photos, 21 videos, 46 documents.">
+          <img src="assets/app-done.webp" width="2240" height="1560" loading="lazy" alt="Results: 412 files recovered, 58 with original names, 287 photos, 21 videos, 33 documents.">
           <figcaption><h3>Open Your Files</h3><p>Everything is sorted by type, with a button to open each folder and a short report of what was found.</p></figcaption>
         </figure>
       </div>
@@ -645,7 +647,7 @@ html[lang="en"] .hero h1 { font-size: clamp(40px, 4.8vw, 72px); }
       <div class="limits">
         <div><h3>Works Best On</h3><p>SD and camera cards, USB sticks, external hard drives and the hard drive inside an older PC.</p></div>
         <div><h3>Hard for Any App</h3><p>SSDs inside laptops wipe deleted files on their own within minutes. Every Mac with Apple silicon also encrypts its drive. Use the Trash, Time Machine or OneDrive first.</p></div>
-        <div><h3>Phones: What Survives</h3><p>Phones can't be searched block by block. RecovMe copies what still survives: trash folders, chat apps and previews on Android, and iPhone or iPad backups on your computer.</p></div>
+        <div><h3>Phones: Look on the Phone</h3><p>No app can search a phone's memory block by block, so RecovMe doesn't read phones. Deleted photos often wait in the phone's own trash. A phone's memory card can be scanned in a card reader.</p></div>
       </div>
     </div>
   </section>
@@ -658,8 +660,8 @@ html[lang="en"] .hero h1 { font-size: clamp(40px, 4.8vw, 72px); }
         <li><a href="/guides/recover-deleted-photos-sd-card/"><h3>Deleted Photos on an SD Card</h3><p>Camera, phone and drone cards keep deleted photos until new ones are saved over them.</p><span class="go">Read the guide →</span></a></li>
         <li><a href="/guides/recover-formatted-sd-card-usb-stick/"><h3>Formatted SD Card or USB Stick</h3><p>A normal format only clears the index. Which formats can be undone, and how.</p><span class="go">Read the guide →</span></a></li>
         <li><a href="/guides/recover-deleted-files-external-hard-drive/"><h3>Deleted Files on an External Drive</h3><p>Hard drives leave deleted files in place. External SSDs are a different story.</p><span class="go">Read the guide →</span></a></li>
-        <li><a href="/guides/recover-deleted-photos-android/"><h3>Deleted Photos on Android</h3><p>Trash folders, chat apps and previews often still hold them. No root needed.</p><span class="go">Read the guide →</span></a></li>
-        <li><a href="/guides/recover-photos-iphone-backup/"><h3>iPhone Photos From a Backup</h3><p>A Finder or iTunes backup from before the deletion still has them.</p><span class="go">Read the guide →</span></a></li>
+        <li><a href="/guides/recover-deleted-photos-android/"><h3>Deleted Photos on Android</h3><p>Where to look on the phone, and what its memory card can still give back.</p><span class="go">Read the guide →</span></a></li>
+        <li><a href="/guides/recover-photos-iphone-backup/"><h3>Deleted Photos on an iPhone</h3><p>Recently Deleted, iCloud and computer backups, and what no app can do.</p><span class="go">Read the guide →</span></a></li>
         <li><a href="/guides/best-free-data-recovery-software/"><h3>Free Recovery Software Compared</h3><p>Every app’s free limit, checked on its maker’s site: from 100 MB to no limit at all.</p><span class="go">Read the comparison →</span></a></li>
       </ul>
       <p class="more"><a href="/guides/">All guides and comparisons →</a><a href="/it/guide/" hreflang="it" lang="it">Guide in italiano →</a></p>
@@ -707,7 +709,7 @@ html[lang="en"] .hero h1 { font-size: clamp(40px, 4.8vw, 72px); }
         </details>
         <details>
           <summary>Is it safe to install?</summary>
-          <p>The Mac app is signed with an Apple Developer ID and checked by Apple (notarized); macOS asks once to confirm you want to open it. The Windows installer isn't code-signed yet; RecovMe has applied to the SignPath Foundation's free program. Until then, Windows may show a blue SmartScreen window: choose More info and then Run anyway. The full source code is public on GitHub. See the <a href="code-signing.html">code signing policy</a>.</p>
+          <p>The Mac app is signed with an Apple Developer ID and checked by Apple (notarized); macOS asks once to confirm you want to open it. The Windows installer isn't code-signed yet, so Windows may show a blue SmartScreen window: choose More info and then Run anyway. The full source code is public on GitHub. See the <a href="code-signing.html">code signing policy</a>.</p>
         </details>
         <details>
           <summary>The card was formatted. Is it too late?</summary>
@@ -723,7 +725,7 @@ html[lang="en"] .hero h1 { font-size: clamp(40px, 4.8vw, 72px); }
         </details>
         <details>
           <summary>Can it recover photos from my phone?</summary>
-          <p>Partly. Phones can't be searched block by block like a memory card, so RecovMe copies what still exists: on Android, the trash, gallery trash, chat apps and previews, over USB debugging; on iPhone and iPad, the backups on your computer, encrypted ones too. Files fully deleted from a phone can't be brought back by any app. If an Android phone has a memory card, scan the card in a card reader.</p>
+          <p>Not from the phone itself. A phone's memory is encrypted and can't be searched block by block, so files fully deleted from it can't be brought back by any app. Look in Recently Deleted on an iPhone, or in the Trash of Google Photos or the gallery on Android. If the phone has a memory card, put the card in a card reader and scan that.</p>
         </details>
         <details>
           <summary>Does it send my files anywhere?</summary>
@@ -755,9 +757,9 @@ html[lang="en"] .hero h1 { font-size: clamp(40px, 4.8vw, 72px); }
 
 <footer class="foot">
   <div class="wrap">
-    <div class="big"><img src="assets/icon-256.png?v=3" alt="">RecovMe</div>
+    <div class="big"><img src="assets/icon-256.png?v=4" alt="">RecovMe</div>
     <div class="row">
-      <p class="credits">© 2026 Dhan Denvert Asuncion. Free and open source under GPL-3.0-or-later. Recovery engines: <a href="https://www.cgsecurity.org/wiki/PhotoRec" target="_blank" rel="noopener">PhotoRec</a> by CGSecurity and <a href="https://www.sleuthkit.org" target="_blank" rel="noopener">The Sleuth Kit</a>, plus <a href="https://developer.android.com/tools/releases/platform-tools" target="_blank" rel="noopener">adb</a> (Android SDK Platform-Tools, Apache-2.0) for Android phones.</p>
+      <p class="credits">© 2026 Dhan Denvert Asuncion. Free and open source under GPL-3.0-or-later. Recovery engines: <a href="https://www.cgsecurity.org/wiki/PhotoRec" target="_blank" rel="noopener">PhotoRec</a> by CGSecurity and <a href="https://www.sleuthkit.org" target="_blank" rel="noopener">The Sleuth Kit</a>.</p>
       <p><a href="/guides/">Guides</a> · <a href="/it/" hreflang="it" lang="it">Italiano</a> · <a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="/press/">Press</a> · <a href="code-signing.html">Code Signing Policy</a> · <a href="https://github.com/trevnedai/recovme" target="_blank" rel="noopener">Source Code on GitHub</a></p>
       <p class="langs"><!--langs--><b>English</b> · <a href="/it/" hreflang="it" lang="it">Italiano</a> · <a href="/es/" hreflang="es" lang="es">Español</a> · <a href="/pt/" hreflang="pt" lang="pt">Português</a> · <a href="/de/" hreflang="de" lang="de">Deutsch</a> · <a href="/fr/" hreflang="fr" lang="fr">Français</a><!--/langs--></p>
     </div>

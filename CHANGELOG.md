@@ -22,6 +22,12 @@
   (letter.docx, in DCIM/100CANON), instead of a short copy such as LETTE~3.DOC.
 - **All File Types** no longer writes blank files for the empty space on a drive.
   On an empty card that used to take as much room as the card itself.
+- **Lighter on older computers.** The dots draw only as many pictures as they need,
+  a computer without a graphics card gets less to draw from the start, and the
+  search lets your other programs go first when the processor is busy.
+- **iPhone and iPad backups are no longer offered.** Only a backup made in time has
+  the lost files, so it disappointed more often than it helped. The help now says
+  where to look instead.
 - **Settings:** look, movement (turn the dots off), updates, help and licenses in
   one place. RecovMe also follows the computer's Reduce Motion setting.
 

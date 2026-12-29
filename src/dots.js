@@ -260,7 +260,7 @@
       this.rings = [];
       this.ry = this.rx = 0;
       this.write(0);
-      this.moving = false;
+      this.moving = this.flying = false;
     }
 
     step(dt, a) {
@@ -278,7 +278,7 @@
         return { x: r.x, y: r.y, r: r.reach * (1 - (1 - k) ** 2.4), f: r.force * (1 - k) };
       });
       for (const b of this.bodies.values()) b.home = 0;
-      let fast = 0;
+      let fast = 0, flying = 0;
       let first = 0, end = this.n; // the field is drawn first, shapes stand on it
       for (let i = 0; i < this.n; i++) {
         const q = i * 3;
@@ -318,6 +318,7 @@
           ay = -v[q + 1] * 5;
           az = -v[q + 2] * 5;
           fast++;
+          flying++;
         } else {
           const g = (this.pull[i] = Math.min(1, this.pull[i] + h * (b ? 2.6 : 1.5)));
           const own = 0.75 + 0.5 * this.seed[i];
@@ -372,7 +373,9 @@
         } else this.landed[i] = 0;
 
         const hot = (this.hot[i] = Math.max(0, this.hot[i] - h * 1.2));
-        if (Math.abs(v[q]) + Math.abs(v[q + 1]) + Math.abs(v[q + 2]) > 6 || hot > 0 || this.flash[i] > 0.06) fast++;
+        const speed = Math.abs(v[q]) + Math.abs(v[q + 1]) + Math.abs(v[q + 2]);
+        if (speed > 6 || hot > 0 || this.flash[i] > 0.06) fast++;
+        if (speed > 60 || hot > 0 || this.flash[i] > 0.06) flying++;
         this.flash[i] *= Math.exp(-h * 5);
         const want = b ? 1 : Math.max(hot, Math.min(1, this.restA[i] * (1 + lit * 4) + (this.restA[i] > 0 ? lit * 0.16 : 0)));
         this.seen[i] += (want - this.seen[i]) * (b ? tint : 1 - Math.exp(-h * 12));
@@ -383,6 +386,8 @@
       for (const b of this.bodies.values()) b.dx = b.dy = 0;
       const turning = Math.abs(a.ry - this.ry) + Math.abs(a.rx - this.rx) > 0.004;
       this.moving = fast > this.n * 0.002 || rings.length > 0 || turning;
+      // More than a shape that breathes: this needs every picture the screen can show.
+      this.flying = flying > this.n * 0.002 || rings.length > 0;
     }
 
     /** What the canvas gets for one dot, as the `slot`th it draws. */
@@ -705,16 +710,37 @@ void main() {
   gl_FragColor = vec4(vColour.rgb * a, a);
 }`;
   /** How long a shape breathes by itself after the last movement of the pointer. */
-  const BREATH_MS = 20000;
+  const BREATH_MS = 12000;
+  /** Breathing is slow: this many milliseconds between two pictures look just as smooth. */
+  const BREATH_STEP = 42;
+  /**
+   * What the computer can keep up with, from all of it to a still picture. The design is the
+   * same everywhere; an old computer gets fewer pictures a second and fewer dots in the field.
+   */
+  const LEVELS = [
+    { sharp: 2, dots: 4400, step: 0 },
+    { sharp: 1, dots: 4400, step: 0 },
+    { sharp: 1, dots: 3000, step: 31 },
+  ];
 
   /**
    * `palette()` answers the colours of the look now: { dark, rest, strength, bright, teal, … },
    * each colour red, green, blue from 0 to 1. Answers null when the computer can't draw them.
+   * `level` is what this computer kept up with the last time.
    */
-  function start(canvas, palette) {
-    // The picture is kept: while the dots sleep, nothing draws it again.
-    const gl = canvas.getContext("webgl", { alpha: true, antialias: false, depth: false, premultipliedAlpha: true, preserveDrawingBuffer: true, powerPreference: "low-power" });
+  function start(canvas, palette, level = 0) {
+    // The window keeps showing the last picture, so nothing is drawn while the dots sleep.
+    const wish = { alpha: true, antialias: false, depth: false, premultipliedAlpha: true, powerPreference: "low-power" };
+    let gl = canvas.getContext("webgl", { ...wish, failIfMajorPerformanceCaveat: true });
+    if (!gl) {
+      // No graphics card to draw with: the processor does it, so it gets less to do.
+      gl = canvas.getContext("webgl", wish);
+      level = Math.max(level, 2);
+    }
     if (!gl) return null;
+    const info = gl.getExtension("WEBGL_debug_renderer_info");
+    if (/swiftshader|basic render|warp|llvmpipe|software/i.test((info && gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) || "")) level = Math.max(level, 2);
+    level = clamp(Math.round(level) || 0, 0, LEVELS.length - 1);
     let uSize, uScale;
     const setup = () => {
       const make = (type, src) => {
@@ -743,12 +769,12 @@ void main() {
     };
     if (!setup()) return null;
 
-    const cloud = new Cloud(4400);
+    let cloud = new Cloud(LEVELS[level].dots);
     /** What each shape is and where: name → { el, build, key, tilt }. */
     const held = new Map();
     let W = 0, H = 0, scale = 1, P = palette(), calm = false, dead = false;
     let raf = 0, last = 0, lastInput = performance.now(), slow = 0, seenFrames = 0;
-    let px = -999, py = -999, feel = 0, wantFeel = 0, sweepAt = 0, odd = false;
+    let px = -999, py = -999, feel = 0, wantFeel = 0, sweepAt = 0, working = false;
     const input = { px: 0, py: 0, feel: 0, ry: 0, rx: 0, breath: 0, time: 0 };
 
     const paint = () => {
@@ -788,6 +814,24 @@ void main() {
       wake();
     });
 
+    /** The computer can't keep up: less to draw, and at last a still picture. */
+    const ease = () => {
+      if (level + 1 >= LEVELS.length) {
+        calm = true;
+        document.documentElement.classList.add("calm");
+        return;
+      }
+      level++;
+      if (LEVELS[level].dots !== cloud.n) {
+        const old = cloud;
+        cloud = new Cloud(LEVELS[level].dots);
+        for (const key of ["p", "v", "c", "size", "seen"]) cloud[key].set(old[key].subarray(0, cloud[key].length));
+        cloud.fresh = false;
+      }
+      scale = Math.min(window.devicePixelRatio || 1, LEVELS[level].sharp);
+      size(true);
+    };
+
     const draw = () => {
       gl.uniform2f(uSize, W, H);
       gl.uniform1f(uScale, scale);
@@ -812,27 +856,21 @@ void main() {
         draw();
         return;
       }
-      if (last && now - last < 10) return again(); // 120 Hz screens: every other frame is enough
-      const dt = last ? (now - last) / 1000 : 0.016;
       const breathing = held.has("hero") && document.hasFocus() && now - lastInput < BREATH_MS;
-      odd = !odd;
-      // Only breathing: half the frames.
-      if (breathing && !cloud.moving && now - lastInput > 900 && !sweepAt && odd) return again();
-      // A computer that can't keep up gets coarser dots, then a still picture.
-      if (last && dt < 0.5 && !(breathing && !cloud.moving)) {
+      // Nothing but breathing needs few pictures. 120 Hz screens: every other one is enough.
+      const quietly = !cloud.flying && !sweepAt && now - lastInput > 900;
+      const pace = Math.max(LEVELS[level].step, working ? 31 : 0);
+      const step = Math.max(10, pace, quietly ? BREATH_STEP : 0);
+      if (last && now - last < step - 4) return again();
+      const dt = last ? (now - last) / 1000 : 0.016;
+      // Half a second in which most pictures came too late: one level down.
+      if (last && dt < 0.5 && !quietly) {
         seenFrames++;
-        if (dt > 0.034) slow++;
-        if (seenFrames >= 90) {
-          if (slow > 55) {
-            if (scale > 1) {
-              scale = 1;
-              size(true);
-            } else {
-              calm = true;
-              document.documentElement.classList.add("calm");
-            }
-          }
+        if (dt > (pace ? 0.056 : 0.034)) slow++;
+        if (seenFrames >= 24) {
+          if (slow > 15) ease();
           seenFrames = slow = 0;
+          if (calm) return again();
         }
       }
       last = now;
@@ -851,7 +889,7 @@ void main() {
         input.time = t;
         // One line of light passes down the shape when something about it changed.
         const k = sweepAt ? (now - sweepAt) / 850 : 2;
-        const tall = held.get("hero").el.getBoundingClientRect().height + 40;
+        const tall = (held.get("hero").h || 0) + 40;
         hero.scan = k <= 1 ? (k - 0.5) * tall : null;
         if (k > 1) sweepAt = 0;
       }
@@ -924,7 +962,7 @@ void main() {
       touched();
     });
 
-    scale = Math.min(window.devicePixelRatio || 1, 2);
+    scale = Math.min(window.devicePixelRatio || 1, LEVELS[level].sharp);
     size(true);
     document.documentElement.classList.add("dots-on");
     touched();
@@ -998,6 +1036,12 @@ void main() {
         for (const name of held.keys()) build(name, true);
         wake();
       },
+      /** While a scan runs the computer works for the scan: half the pictures. */
+      setWorking(on) {
+        working = on;
+      },
+      /** What this computer keeps up with, for the next start. */
+      level: () => level,
       setCalm(on) {
         calm = on;
         last = 0;

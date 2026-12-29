@@ -14,7 +14,7 @@
 
   const state = {
     groups: [],
-    phones: [], // Android phones and iPhone / iPad backups
+    phones: [], // Android phones (iPhone backups are switched off in devices.rs)
     phonesAsked: false, // they answer later than the drives
     selected: null, // Drive
     places: new Set(["trash", "thumbnails", "apps"]),
@@ -206,6 +206,18 @@
     if (dots) dots.setCalm(still);
   }
 
+  /**
+   * What this computer kept up with in its first seconds, so the next start is smooth at once.
+   * Forgotten after a week: it may only have been busy.
+   */
+  function rememberPace() {
+    const now = Date.now(), was = store.get("pace", {});
+    if (was.at && now - was.at > 7 * 864e5) store.set("pace", {});
+    setTimeout(() => {
+      if (dots && !state.scanning && dots.level() > (was.level || 0)) store.set("pace", { level: dots.level(), at: now });
+    }, 5000);
+  }
+
   /** The dots become `els`, then the real things stand there. */
   function formUp(els, ms) {
     if (!dots) return els.forEach((el) => el.classList.remove("forming"));
@@ -238,6 +250,7 @@
   };
   function drawStage(kind) {
     if (!dots || !stage[state.view]) return;
+    dots.setWorking(state.view === "scan");
     if (state.view !== "scan") dots.drop("number");
     stage[state.view](kind);
   }
@@ -436,7 +449,7 @@
     if (!state.phones.length) {
       cards.push({ id: "none", html: `<button class="drv none" data-help>
         <span class="ico">${ICON.android}</span>
-        <span class="txt"><span class="name">${state.phonesAsked ? "No Phone Found" : "Looking for Phones…"}</span><span class="sub">${state.phonesAsked ? "How to connect a phone, or find an iPhone backup" : "And iPhone backups"}</span></span>
+        <span class="txt"><span class="name">${state.phonesAsked ? "No Phone Found" : "Looking for Phones…"}</span><span class="sub">${state.phonesAsked ? "How to connect an Android phone" : "Android, over USB"}</span></span>
       </button>` });
     }
     const now = cards.map((c) => c.html).join("");
@@ -1476,16 +1489,18 @@
   // ───────────────────────────────────────────────────────────── pointer and keys
   function bindTouch() {
     // Dots light up inside a tile round the pointer, and a drive leans towards it.
-    let tile = null;
+    let tile = null, box = null;
     const flat = (t) => t && ["--rx", "--ry"].forEach((k) => t.style.removeProperty(k));
     document.addEventListener("pointermove", (e) => {
       const t = e.target.closest?.(".tile, .card") || null;
       if (t !== tile) {
         flat(tile);
         tile = t;
+        box = null;
       }
       if (!t) return;
-      const r = t.getBoundingClientRect();
+      // Measured once for each tile: asking at every move makes the page lay itself out again.
+      const r = (box = box || t.getBoundingClientRect());
       const x = e.clientX - r.left, y = e.clientY - r.top;
       t.style.setProperty("--mx", `${x.toFixed(0)}px`);
       t.style.setProperty("--my", `${y.toFixed(0)}px`);
@@ -1494,6 +1509,9 @@
         t.style.setProperty("--rx", `${((0.5 - y / r.height) * 7).toFixed(1)}deg`);
       }
     }, { passive: true });
+    const again = () => (box = null);
+    window.addEventListener("scroll", again, { capture: true, passive: true });
+    window.addEventListener("resize", again);
     root.addEventListener("pointerleave", () => flat(tile));
 
     // The window is not a web page: no menu with Reload in it, except where text can be copied.
@@ -1533,7 +1551,7 @@
     document.querySelectorAll("i[data-icon]").forEach((el) => (el.innerHTML = ICON[el.dataset.icon] || ""));
     root.dataset.look = lookNow();
     try {
-      dots = window.RecovDots.start($("dots"), () => PALETTE[lookNow()]);
+      dots = window.RecovDots.start($("dots"), () => PALETTE[lookNow()], store.get("pace", {}).level);
     } catch (_) {}
     applyMotion();
     bindOptions();
@@ -1591,10 +1609,11 @@
 
     // The dots gather, then make the page. Drives that answer later are made when they come.
     const drives = loadDrives();
-    await Promise.race([drives, wait(700)]);
+    await Promise.race([drives, wait(450)]);
     await Promise.race([document.fonts ? document.fonts.ready : null, wait(300)]);
     launching = false;
-    formUp([$("homeTitle"), ...$("drives").querySelectorAll(".card")], 1150);
+    formUp([$("homeTitle"), ...$("drives").querySelectorAll(".card")], 950);
+    rememberPace();
 
     try {
       const eng = await call("engine_status");

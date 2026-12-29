@@ -27,6 +27,8 @@ use super::types::{FoundFile, ScanEvent, ScanMode, ScanOptions};
 use super::util::{human_size, make_private_dir, safe_name, FolderGuard};
 #[allow(unused_imports)]
 use super::util::{cmd, shq};
+#[cfg(windows)]
+use super::util::cmd_in_background;
 use std::collections::HashSet;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -1257,7 +1259,7 @@ same_file() {{ [ -f "$1" ] && [ ! -L "$1" ] && [ "$({stat_id} "$1")" = "$2" ]; }
 run_step() {{
   phase="$1"; out="$2"; shift 2
   echo "PHASE $phase" >&3
-  "$@" </dev/null >"$out" 2>&1 3>&- &
+  nice -n 10 "$@" </dev/null >"$out" 2>&1 3>&- &
   pid=$!
   while kill -0 "$pid" 2>/dev/null; do
     if [ -f "$STOP" ]; then kill "$pid" 2>/dev/null; sleep 2; kill -9 "$pid" 2>/dev/null; break; fi
@@ -1517,7 +1519,7 @@ fn launch(
                 continue;
             };
             let errf = outf.try_clone().ok();
-            let mut c = cmd(&program.to_string_lossy());
+            let mut c = cmd_in_background(&program.to_string_lossy());
             c.args(&args).current_dir(&work).stdin(std::process::Stdio::null()).stdout(outf);
             if let Some(e) = errf {
                 c.stderr(e);

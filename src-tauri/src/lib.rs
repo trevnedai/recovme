@@ -86,7 +86,7 @@ async fn pick_image(app: AppHandle) -> Result<Option<Drive>, String> {
     match picked {
         Some(p) => match devices::picked(&p) {
             Some(backup) if devices::IPHONE_BACKUPS => Ok(Some(backup)),
-            Some(_) => Err("This is an iPhone or iPad backup. RecovMe doesn't read those: restore it with Finder, iTunes or Apple Devices.".into()),
+            Some(_) => Err("This is an iPhone or iPad backup. RecovMe doesn't read those: restore it with Finder, iTunes or Apple Devices. Restoring replaces what is on the device now.".into()),
             None => drives::image_drive(&p.to_string_lossy()).map(Some),
         },
         None => Ok(None),

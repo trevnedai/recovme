@@ -1235,7 +1235,7 @@ fn runner_script(steps: &[Step], work: &Path, stop: &Path, jail: Option<&Path>) 
     let no_acl = if mac { "chmod -N . 2>/dev/null" } else { ":" };
     // -P -h: a link inside the folder is changed itself, never what it points to.
     let hand_back = if uid != 0 { format!("chown -R -P -h {uid}:{gid} . 2>/dev/null") } else { ":".into() };
-    let mut s = String::from("#!/bin/sh\n# RecovMe scan runner (read-only on the source drive)\n");
+    let mut s = format!("#!/bin/sh\n{SYSTEM_PATH}\n# RecovMe scan runner (read-only on the source drive)\n");
     s.push_str(&format!(
         "SESSION={}\nWORK={}\nSTOP={}\nWANT={}\nE=\nREADY=\nHANDED=\n",
         shq(&session.to_string_lossy()),
@@ -1322,6 +1322,18 @@ mkdir quick deep || fail "cannot create the work folder"
     }
 }
 
+/// The first line of the scan's scripts: only the system's own tools.
+#[cfg(unix)]
+const SYSTEM_PATH: &str = "PATH=/usr/bin:/bin:/usr/sbin:/sbin; export PATH";
+
+/// How a Mac starts the script: in a shell with a clean environment.
+#[cfg(any(target_os = "macos", all(unix, test)))]
+fn mac_start(b64: &str) -> String {
+    format!(
+        "do shell script \"/bin/echo {b64} | /usr/bin/base64 -D | /usr/bin/env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin /bin/sh >/dev/null 2>&1 &\" with administrator privileges with prompt \"RecovMe needs your password to read the drive. Nothing on the drive will be changed.\""
+    )
+}
+
 /// The same script, run inside a macOS sandbox that lets it write only into
 /// the results folder (and /dev/null): every other write is refused, links
 /// included, since the sandbox judges the real path. The engines are taken out
@@ -1333,7 +1345,7 @@ fn sandboxed(script: &str, dir: &Path, steps: &[Step]) -> String {
         "(version 1)(allow default)(deny file-write*)(allow file-write* (subpath \"{}\") (literal \"/dev/null\"))",
         lit(&dir.to_string_lossy())
     );
-    let mut s = String::from("#!/bin/sh\n# RecovMe scan runner, in a sandbox that only writes into the results folder\n");
+    let mut s = format!("#!/bin/sh\n{SYSTEM_PATH}\n# RecovMe scan runner, in a sandbox that only writes into the results folder\n");
     for st in steps {
         s.push_str(&format!("/usr/bin/xattr -d com.apple.quarantine {} 2>/dev/null\n", shq(&st.program.to_string_lossy())));
     }
@@ -1419,11 +1431,8 @@ fn launch(
             c.args(["-c", &script]);
             c
         } else {
-            let apple = format!(
-                "do shell script \"/bin/echo {b64} | /usr/bin/base64 -D | /bin/sh >/dev/null 2>&1 &\" with administrator privileges with prompt \"RecovMe needs your password to read the drive. Nothing on the drive will be changed.\""
-            );
             let mut c = cmd("/usr/bin/osascript");
-            c.args(["-e", &apple]);
+            c.args(["-e", &mac_start(&b64)]);
             c
         }
     };
@@ -1618,5 +1627,20 @@ mod tests {
         assert!(s.contains(r#"(subpath "/Volumes/Card/Recovered \"x\"")"#));
         assert!(s.contains("exec /usr/bin/sandbox-exec -p '(version 1)(allow default)(deny file-write*)"));
         assert!(s.trim_end().ends_with("/bin/sh -c 'echo hi'"));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn the_scan_starts_with_a_clean_environment() {
+        let start = mac_start("QUJD");
+        assert!(start.contains("| /usr/bin/base64 -D | /usr/bin/env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin /bin/sh >/dev/null"));
+        let work = std::env::temp_dir().join("recovme-clean/.recovme");
+        let plain = runner_script(&[], &work, &work.join("stop"), None);
+        let jailed = runner_script(&[], &work, &work.join("stop"), Some(Path::new("/Volumes/Card/Recovered")));
+        for s in [&plain, &jailed] {
+            assert_eq!(s.lines().nth(1), Some(SYSTEM_PATH));
+        }
+        // The script inside the sandbox sets it too.
+        assert_eq!(jailed.matches(SYSTEM_PATH).count(), 2);
     }
 }

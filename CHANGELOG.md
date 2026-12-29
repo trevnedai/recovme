@@ -15,7 +15,9 @@
   back to RecovMe).
 - A scan says what time it should be done, shows its progress on the Dock or
   taskbar icon, and asks for your attention when it has finished.
-- Nothing found? RecovMe says what to try next, and one button does it.
+- **Honest results.** RecovMe counts how many of the checked files open completely,
+  and says what else you can try, with a button that does it. Before a scan it
+  says plainly that no app can know the percentage yet.
 - RecovMe remembers which files you looked for and which scan you chose.
 - F5, Ctrl+R and the right-click menu can no longer reload the window during a scan.
 - After a format, files keep the full names the old folders have for them
@@ -31,7 +33,7 @@
 - **Settings:** look, movement (turn the dots off), updates, help and licenses in
   one place. RecovMe also follows the computer's Reduce Motion setting.
 
-## 0.3.5 (not released yet)
+### More files, with their real names
 
 - **Real names from formatted memory cards.** When a memory card or USB stick
   (FAT or exFAT) was formatted, RecovMe now finds the folders left from before
@@ -48,7 +50,7 @@
 - A recovered file named like a Windows device (CON, NUL, AUX, COM1…) gets a
   "_" in front, so Windows can save it.
 
-## 0.3.4 (not released yet)
+### Safer, and clearer about what can be done
 
 - **Windows' saved copies.** Windows keeps saved copies of a drive (System
   Restore, Windows Backup). RecovMe looks in them first and brings back deleted
@@ -60,10 +62,9 @@
   ddrescue's format lists any part that couldn't be read.
 - Files that can't be sorted are kept in a "_Not sorted" folder, and the end of
   the scan says so.
-- Copies from Android phones and iPhone backups say how many files were left
-  out, and why.
-- **About & Licenses** (at the bottom of the sidebar): the license, the programs
-  RecovMe uses, and how to use it responsibly.
+- Copies from Android phones say how many files were left out, and why.
+- **About & Licenses** (in Settings): the license, the programs RecovMe uses, and
+  how to use it responsibly.
 - Mac: when the advice for a drive mentions Time Machine, a button opens it.
 - Security: results folders are private to the account that ran the scan, the
   window can only show pictures from the current results folder, and scans keep
@@ -84,9 +85,7 @@
   within a minute and tells you what to change, instead of waiting in silence.
 - Security: scans are set up more carefully, and RecovMe checks each recovery
   tool right before it starts.
-- Updated the encryption libraries that open encrypted iPhone and iPad backups,
-  checked against published test values, and the tools that build and publish
-  RecovMe.
+- Updated the libraries inside RecovMe and the tools that build and publish it.
 
 ## 0.3.3 (November 2026)
 

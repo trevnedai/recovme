@@ -855,6 +855,9 @@ void main() {
       input.py = py;
       input.feel = feel;
       const hero = cloud.bodies.get("hero");
+      // The line ends by itself, also when its shape is gone: else the dots never sleep.
+      const k = sweepAt ? (now - sweepAt) / 850 : 2;
+      if (k > 1) sweepAt = 0;
       if (hero) {
         const t = now / 1000;
         const lean = wantFeel > 0;
@@ -863,10 +866,8 @@ void main() {
         input.breath = breathing ? 1 : 0;
         input.time = t;
         // One line of light passes down the shape when something about it changed.
-        const k = sweepAt ? (now - sweepAt) / 850 : 2;
         const tall = (held.get("hero").h || 0) + 40;
         hero.scan = k <= 1 ? (k - 0.5) * tall : null;
-        if (k > 1) sweepAt = 0;
       }
       for (let left = Math.min(0.1, dt); left > 0.001; left -= 0.033) cloud.step(Math.min(0.033, left), input);
       draw();

@@ -27,6 +27,8 @@
 - **Lighter on older computers.** The dots draw only as many pictures as they need,
   a computer without a graphics card gets less to draw from the start, and the
   search lets your other programs go first when the processor is busy.
+- The small files a Mac adds to memory cards by itself no longer count as damaged
+  photos, so the number of files that open completely is right.
 - **iPhone and iPad backups are no longer offered.** Only a backup made in time has
   the lost files, so it disappointed more often than it helped. The help now says
   where to look instead.

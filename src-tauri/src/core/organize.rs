@@ -73,10 +73,23 @@ fn is_orphan(rel: &Path) -> bool {
 }
 
 /// The "._name" files a Mac adds to cards and sticks, told by their content:
-/// a file without its folder may have lost that name (_NOT~3.TXT).
+/// a deleted one may have lost the start of its name (_IMG_0001.JPG,
+/// _NOT~3.TXT), and Deep Scan finds them without any. They are no photos, so
+/// they must not count as damaged ones.
 fn is_apple_double(p: &Path) -> bool {
     let mut head = [0u8; 8];
     fs::File::open(p).and_then(|mut f| f.read_exact(&mut head)).is_ok() && head == [0, 5, 0x16, 7, 0, 2, 0, 0]
+}
+
+/// A Mac's own log of changes on a card (.fseventsd), when that folder's name is
+/// gone: 16 hex digits for a name, and packed with gzip.
+fn is_mac_change_log(p: &Path) -> bool {
+    let name = p.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+    let mut head = [0u8; 3];
+    name.len() == 16
+        && name.bytes().all(|b| b.is_ascii_hexdigit())
+        && fs::File::open(p).and_then(|mut f| f.read_exact(&mut head)).is_ok()
+        && head == [0x1f, 0x8b, 8]
 }
 
 /// Files the system or an app made for itself, which nobody wants back: Finder
@@ -92,8 +105,15 @@ pub fn is_clutter(rel: &Path) -> bool {
         ".thumbnails",
         "$extend",
     ];
-    const FILES: [&str; 6] =
-        [".ds_store", "thumbs.db", "ehthumbs.db", "desktop.ini", "indexervolumeguid", "wpsettings.dat"];
+    const FILES: [&str; 7] = [
+        ".ds_store",
+        "thumbs.db",
+        "ehthumbs.db",
+        "desktop.ini",
+        "indexervolumeguid",
+        "wpsettings.dat",
+        "fseventsd-uuid",
+    ];
     let mut parts: Vec<String> =
         rel.components().map(|c| c.as_os_str().to_string_lossy().to_ascii_lowercase()).collect();
     let Some(name) = parts.pop() else { return false };
@@ -575,7 +595,7 @@ pub fn organize(
             }
             continue;
         }
-        if opts.hide_clutter && (is_clutter(&rel) || (is_orphan(&rel) && is_apple_double(&src))) {
+        if opts.hide_clutter && (is_clutter(&rel) || is_apple_double(&src) || is_mac_change_log(&src)) {
             if move_file(&src, &unique(session.join(CLUTTER_FOLDER).join(&rel))).is_ok() {
                 summary.clutter += 1;
             }
@@ -684,6 +704,12 @@ pub fn organize(
         let cat = category_of(&ext);
         let name = src.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
         let cat_dir = session.join(folder_name(cat));
+        if opts.hide_clutter && is_apple_double(&src) {
+            if move_file(&src, &unique(session.join(CLUTTER_FOLDER).join(&name))).is_ok() {
+                summary.clutter += 1;
+            }
+            continue;
+        }
         let rep = inspect(&src, &ext);
         if rep.status != Status::Unchecked {
             summary.health_checked += 1;
@@ -1005,6 +1031,29 @@ mod tests {
         assert!(names.join("$OrphanFiles/only here.txt").exists());
         assert!(!names.join("$OrphanFiles/_NOT~3.TXT").exists());
         assert_eq!((s.original_names, s.duplicates_removed, s.clutter), (2, 1, 1));
+        let _ = fs::remove_dir_all(&session);
+    }
+
+    #[test]
+    fn a_macs_own_files_are_not_damaged_photos() {
+        let (session, work) = session("double");
+        let mac = |n: u8| [&[0, 5, 0x16, 7, 0, 2, 0, 0][..], &[n; 40][..]].concat();
+        put(&work.join("quick/DCIM/_00CANON/_MG_0001.JPG"), &health::tests::jpeg_bytes());
+        put(&work.join("quick/DCIM/_00CANON/._IMG_0001.JPG"), &mac(1));
+        // The same kind of file, with the start of its name lost, or no name at all.
+        put(&work.join(NAMES_DIR).join("Lost folder 1/_IMG_0001.JPG"), &mac(2));
+        put(&work.join("deep/recup_dir.1/f0002080.apple"), &mac(3));
+        // The Mac's log of changes, in a folder without its name.
+        put(&work.join(NAMES_DIR).join("Lost folder 2/0000000021fa5056"), &[0x1f, 0x8b, 8, 0, 1, 2]);
+        put(&work.join(NAMES_DIR).join("Lost folder 2/fseventsd-uuid"), b"9590C1B2");
+        put(&work.join(NAMES_DIR).join("Lost folder 2/00000000deadbeef"), b"somebody's notes");
+        let s = organize(&session, &work, &opts(), &|_, _| {});
+        assert!(session.join(ORIGINAL_NAMES).join("DCIM/_00CANON/_MG_0001.JPG").exists());
+        assert!(session.join(CLUTTER_FOLDER).join("Lost folder 1/_IMG_0001.JPG").exists());
+        assert!(session.join(CLUTTER_FOLDER).join("f0002080.apple").exists());
+        assert!(session.join(ORIGINAL_NAMES).join("Lost folder 2/00000000deadbeef").exists());
+        assert!(!session.join(BROKEN_FOLDER).exists());
+        assert_eq!((s.original_names, s.clutter, s.cant_open, s.health_checked), (2, 5, 0, 1));
         let _ = fs::remove_dir_all(&session);
     }
 

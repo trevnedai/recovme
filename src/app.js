@@ -1248,7 +1248,7 @@
     $("healthShare").textContent = `${share}%`;
     const lit = Math.min(bad ? 24 : 25, Math.max(share ? 1 : 0, Math.round(share / 4)));
     $("healthDots").innerHTML = Array.from({ length: 25 }, (_, k) => `<i${k < lit ? ' class="on"' : ""}></i>`).join("");
-    $("healthText").textContent = `${fmtNum(checked - bad)} of ${fmtNum(checked)} files. How many were lost in the first place, no app can know.`;
+    $("healthText").textContent = `${fmtNum(checked - bad)} of ${fmtNum(checked)} file${checked === 1 ? "" : "s"}. How many were lost in the first place, no app can know.`;
   }
 
   /** What else can be done, and one button that does it where RecovMe can. */

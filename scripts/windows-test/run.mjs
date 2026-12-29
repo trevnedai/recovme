@@ -276,6 +276,38 @@ async function checkResults(t, s, dir) {
   return { found, damaged };
 }
 
+// ───────────────────────────────────────────────────────────── what opens outside the window
+const SHELL = "(New-Object -ComObject Shell.Application).Windows()";
+const folders = () => ps(`${SHELL} | ForEach-Object { $_.Document.Folder.Self.Path }`).split(/\r?\n/).filter(Boolean);
+/** A press on something must open this folder in Explorer. The Explorer window is closed again. */
+async function opensFolder(t, css, isIt, words) {
+  await win.click(css);
+  try {
+    const where = await until(() => folders().find((f) => isIt(f.normalize("NFC"))), { seconds: 25, every: 1000, why: "Explorer" });
+    t.ok(true, `${words}: …${where.slice(-40)}`);
+  } catch {
+    t.ok(false, `${words} (open now: ${folders().join(", ") || "none"})`);
+  }
+}
+async function closeFolders() {
+  ps(`@(${SHELL}) | ForEach-Object { $_.Quit() }`);
+  await win.send("Page.bringToFront");
+}
+/** The advice under the results, and that its button does what it says. */
+async function nextButton(t, expected) {
+  const words = (await win.shown("#btnTryAgain")) ? await win.text("#btnTryAgain") : "";
+  if (expected) t.ok(words === expected, `The button says “${words}”`);
+  if (!words) return t.note("No button is shown: everything RecovMe can search was searched");
+  await win.click("#btnTryAgain");
+  await until(() => win.shown("#viewSetup"), { why: "the choices" });
+  const kinds = await win.ask(`[...document.querySelectorAll("#chips [aria-pressed=true]")].map((x) => x.dataset.cat).join()`);
+  const mode = await win.ask(`document.querySelector("#modes [aria-checked=true]").dataset.mode`);
+  const whole = await win.ask(`document.querySelector("#optWhole").checked`);
+  const did = { "Look for All File Types": kinds === "everything", "Try Smart Scan": mode === "smart", "Search the Whole Drive": whole }[words];
+  t.ok(did, `“${words}” goes back to the choices with that chosen (${kinds}; ${mode})`);
+  t.ok(await until(() => win.ask("!document.querySelector('#btnStart').disabled"), { why: "Start Scan" }), "And Start Scan can be pressed");
+}
+
 // ───────────────────────────────────────────────────────────── the files that get lost
 const paint = path.join(TEMP, "photos");
 fs.mkdirSync(paint, { recursive: true });
@@ -306,6 +338,7 @@ function fill(drive, traps) {
 
 /** Everything a card must give back after a format: names, folders, dates and content. */
 async function checkCard(t, s, dir, before, deleted) {
+  t.ok(s.healthChecked > 0, `The files were checked for damage (${s.healthChecked})`);
   const { found, damaged } = await checkResults(t, s, dir);
   const inside = found.filter((f) => f.rel.startsWith("Original names\\"));
   const lost = before.filter((f) => f.name !== "first.bin" && !/Traps\\really text/.test(f.rel));
@@ -427,7 +460,7 @@ await row("B4", true, "A drive's page", async (t) => {
   await win.click("#btnBack");
 });
 
-let cardBefore;
+let cardBefore, cardResults;
 await row("A1", true, "A memory card (exFAT) after a format, Smart Scan", async (t) => {
   cardBefore = fill(CARD, true);
   const deleted = cardBefore.find((f) => f.name === "IMG_0004.JPG");
@@ -442,16 +475,19 @@ await row("A1", true, "A memory card (exFAT) after a format, Smart Scan", async 
   fs.mkdirSync(plain);
   const canTry = await plainProgramCanWrite(plain);
 
-  const dir = await start({ label: CARD.label });
+  const dir = cardResults = await start({ label: CARD.label });
   t.ok(!othersMayWrite(dir).length, "During the scan only administrators may change the results folder");
   t.ok(!canRename(dir), "During the scan the results folder can't be renamed");
   // F5, Ctrl+R and the right mouse button must not lose the scan.
-  await win.ask(`(() => { window.__menu = []; addEventListener("contextmenu", (e) => window.__menu.push(e.defaultPrevented)); return true; })()`);
+  await win.ask(`(() => { window.__menu = []; window.__keys = []; addEventListener("contextmenu", (e) => window.__menu.push(e.defaultPrevented)); addEventListener("keydown", (e) => window.__keys.push([e.key, e.ctrlKey, e.defaultPrevented])); return true; })()`);
   await win.key("F5", 116);
   await win.key("r", 82, { ctrl: true });
   await win.click("#scanTitle", { button: "right" });
   await wait(700);
   t.ok(await win.ask("window.__same === true"), "F5 and Ctrl+R don't load the window anew");
+  const keys = await win.ask("window.__keys");
+  t.ok(keys.some(([k, , held]) => k === "F5" && held), "RecovMe itself holds back F5");
+  t.ok(keys.some(([k, ctrl, held]) => k === "r" && ctrl && held), "RecovMe itself holds back Ctrl+R");
   t.ok(await win.ask("window.__menu.length > 0 && window.__menu.every(Boolean)"), "The right mouse button opens no menu");
   await win.click("#btnStop");
   await until(() => win.shown("#modal"), { why: "the question about stopping" });
@@ -504,20 +540,15 @@ await row("B6", true, "The results screen", async (t) => {
   t.ok(["MVI_0011.MP4", "letter.docx", "sound.wav"].every((n) => finds.some((f) => f.startsWith(n))), `Other files are shown by name: ${finds.join(" / ")}`);
   // A press on a name opens its folder, never the file.
   await win.ask(`(() => { const x = [...document.querySelectorAll("#doneFiles .find")].find((x) => x.innerText.startsWith("letter.docx")); x.dataset.test = "letter"; return true; })()`);
-  const folders = () => ps("(New-Object -ComObject Shell.Application).Windows() | ForEach-Object { $_.Document.Folder.Self.Path }").split(/\r?\n/).filter(Boolean);
   const programs = () => new Set(ps("Get-CimInstance Win32_Process | ForEach-Object { $_.Name }").split(/\r?\n/));
   const before = programs();
-  await win.click('[data-test="letter"]');
-  try {
-    const where = await until(() => folders().find((f) => f.normalize("NFC").endsWith("\\Day 1")), { seconds: 25, every: 1000, why: "Explorer" });
-    t.ok(true, `A press on “letter.docx” opens its folder: …${where.slice(-30)}`);
-  } catch {
-    t.ok(false, `A press on “letter.docx” opens its folder (open now: ${folders().join(", ") || "none"})`);
-  }
+  await opensFolder(t, '[data-test="letter"]', (f) => f.endsWith("\\Day 1"), "A press on “letter.docx” opens its folder");
   await desktop("B6-folder");
   const more = [...programs()].filter((p) => !before.has(p));
   t.note(`Programs that started with it: ${more.join(", ") || "none"}`);
-  await win.send("Page.bringToFront");
+  await closeFolders();
+  await opensFolder(t, "#btnOpen", (f) => f.toLowerCase() === cardResults.normalize("NFC").toLowerCase(), "“Open Recovered Files” opens the results folder");
+  await closeFolders();
   await top("#coffeeNote", "B6-3-coffee");
   t.ok(await win.shown("#btnCoffee"), "“Buy Me a Coffee” is there");
   t.ok(await win.ask("document.querySelector('#coffeeNote img').naturalWidth > 0"), "With its code to scan");
@@ -534,6 +565,12 @@ await row("B6", true, "The results screen", async (t) => {
     await desktop("B6-link");
   }
   spawnSync(system("taskkill.exe"), ["/F", "/IM", "msedge.exe"]);
+  await win.send("Page.bringToFront");
+  await top("#doneNext", "B6-5-next");
+  const advice = await win.ask(`[...document.querySelectorAll("#nextList li")].map((x) => x.textContent)`);
+  t.ok((await win.text("#nextTitle")) === "Still Missing Something?" && advice.length > 0, `It gives advice: ${advice.join(" / ")}`);
+  t.ok(advice.some((a) => /Only photos, videos, music, documents and archives were looked for/.test(a)), "The advice fits this scan");
+  await nextButton(t, "Look for All File Types");
   t.ok(!win.errors.length, win.errors.length ? `Errors in the window: ${win.errors.slice(0, 3).join(" | ")}` : "No errors in the window");
 });
 
@@ -559,6 +596,7 @@ await row("A3", true, "An empty card, All File Types, Deep Scan", async (t) => {
   t.ok((await win.text("#doneWord")) === "No Files Found", `It says “${await win.text("#doneWord")}”`);
   t.ok((await win.text("#nextTitle")) === "What to Try Next" && (await win.ask("document.querySelectorAll('#nextList li').length > 0")), "It says what to try next");
   t.ok(!(await win.shown("#coffeeNote")) && !(await win.shown("#family")), "No coffee and no apps after a scan that found nothing");
+  await nextButton(t);
 });
 
 await row("A4", false, "Photos deleted from a card, Quick Scan", async (t) => {
@@ -573,11 +611,7 @@ await row("A4", false, "Photos deleted from a card, Quick Scan", async (t) => {
   const back = before.filter((f) => found.some((x) => x.name === f.name && x.sha === f.sha));
   t.ok(back.length === 5, `${back.length} of 5 photos are back with their names, the same to the last byte`);
   await picture("A4-results");
-  if (await win.shown("#btnTryAgain")) {
-    await win.click("#btnTryAgain");
-    await until(() => win.shown("#viewSetup"), { why: "the choices" });
-    t.ok(await win.ask("document.querySelector('#modes [data-mode=smart]').getAttribute('aria-checked') === 'true'"), "Its button goes back with Smart Scan chosen");
-  }
+  await nextButton(t, "Try Smart Scan");
 });
 
 await row("A5", true, "Stop halfway through a Deep Scan", async (t) => {

@@ -5,7 +5,8 @@
 - **A completely new look.** RecovMe is now made of living dots, like the trail in
   its icon. They come together into the drive you point at, and into the arrow that
   shows how far a scan is. Dark by default; Light and Match This Computer are in
-  Settings. Every kind of file has its own small picture.
+  Settings. Every kind of file has its own small picture, and the RecovMe icon now
+  stands on the same dark background with teal dots.
 - **Drive Map.** While a scan runs you see which part of the drive has been read,
   and where files were found.
 - **Photos open large,** during and after a scan. The arrow keys go to the next.

@@ -306,7 +306,7 @@ fn regroup(session: &Path, s: &mut Summary) {
     rows.sort_by(|a, b| rank(a).cmp(&rank(b)).then(b.count.cmp(&a.count)));
     let prefix = names.to_string_lossy().to_string();
     let top = session.to_string_lossy().to_string();
-    for p in s.sample_photos.iter_mut() {
+    for p in s.sample_photos.iter_mut().chain(s.sample_files.iter_mut().map(|f| &mut f.path)) {
         if let Some(rest) = p.strip_prefix(&prefix) {
             *p = format!("{top}{rest}");
         }

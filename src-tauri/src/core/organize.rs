@@ -15,7 +15,7 @@ use super::categories::{category_of, folder_name, has_exif, is_structure, previe
 use super::fatnames::NAMES_DIR;
 use super::health::{self, Report, Status};
 use super::progress::is_engine_report;
-use super::types::{CategoryCount, Summary};
+use super::types::{CategoryCount, FoundFile, Summary};
 use chrono::{Datelike, NaiveDateTime};
 use std::collections::HashMap;
 use std::fs;
@@ -308,6 +308,44 @@ fn index_existing(roots: &[PathBuf], skip_dir: &dyn Fn(&Path) -> bool) -> Dedupe
     idx
 }
 
+/// The kinds shown by name on the results screen, in this order. Photos are shown as pictures.
+const FIND_KINDS: [&str; 4] = ["videos", "audio", "documents", "archives"];
+const FINDS_PER_KIND: usize = 3;
+
+/// A few files to show by name: those that kept their own name first, then the biggest.
+#[derive(Default)]
+struct Finds(Vec<(bool, u64, &'static str, PathBuf)>);
+
+impl Finds {
+    fn add(&mut self, named: bool, size: u64, cat: &'static str, p: &Path) {
+        if !FIND_KINDS.contains(&cat) {
+            return;
+        }
+        self.0.push((named, size, cat, p.to_path_buf()));
+        // Only the best of a kind are kept: a drive can hold a million files.
+        let same: Vec<usize> = (0..self.0.len()).filter(|i| self.0[*i].2 == cat).collect();
+        if same.len() > FINDS_PER_KIND {
+            if let Some(last) = same.into_iter().min_by_key(|i| (self.0[*i].0, self.0[*i].1)) {
+                self.0.swap_remove(last);
+            }
+        }
+    }
+
+    fn list(mut self) -> Vec<FoundFile> {
+        let kind = |cat: &str| FIND_KINDS.iter().position(|k| *k == cat);
+        self.0.sort_by(|a, b| kind(a.2).cmp(&kind(b.2)).then((b.0, b.1).cmp(&(a.0, a.1))));
+        self.0
+            .into_iter()
+            .map(|(_, size, cat, p)| FoundFile {
+                name: p.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default(),
+                path: p.to_string_lossy().to_string(),
+                category: cat.to_string(),
+                size,
+            })
+            .collect()
+    }
+}
+
 fn ext_of(p: &Path) -> String {
     p.extension()
         .map(|e| e.to_string_lossy().to_ascii_lowercase())
@@ -539,6 +577,7 @@ pub fn organize(
         }
     };
     let mut photos_for_preview: Vec<(u64, PathBuf)> = Vec::new();
+    let mut finds = Finds::default();
     let mut done = 0u64;
 
     // 0) Files brought back from Windows' saved copies are whole and named
@@ -556,6 +595,7 @@ pub fn organize(
                 photos_for_preview.push((size, p.clone()));
             }
             if size > 0 {
+                finds.add(true, size, category_of(&ext), &p);
                 saved.add(p, size, None);
             }
         }
@@ -658,6 +698,7 @@ pub fn organize(
             }
             summary.total_bytes += size;
             let ext = ext_of(&dest);
+            finds.add(true, size, category_of(&ext), &dest);
             if category_of(&ext) == "photos" && previewable(&ext) && size >= SMALL_IMAGE_BYTES {
                 photos_for_preview.push((size, dest));
             }
@@ -759,6 +800,7 @@ pub fn organize(
                 let e = counts.entry(cat).or_default();
                 e.0 += 1;
                 e.1 += size;
+                finds.add(false, size, cat, &dest);
                 if cat == "photos" && previewable(&ext) {
                     photos_for_preview.push((size, dest));
                 }
@@ -844,6 +886,7 @@ pub fn organize(
         .take(24)
         .map(|(_, p)| p.to_string_lossy().to_string())
         .collect();
+    summary.sample_files = finds.list();
 
     // Keep the engine logs, drop the now-empty raw folders.
     if let Some(r) = walkdir::WalkDir::new(&deep_dir)
@@ -1054,6 +1097,26 @@ mod tests {
         assert!(session.join(ORIGINAL_NAMES).join("Lost folder 2/00000000deadbeef").exists());
         assert!(!session.join(BROKEN_FOLDER).exists());
         assert_eq!((s.original_names, s.clutter, s.cant_open, s.health_checked), (2, 5, 0, 1));
+        let _ = fs::remove_dir_all(&session);
+    }
+
+    #[test]
+    fn a_few_files_of_each_kind_are_shown_by_name() {
+        let (session, work) = session("finds");
+        put(&work.join("quick/Papers/Letter.txt"), b"a short letter");
+        for n in 1..=5u8 {
+            put(&work.join(format!("deep/recup.1/f000000{n}.txt")), &vec![b'a' + n; 100 * n as usize]);
+        }
+        put(&work.join("deep/recup.1/f0000009.mp3"), b"not a real song, but a file");
+        let o = OrgOptions { check_health: false, ..opts() };
+        let s = organize(&session, &work, &o, &|_, _| {});
+        let shown: Vec<_> = s.sample_files.iter().map(|f| (f.category.as_str(), f.name.as_str())).collect();
+        // Sounds before documents; its own name first, then the biggest.
+        assert_eq!(
+            shown,
+            [("audio", "f0000009.mp3"), ("documents", "Letter.txt"), ("documents", "f0000005.txt"), ("documents", "f0000004.txt")]
+        );
+        assert!(s.sample_files.iter().all(|f| Path::new(&f.path).exists()));
         let _ = fs::remove_dir_all(&session);
     }
 

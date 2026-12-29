@@ -3,12 +3,14 @@
 ## 0.4.0 (not released yet)
 
 - **A completely new look.** RecovMe is now made of living dots, like the trail in
-  its icon. They come together into the drive you point at, into the arrow that
-  shows how far a scan is, and into the number of files that came back. Dark by
-  default; Light and Match This Computer are in Settings.
+  its icon. They come together into the drive you point at, and into the arrow that
+  shows how far a scan is. Dark by default; Light and Match This Computer are in
+  Settings. Every kind of file has its own small picture.
 - **Drive Map.** While a scan runs you see which part of the drive has been read,
   and where files were found.
 - **Photos open large,** during and after a scan. The arrow keys go to the next.
+- **A look at your files.** After a scan you see the photos that came back, and a few
+  videos, sounds, documents and archives by name. A click shows where they are.
 - **Past Recoveries.** Every finished scan that brought files back, with a button
   that opens its folder. The list stays on your computer, and you can clear it.
 - **Drives appear by themselves** when you plug them in (on Windows, when you come

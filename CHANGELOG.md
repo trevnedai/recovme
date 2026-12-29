@@ -32,7 +32,7 @@
 - **Drives and memory cards only.** Android phones and iPhone or iPad backups are no
   longer offered: RecovMe could only copy what was still there, so it disappointed
   more often than it helped. *Lost Files on a Phone?* now says where to look instead.
-  Without Google's Android tool, RecovMe is also a much smaller download.
+  Without Google's Android tool, RecovMe is also a smaller download: about half the size on a Mac.
 - **Settings:** look, movement (turn the dots off), updates, help and licenses in
   one place. RecovMe also follows the computer's Reduce Motion setting.
 

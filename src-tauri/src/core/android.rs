@@ -251,15 +251,24 @@ struct Planned {
     dest_dir: PathBuf,
 }
 
-fn plan(listing: &str, ctx: &Ctx) -> (Vec<Planned>, u64) {
+/// What to copy, how many files weren't wanted, and how many have a name this
+/// computer can't use.
+fn plan(listing: &str, ctx: &Ctx) -> (Vec<Planned>, u64, u64) {
     let mut seen: HashSet<String> = HashSet::new();
     let mut out = Vec::new();
     let mut skipped = 0;
+    let mut odd_names = 0;
     for line in listing.lines() {
         let mut cols = line.splitn(4, '\t');
         let (Some(tag), Some(root), Some(base), Some(file)) = (cols.next(), cols.next(), cols.next(), cols.next()) else {
             continue;
         };
+        // The list comes from the phone: only plain paths inside the folder
+        // that was listed are copied, never one that leads out of it.
+        let under = format!("{}/", base.trim_end_matches('/'));
+        if !file.starts_with(&under) || file.chars().any(char::is_control) || file.split('/').any(|c| c == "." || c == "..") {
+            continue;
+        }
         // Memory cards and some phones ignore upper/lower case: ".Trash" is ".trash".
         if !seen.insert(file.to_lowercase()) {
             continue;
@@ -267,7 +276,11 @@ fn plan(listing: &str, ctx: &Ctx) -> (Vec<Planned>, u64) {
         let name = file.rsplit('/').next().unwrap_or(file);
         // adb names the copy after the phone's file, so it must be one plain name
         // here too (Windows reads "\" and "C:" in a name as folders and drives).
-        if name == ".nomedia" || !plain_name(name) {
+        if name == ".nomedia" {
+            continue;
+        }
+        if !plain_name(name) {
+            odd_names += 1;
             continue;
         }
         let shown = untrash_name(name).unwrap_or(name);
@@ -314,7 +327,7 @@ fn plan(listing: &str, ctx: &Ctx) -> (Vec<Planned>, u64) {
         }
         out.push(Planned { remote: file.to_string(), dest_dir: dest });
     }
-    (out, skipped)
+    (out, skipped, odd_names)
 }
 
 pub fn run(adb_path: &Path, serial: &str, places: &[String], ctx: &mut Ctx) -> Result<(), String> {
@@ -328,7 +341,7 @@ pub fn run(adb_path: &Path, serial: &str, places: &[String], ctx: &mut Ctx) -> R
     if !listing.contains("RECOVME-LIST-END") {
         return Err("The phone stopped answering while its files were listed. Keep it unlocked and connected, then try again.".into());
     }
-    let (planned, _skipped) = plan(&listing, ctx);
+    let (planned, _skipped, odd_names) = plan(&listing, ctx);
     let no_app_data = listing.contains("RECOVME-NO-APP-DATA");
     let total = planned.len() as u64;
 
@@ -434,6 +447,13 @@ RecovMe copied the places where deleted and forgotten files survive: trash folde
         ctx.notes.push(format!(
             "{failed} file{} couldn't be copied: the phone didn't allow it, or it was locked or disconnected during the copy.",
             if failed == 1 { "" } else { "s" }
+        ));
+    }
+    if odd_names > 0 {
+        ctx.notes.push(format!(
+            "{odd_names} file{} on the phone had a name that can't be used on this computer, so {} left on the phone.",
+            if odd_names == 1 { "" } else { "s" },
+            if odd_names == 1 { "it was" } else { "they were" }
         ));
     }
     ctx.notes.push(

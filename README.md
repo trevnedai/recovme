@@ -12,7 +12,7 @@
   <a href="https://github.com/trevnedai/recovme/releases/latest"><img src="https://img.shields.io/github/v/release/trevnedai/recovme?label=download&color=f2a33a" alt="Latest release"></a>
   <img src="https://img.shields.io/badge/macOS-11%2B%20(Apple%20silicon)-0e3b39" alt="macOS 11 or later, Apple silicon">
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0e3b39" alt="Windows 10 and 11">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-0b7a6b" alt="GPL-3.0 license"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-0b7a6b" alt="GPL-3.0-or-later license"></a>
 </p>
 
 <p align="center">
@@ -33,9 +33,8 @@
 </p>
 
 Bring back deleted and formatted photos, videos, music, recordings, CCTV and dashcam footage
-and documents from SD cards, USB sticks, external drives and hard disks, and copy what still
-survives on Android phones and in iPhone or iPad backups. Free, open source,
-private (nothing leaves your computer) and **read-only** on the drive you scan.
+and documents from SD cards, USB sticks, external drives and hard disks. Free, open source,
+private (your files never leave your computer) and **read-only** on the drive you scan.
 
 Runs on **macOS 11 or later (Apple silicon)** and **Windows 10/11 (64-bit)**.
 
@@ -48,9 +47,9 @@ you can save them. RecovMe doesn't.
 |---|---|---|
 | Saving the files it finds | Pay first (license or subscription) | Free, always |
 | How much you can recover | A free limit of 100 MB to 2 GB | No limit |
-| Account or sign-up | Often required | None |
-| Your files | Varies; many collect usage data | Never leave your computer |
-| Source code | Closed | Open (GPL-3.0) |
+| Source code | Closed | Open (GPL-3.0-or-later) |
+
+Your files never leave your computer: RecovMe has no account, no ads and no tracking.
 
 If RecovMe brought your files back, the best thanks is a ⭐ on this repo, or telling someone
 who just lost theirs. Donations are optional: [recovme.app/#coffee](https://recovme.app/#coffee).
@@ -73,20 +72,13 @@ copies of files Quick Scan already found by name.
 
 ### Phones and tablets
 
-Phones can't be searched block by block like a memory card: iPhones never allow it, and
-Android phones encrypt their storage and erase deleted space. So RecovMe copies the places
-where deleted files really survive, and lists them under **Phones & Tablets**:
+RecovMe doesn't read phones. They can't be searched block by block like a memory card, and
+files that are fully deleted from a phone can't be brought back by any app. The app's
+*Lost Files on a Phone?* help says where deleted files often still are, such as the Trash of
+Google Photos and *Recently Deleted* on an iPhone.
 
-| Device | How | What it brings back |
-|---|---|---|
-| **Android** | USB debugging, through Google's `adb` (bundled) | The system trash (Android 11+ keeps deleted photos and videos 30 days as hidden `.trashed-…` files; names are restored) and unfinished `.pending-…` files, gallery and file manager trash (Samsung Gallery and My Files, restored to their original folder; Xiaomi, Huawei, OPPO, OnePlus, vivo, Files by Google), Telegram's cache of viewed media, WhatsApp (statuses included), Telegram, Viber and other chat media, thumbnail caches (mostly useful before Android 10, which deletes thumbnails with the photo). Optionally a copy of everything in the phone's own folders. Files with no extension are identified by their content. |
-| **iPhone / iPad** | The backups Finder, iTunes or Apple Devices made on this computer, found automatically (or open one from another drive with *Open a Disk Image or Backup…*) | Camera Roll with original names (Recently Deleted and the Hidden album in their own folders, read from the Photos library), previews of iCloud-only photos, messages in Messages → Recently Deleted (iOS 16+) as a text file with their photos, Messages and WhatsApp attachments, voice memos with their titles, Notes, Files and app documents. **Encrypted backups** are opened with their password, which is never saved. |
-
-**What it can't do:** bring back files that are fully deleted from a phone. Nothing can:
-the data no longer exists on the phone. The app says so before the first phone scan.
-
-Memory cards from cameras, drones, dashcams and consoles are drives: put them in a card
-reader. If an Android phone has a memory card, scanning the card in a reader finds more.
+Memory cards from phones, cameras, drones, dashcams and consoles are drives: put them in a
+card reader.
 
 ### Speed
 - Deep Scan searches the **whole drive** by default, so it finds the most even after a format, and leaves out files that are still on the drive. Turn off *Search the whole drive* for a faster search of free space only.
@@ -110,11 +102,6 @@ reader. If an Android phone has a memory card, scanning the card in a reader fin
 
 - **macOS:** enter your password when asked — the engines need it to read the drive. If a scan says it can't read the drive, allow RecovMe in *System Settings → Privacy & Security → Full Disk Access*.
 - **Windows:** the app asks for administrator rights when it opens (needed for raw disk access).
-- **Android:** turn on *USB debugging* (Settings → About phone → tap *Build number* 7 times →
-  Developer options), connect the phone, and tap *Allow* on the phone. The app's
-  *Phone Not Listed?* link shows the steps.
-- **iPhone / iPad:** scan an existing backup *before* making a new one, since a new backup
-  replaces the old one. On macOS, reading backups needs *Full Disk Access* for RecovMe.
 
 ## Building
 
@@ -184,10 +171,11 @@ cargo run --bin recovme-cli -- /path/to/card.img /path/to/save smart photos,vide
 ## Licenses
 
 RecovMe is GPL-3.0-or-later, with the additional terms in [NOTICE.md](NOTICE.md). It bundles, unmodified and as separate programs:
-PhotoRec © Christophe Grenier, CGSecurity (GPL-2.0-or-later) and The Sleuth Kit © Brian Carrier
+PhotoRec © Christophe Grenier, CGSecurity (GPL-2.0-or-later; on Mac built unchanged from the 7.3
+development source, on Windows the official 7.2), and The Sleuth Kit 4.15.0 © Brian Carrier
 and contributors (IBM Public License / Common Public License and others — see `licenses/`
-in the engine folder), and Android's adb from the Android SDK Platform-Tools © Google
-(Apache-2.0, from the Android Open Source Project; see `NOTICE.txt` in the `adb` engine folder).
+in the engine folder).
+[NOTICE.md](NOTICE.md) lists where their source code is and how to get it.
 
 ## Name, trademark and official downloads
 
@@ -206,7 +194,7 @@ Genuine RecovMe comes only from [recovme.app](https://recovme.app) and this repo
 
 ## Signing the Windows installer
 
-Windows installers are signed for free through the [SignPath Foundation](https://signpath.org) open-source program (see the [code signing policy](https://recovme.app/code-signing.html)). Signing switches on by itself once these repository secrets exist:
+The Windows installer isn't code-signed yet (see the [code signing policy](https://recovme.app/code-signing.html)). The build can sign it through [SignPath](https://signpath.org): that switches on by itself once these repository secrets exist:
 
 | Secret | What it is |
 |---|---|
@@ -227,7 +215,7 @@ Dhan Denvert Asuncion may also distribute it under other license terms in future
 
 ## Author
 
-RecovMe is created and developed by **Dhan Denvert Asuncion**. It builds on [PhotoRec](https://www.cgsecurity.org/wiki/PhotoRec) by Christophe Grenier, [The Sleuth Kit](https://www.sleuthkit.org) by Brian Carrier and contributors, and Android's [adb](https://developer.android.com/tools/adb) (Apache 2.0, from the Android Open Source Project).
+RecovMe is created and developed by **Dhan Denvert Asuncion**. It builds on [PhotoRec](https://www.cgsecurity.org/wiki/PhotoRec) by Christophe Grenier and [The Sleuth Kit](https://www.sleuthkit.org) by Brian Carrier and contributors.
 
 ## Website
 

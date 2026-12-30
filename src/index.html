@@ -1,6 +1,6 @@
 <!doctype html>
 <!-- RecovMe — Copyright © 2026 Dhan Denvert Asuncion. SPDX-License-Identifier: GPL-3.0-or-later (with additional terms: see NOTICE.md) -->
-<html lang="en">
+<html lang="en" data-look="dark">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -8,222 +8,314 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <!-- The living dots, behind everything (dots.js) -->
+  <canvas id="dots" aria-hidden="true"></canvas>
+
   <div class="app">
-    <!-- ───────── Sidebar: the drives ───────── -->
-    <aside class="side" aria-label="Drives">
-      <div class="side-top" data-tauri-drag-region>
-        <img src="icon.png" alt="" class="logo" data-tauri-drag-region />
-        <span class="wordmark" data-tauri-drag-region>RecovMe</span>
+    <header class="top" data-tauri-drag-region>
+      <div class="brand" data-tauri-drag-region>
+        <img src="icon.png" alt="" class="logo" width="34" height="34" data-tauri-drag-region />
+        <span class="wordmark" data-tauri-drag-region>Recov<b data-tauri-drag-region>Me</b></span>
       </div>
-      <div class="side-head">
-        <h2>Drives</h2>
-        <button class="icon-btn" id="btnRefresh" aria-label="Refresh Drives" title="Refresh Drives">
-          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 10a6.5 6.5 0 1 1-1.9-4.6"/><path d="M16.5 3.5v3.6h-3.6"/></svg>
-        </button>
+      <!-- Where you are: the trail of the icon, growing towards your files -->
+      <ol class="trail" id="trail" aria-label="Steps">
+        <li data-step="home">Drive</li>
+        <li data-step="setup">Choose</li>
+        <li data-step="scan">Scan</li>
+        <li data-step="done">Files</li>
+      </ol>
+      <div class="top-actions">
+        <button class="quiet" id="btnPast"><i data-icon="past"></i><span>Past Recoveries</span></button>
+        <button class="quiet" id="btnSettings"><i data-icon="settings"></i><span>Settings</span></button>
       </div>
-      <nav id="drives" class="drive-list" aria-live="polite">
-        <p class="side-empty">Looking for drives…</p>
-      </nav>
-      <div class="side-foot">
-        <button class="side-link" id="btnImage">
-          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M5 2.5h6.5L15 6v11.5H5z"/><path d="M11.5 2.5V6H15"/></svg>
-          Open a Disk Image or Backup…
-        </button>
-        <button class="side-link" id="btnSupport">
-          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8h10v4a4 4 0 0 1-4 4h-2a4 4 0 0 1-4-4V8Z"/><path d="M13.5 9h1.2a2 2 0 0 1 0 4h-1.2"/><path d="M7 3.5c0 .8.8 1.2.8 2M10 3.5c0 .8.8 1.2.8 2"/></svg>
-          Support RecovMe
-        </button>
-        <p class="engines" id="engineBadge"></p>
-        <p class="version"><span id="versionText">RecovMe</span> · <button class="link" id="btnUpdates">Check for Updates</button></p>
-        <p class="copyright">© 2026 Dhan Denvert Asuncion</p>
-      </div>
-    </aside>
+    </header>
 
-    <!-- ───────── Main ───────── -->
     <main class="main">
-      <div class="main-drag" data-tauri-drag-region></div>
+      <!-- ───────── 1. Which drive? ───────── -->
+      <section id="viewHome" class="view home" aria-labelledby="homeTitle">
+        <div class="stage" id="stageHome"><img src="icon.png" alt="" class="plain" /></div>
+        <h1 id="homeTitle" data-form="words">Get Your Files Back</h1>
+        <p class="lead">Pick the drive they were on. RecovMe only reads it: nothing is ever written to it.</p>
+        <p class="stop"><span class="dot3" aria-hidden="true"><i></i><i></i><i></i></span><span><b>Stop using that drive now.</b> Every new file on it can cover what you want back.</span></p>
+        <div class="drives" id="drivesBox">
+          <div class="shelf-head">
+            <h2 id="shelfTitle">Drives</h2>
+            <button class="quiet" id="btnRefresh"><i data-icon="refresh"></i><span>Refresh</span></button>
+          </div>
+          <nav id="drives" class="shelf" aria-labelledby="shelfTitle" aria-live="polite"></nav>
+        </div>
+        <div class="home-foot">
+          <button class="quiet" id="btnPhoneHelp"><i data-icon="android"></i><span>Lost Files on a Phone?</span></button>
+        </div>
+      </section>
 
-      <!-- Welcome: nothing picked yet -->
-      <section id="viewWelcome" class="view">
-        <div class="welcome">
-          <div class="hero">
-            <div class="hero-copy">
-              <h1>Get Your Files Back</h1>
-              <p class="lead">Photos, videos, music, recordings and documents. Pick the drive they were on. RecovMe only reads it — nothing on the drive is changed.</p>
+      <!-- ───────── 2. What to look for ───────── -->
+      <section id="viewSetup" class="view setup hidden" aria-labelledby="driveName">
+        <div class="side">
+          <button class="quiet back" id="btnBack"><i data-icon="back"></i><span>All Drives</span></button>
+          <div class="stage" id="stageSetup"><span class="plain" id="driveArt"></span></div>
+          <h1 id="driveName"></h1>
+          <p class="meta" id="driveMeta"></p>
+          <div id="chanceBox" class="chance hidden">
+            <p class="chance-head"><span class="meter" id="chanceMeter" aria-hidden="true"><i></i><i></i><i></i><i></i></span><b id="driveChance"></b></p>
+            <p id="chanceReason"></p>
+            <p class="honest">No app can know the percentage before a scan. RecovMe counts it for you afterwards.</p>
+            <ul id="chanceTips"></ul>
+          </div>
+          <div class="tm-row hidden" id="tmRow">
+            <button class="btn" id="btnTimeMachine">Open Time Machine</button>
+            <span>Files in a backup come back whole, with their names.</span>
+          </div>
+          <p id="driveInfo" class="note hidden"></p>
+        </div>
+
+        <div class="choices">
+          <div class="block hidden" id="passwordBlock">
+            <h2><label for="backupPassword">Backup Password</label></h2>
+            <p class="help" id="passwordHelp">The password you chose when you turned on “Encrypt local backup”, not the iPhone's passcode. It is only used on this computer and never saved.</p>
+            <input type="password" class="field" id="backupPassword" autocomplete="off" spellcheck="false" aria-describedby="passwordHelp" />
+          </div>
+
+          <div class="block hidden" id="savedBlock">
+            <h2>Windows' Saved Copies</h2>
+            <label class="toggle"><input type="checkbox" id="optSaved" checked /><span class="switch"></span><span><b>Look in Windows' saved copies first</b><span id="savedText"></span></span></label>
+          </div>
+
+          <div class="block">
+            <h2>What Are You Looking For?</h2>
+            <div class="kinds" id="chips">
+              <button class="tile kind on" data-cat="photos" data-tone="photos" data-form aria-pressed="true"><i data-icon="pic-photos"></i><span>Photos</span></button>
+              <button class="tile kind on" data-cat="videos" data-tone="videos" data-form aria-pressed="true"><i data-icon="pic-videos"></i><span>Videos</span></button>
+              <button class="tile kind" data-cat="audio" data-tone="audio" data-form aria-pressed="false"><i data-icon="pic-audio"></i><span>Music &amp; Audio</span></button>
+              <button class="tile kind on" data-cat="documents" data-tone="documents" data-form aria-pressed="true"><i data-icon="pic-documents"></i><span>Documents</span></button>
+              <button class="tile kind" data-cat="archives" data-tone="archives" data-form aria-pressed="false"><i data-icon="pic-archives"></i><span>Archives</span></button>
+              <button class="tile kind" data-cat="everything" data-tone="amber" data-form aria-pressed="false"><i data-icon="pic-everything"></i><span>All File Types</span></button>
             </div>
           </div>
-          <div class="how">
-            <div><h3>Pick the Drive or Phone</h3><p>An SD card, USB stick, external drive or hard disk, an Android phone, or an iPhone or iPad backup. Choose it on the left.</p></div>
-            <div><h3>Choose What to Find</h3><p>Photos, videos, music, documents, or any of the 480+ file types it knows.</p></div>
-            <div><h3>Save Somewhere Safe</h3><p>Files are restored to a different drive, sorted by type, with photos and videos named by the date they were taken.</p></div>
+
+          <div class="block hidden" id="placesBlock">
+            <h2>Where to Look</h2>
+            <div class="kinds two" id="places">
+              <button class="tile kind on" data-place="trash" data-tone="teal" data-form aria-pressed="true"><i data-icon="trash"></i><span>Recently Deleted &amp; Trash</span></button>
+              <button class="tile kind on" data-place="thumbnails" data-tone="teal" data-form aria-pressed="true"><i data-icon="thumbnails"></i><span>Photo Thumbnails</span></button>
+              <button class="tile kind on" data-place="apps" data-tone="teal" data-form aria-pressed="true"><i data-icon="chat"></i><span>WhatsApp, Telegram &amp; Other Chats</span></button>
+              <button class="tile kind" data-place="all" data-tone="teal" data-form aria-pressed="false"><i data-icon="folders"></i><span>Everything in the Phone's Folders</span></button>
+            </div>
           </div>
-          <div class="tip">
-            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="10" cy="10" r="7.5"/><path d="M10 9v5M10 6.2v.1"/></svg>
-            <p><b>Stop using the drive now.</b> Every new file copied onto it can overwrite what you want back.</p>
+
+          <div class="block" id="modesBlock">
+            <h2>How Should It Look?</h2>
+            <div class="modes" id="modes" role="radiogroup" aria-label="Scan type">
+              <button class="tile mode on" data-mode="smart" data-tone="amber" data-form role="radio" aria-checked="true">
+                <i data-icon="smart"></i>
+                <span class="mode-title">Smart Scan</span>
+                <span class="mode-text">Recommended. Original names first, then a deep search for everything else.</span>
+              </button>
+              <button class="tile mode" data-mode="quick" data-tone="amber" data-form role="radio" aria-checked="false">
+                <i data-icon="quick"></i>
+                <span class="mode-title">Quick Scan</span>
+                <span class="mode-text">Minutes. Recently deleted files with their names and folders.</span>
+              </button>
+              <button class="tile mode" data-mode="deep" data-tone="amber" data-form role="radio" aria-checked="false">
+                <i data-icon="deep"></i>
+                <span class="mode-title">Deep Scan</span>
+                <span class="mode-text">Thorough. Finds files by their content, even after a format.</span>
+              </button>
+            </div>
           </div>
+
+          <div class="block">
+            <h2>Save Recovered Files To</h2>
+            <button class="tile save" id="btnPick" data-tone="teal" data-form>
+              <i data-icon="folder"></i>
+              <span class="save-path" id="savePath">—</span>
+              <span class="go">Change…</span>
+            </button>
+            <div id="saveError" class="note danger hidden" role="alert"></div>
+            <div id="saveCloud" class="note warn hidden">This folder syncs to the cloud, so recovered files will be uploaded too. Pick a folder outside OneDrive or iCloud to keep them on this computer.</div>
+          </div>
+
+          <details class="block fold hidden" id="expectBlock">
+            <summary>What to Expect</summary>
+            <div class="expect-cols">
+              <div class="can"><h3>Can Bring Back</h3><ul id="expectCan"></ul></div>
+              <div class="cant"><h3>Can't Bring Back</h3><ul id="expectCant"></ul></div>
+            </div>
+            <p class="help" id="expectWhy"></p>
+            <p class="help" id="expectFirst"></p>
+          </details>
+
+          <details class="block fold" id="moreBlock">
+            <summary>More Options</summary>
+            <label class="toggle"><input type="checkbox" id="optWhole" checked /><span class="switch"></span><span><b>Search the whole drive</b>Finds the most, even after a format or when the drive shows as empty. Files that are still on the drive are left out. Turn off for a faster search of free space only.</span></label>
+            <label class="toggle"><input type="checkbox" id="optDedupe" checked /><span class="switch"></span><span><b>Remove duplicates</b>Keep one copy of files that are identical.</span></label>
+            <label class="toggle"><input type="checkbox" id="optRename" checked /><span class="switch"></span><span><b>Name photos by date taken</b>Sorted into month folders, like 2024-07.</span></label>
+            <label class="toggle"><input type="checkbox" id="optSmall" checked /><span class="switch"></span><span><b>Set tiny thumbnails aside</b>Small preview images go into their own folder.</span></label>
+            <label class="toggle"><input type="checkbox" id="optHealth" checked /><span class="switch"></span><span><b>Check files for damage</b>Reads each file's structure. Files that are cut short or overwritten go into their own folders, with the reason.</span></label>
+            <label class="toggle"><input type="checkbox" id="optClutter" checked /><span class="switch"></span><span><b>Set system and cache files aside</b>Files the computer made for itself, like thumbnail caches and folder settings.</span></label>
+            <label class="toggle mac-only"><input type="checkbox" id="optUnmount" checked /><span class="switch"></span><span><b>Protect the drive while scanning</b>Unmounts it so the Mac can't write to it. It comes back when the scan ends.</span></label>
+            <label class="toggle windows-only" id="safeCopyRow"><input type="checkbox" id="optSafeCopy" /><span class="switch"></span><span><b>Safe Copy for a failing drive</b>Reads the drive only once, into a copy in the save folder, skipping damaged areas, then searches that copy. Needs free space as big as the drive.</span></label>
+          </details>
         </div>
       </section>
 
-      <!-- Setup: a drive is picked -->
-      <section id="viewSetup" class="view hidden">
-        <header class="drive-head">
-          <span class="drive-art" id="driveArt"></span>
-          <div>
-            <h1 id="driveName"></h1>
-            <p class="meta" id="driveMeta"></p>
+      <!-- ───────── 3. Scanning ───────── -->
+      <section id="viewScan" class="view scan hidden" aria-labelledby="scanTitle">
+        <div class="scan-top">
+          <div class="stage" id="stageScan">
+            <div class="plain">
+              <span class="pct" id="statPercent">—</span>
+              <div class="track" id="progress" role="progressbar" aria-label="Scan progress" aria-valuemin="0" aria-valuemax="100"><div class="fill" id="progressFill"></div></div>
+            </div>
+            <span class="stage-word" id="stageWord" aria-hidden="true"></span>
           </div>
-          <span class="chance" id="driveChance"></span>
-        </header>
-        <div id="driveWarn" class="note warn hidden"></div>
-        <div id="driveInfo" class="note info hidden"></div>
-
-        <div class="block expect hidden" id="expectBlock">
-          <h2>What to Expect</h2>
-          <div class="expect-cols">
-            <div class="can"><h3>Can Bring Back</h3><ul id="expectCan"></ul></div>
-            <div class="cant"><h3>Can't Bring Back</h3><ul id="expectCant"></ul></div>
-          </div>
-          <p class="expect-why" id="expectWhy"></p>
-          <p class="expect-first" id="expectFirst"></p>
-        </div>
-
-        <div class="block hidden" id="passwordBlock">
-          <h2>Backup Password</h2>
-          <input type="password" class="field" id="backupPassword" autocomplete="off" spellcheck="false" placeholder="Password" aria-describedby="passwordHelp" />
-          <p class="field-help" id="passwordHelp">The password you chose when you turned on “Encrypt local backup”, not the iPhone's passcode. It is only used on this computer and never saved.</p>
-        </div>
-
-        <div class="block hidden" id="placesBlock">
-          <h2>Look In</h2>
-          <div class="chips" id="places">
-            <button class="chip on" data-place="trash" aria-pressed="true">Recently Deleted &amp; Trash</button>
-            <button class="chip on" data-place="thumbnails" aria-pressed="true">Photo Thumbnails</button>
-            <button class="chip on" data-place="apps" aria-pressed="true">WhatsApp, Telegram &amp; Other Chats</button>
-            <button class="chip" data-place="all" aria-pressed="false">Everything in the Phone's Folders</button>
+          <div class="scan-info">
+            <h1 id="scanTitle">Scanning</h1>
+            <p class="meta" id="scanLabel" role="status">Getting ready…</p>
+            <ol class="phases" id="phases" aria-label="Scan steps"></ol>
+            <dl class="stats">
+              <div><dt>Files Found</dt><dd id="statFiles">0</dd></div>
+              <div><dt>Time Left</dt><dd id="statEta">—</dd><dd class="small" id="statEnd"></dd></div>
+              <div><dt>Elapsed</dt><dd id="statElapsed">0:00</dd></div>
+            </dl>
+            <p class="detail" id="scanDetail"></p>
           </div>
         </div>
-
-        <div class="block">
-          <h2>Look For</h2>
-          <div class="chips" id="chips">
-            <button class="chip on" data-cat="photos" aria-pressed="true">Photos</button>
-            <button class="chip on" data-cat="videos" aria-pressed="true">Videos</button>
-            <button class="chip" data-cat="audio" aria-pressed="false">Music &amp; Audio</button>
-            <button class="chip on" data-cat="documents" aria-pressed="true">Documents</button>
-            <button class="chip" data-cat="archives" aria-pressed="false">Archives</button>
-            <button class="chip" data-cat="everything" aria-pressed="false">All File Types</button>
+        <div class="map hidden" id="mapBlock">
+          <div class="map-head">
+            <h2>Drive Map</h2>
+            <p class="legend"><span class="k read">Read</span><span class="k found">Files found here</span><span class="k todo">Still to read</span></p>
           </div>
+          <div class="map-box"><canvas id="map" role="img" aria-label="Which part of the drive has been read, and where files were found"></canvas><span class="map-tip hidden" id="mapTip"></span></div>
         </div>
-
-        <div class="block" id="modesBlock">
-          <h2>Scan</h2>
-          <div class="modes" id="modes" role="radiogroup" aria-label="Scan type">
-            <button class="mode on" data-mode="smart" role="radio" aria-checked="true">
-              <span class="mode-title">Smart Scan <span class="rec">Recommended</span></span>
-              <span class="mode-text">Original names first, then a deep search for everything else.</span>
-            </button>
-            <button class="mode" data-mode="quick" role="radio" aria-checked="false">
-              <span class="mode-title">Quick Scan</span>
-              <span class="mode-text">Minutes. Recently deleted files with their names and folders.</span>
-            </button>
-            <button class="mode" data-mode="deep" role="radio" aria-checked="false">
-              <span class="mode-title">Deep Scan</span>
-              <span class="mode-text">Thorough. Finds files by their content, even after a format.</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="block">
-          <h2>Save Recovered Files To</h2>
-          <div class="save">
-            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M2.5 5.5a1 1 0 0 1 1-1h4l1.6 1.8h7.4a1 1 0 0 1 1 1v8.2a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1z"/></svg>
-            <span class="save-path" id="savePath">—</span>
-            <button class="btn" id="btnPick">Change…</button>
-          </div>
-          <div id="saveError" class="note danger hidden"></div>
-          <div id="saveCloud" class="note warn hidden">This folder syncs to the cloud, so recovered files will be uploaded too. Pick a folder outside OneDrive or iCloud to keep them on this computer.</div>
-        </div>
-
-        <details class="block more" id="moreBlock">
-          <summary>More Options</summary>
-          <label class="toggle"><input type="checkbox" id="optWhole" checked /><span class="switch"></span><span><b>Search the whole drive</b>Finds the most, even after a format or when the drive shows as empty. Files that are still on the drive are left out. Turn off for a faster search of free space only.</span></label>
-          <label class="toggle"><input type="checkbox" id="optDedupe" checked /><span class="switch"></span><span><b>Remove duplicates</b>Keep one copy of files that are identical.</span></label>
-          <label class="toggle"><input type="checkbox" id="optRename" checked /><span class="switch"></span><span><b>Name photos by date taken</b>Sorted into month folders, like 2024-07.</span></label>
-          <label class="toggle"><input type="checkbox" id="optSmall" checked /><span class="switch"></span><span><b>Set tiny thumbnails aside</b>Small preview images go into their own folder.</span></label>
-          <label class="toggle mac-only"><input type="checkbox" id="optUnmount" checked /><span class="switch"></span><span><b>Protect the drive while scanning</b>Unmounts it so the Mac can't write to it. It comes back when the scan ends.</span></label>
-        </details>
-      </section>
-
-      <!-- Scanning -->
-      <section id="viewScan" class="view hidden">
-        <header class="scan-head">
-          <h1 id="scanTitle">Scanning</h1>
-          <p class="meta" id="scanLabel">Getting ready…</p>
-        </header>
-        <div class="gauge">
-          <div class="gauge-top">
-            <span class="pct" id="statPercent">—</span>
-            <ol class="steps" id="phases" aria-label="Scan steps"></ol>
-          </div>
-          <div class="track" id="progress"><div class="fill" id="progressFill"></div></div>
-          <p class="detail" id="scanDetail"></p>
-        </div>
-        <dl class="stats">
-          <div><dt>Files Found</dt><dd id="statFiles">0</dd></div>
-          <div><dt>Time Left</dt><dd id="statEta">—</dd></div>
-          <div><dt>Elapsed</dt><dd id="statElapsed">0:00</dd></div>
-        </dl>
-        <div class="block">
+        <div class="block live">
           <h2>Photos Found So Far</h2>
           <div class="grid" id="liveGrid"><p class="empty">Photos appear here as soon as they are found.</p></div>
         </div>
       </section>
 
-      <!-- Done -->
-      <section id="viewDone" class="view hidden">
-        <header class="done-head">
-          <p class="meta" id="doneEyebrow">Finished</p>
-          <h1><span id="doneTotal">0</span> <span id="doneWord">Files</span> Recovered</h1>
-          <p class="meta" id="doneSub"></p>
-        </header>
-        <div id="doneNotes"></div>
-        <div class="results" id="results" role="list"></div>
-        <div class="coffee hidden" id="coffeeNote">
-          <p><b>RecovMe is free, and stays free.</b> If it brought your files back and saved you paying for a recovery app, you can buy me a coffee. It's completely optional.</p>
-          <button class="btn" id="btnCoffee">Buy Me a Coffee</button>
+      <!-- ───────── 4. What came back ───────── -->
+      <section id="viewDone" class="view done hidden" aria-labelledby="doneTitle">
+        <div class="came">
+        <div class="head">
+        <div class="stage" id="stageDone"><span class="plain pct" id="donePlain" aria-hidden="true"></span></div>
+        <h1 id="doneTitle"><span id="doneTotal" class="for-readers">0</span> <span id="doneWord">Files Recovered</span></h1>
+        <p class="meta" id="doneSub"></p>
+        <p class="meta" id="doneEyebrow">Finished</p>
         </div>
-        <div class="block" id="donePhotos">
-          <h2>A Look at Your Photos</h2>
+        <div id="doneNotes"></div>
+        <div class="health hidden" id="doneHealth">
+          <p class="health-head"><b id="healthShare"></b> <span>of the checked files open completely</span></p>
+          <div class="health-bar" aria-hidden="true"><i id="healthBar"></i></div>
+          <p class="help" id="healthText"></p>
+        </div>
+        <div class="results" id="results"></div>
+        <div class="block hidden" id="donePhotos">
+          <h2 id="lookTitle">A Look at Your Files</h2>
           <div class="grid" id="doneGrid"></div>
+          <div class="finds" id="doneFiles"></div>
+        </div>
+        <div id="doneNext" class="next hidden">
+          <h2 id="nextTitle">What to Try Next</h2>
+          <ul id="nextList"></ul>
+          <button class="btn" id="btnTryAgain"></button>
+        </div>
+        </div>
+        <div class="thanks">
+        <div class="coffee hidden" id="coffeeNote">
+          <h2><i data-icon="cup"></i> Did RecovMe Help You?</h2>
+          <span class="qr"><img src="paypal-qr.png" alt="QR code that opens the PayPal page to buy me a coffee" /></span>
+          <div>
+            <p>It's free, and stays free. If it brought your files back, you can buy me a coffee. It's completely optional.</p>
+            <button class="btn" id="btnCoffee">Buy Me a Coffee</button>
+          </div>
+        </div>
+        <!-- Our other apps, on the dotted trail of the RecovMe icon. It leads to dcegno.com. -->
+        <div class="family hidden" id="family">
+          <h2>More From Our Family Studio</h2>
+          <div class="family-trail" id="familyTrail">
+            <svg viewBox="0 0 364 226" aria-hidden="true" id="familyDots"></svg>
+            <button class="family-home" id="btnDcegno" title="Open dcegno.com in your browser">
+              <svg viewBox="-30 -26 248 248" aria-hidden="true"><rect x="-30" y="-26" width="248" height="248" rx="56" fill="#0f0f12"/><rect width="150" height="35" rx="17.5" fill="#9b5cff"/><rect y="53.5" width="188" height="35" rx="17.5" fill="#ff4d8d"/><rect y="107" width="188" height="35" rx="17.5" fill="#ff6a3d"/><rect y="160.5" width="150" height="35" rx="17.5" fill="#ffb13d"/></svg>
+              <b>Dcegno.com</b><small>See them all</small>
+            </button>
+          </div>
+          <p class="help" id="familyText"></p>
+        </div>
         </div>
       </section>
-
-      <!-- A newer version is out -->
-      <div class="update-bar hidden" id="updateBar" role="status">
-        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3v9.5M6 8.5l4 4 4-4M4 16.5h12"/></svg>
-        <p id="updateText"></p>
-        <button class="link" id="updateNotes">What's New</button>
-        <button class="btn" id="updateLater">Later</button>
-        <button class="btn primary" id="updateNow">Update and Restart</button>
-      </div>
-
-      <!-- Action bar -->
-      <footer class="bar">
-        <p class="bar-text" id="barText">Choose a drive on the left to begin.</p>
-        <div class="bar-actions">
-          <button class="btn hidden" id="btnAgain">Scan Another Drive</button>
-          <button class="btn danger hidden" id="btnStop">Stop</button>
-          <button class="btn primary hidden" id="btnOpen">Open Recovered Files</button>
-          <button class="btn primary" id="btnStart" disabled>Start Scan</button>
-        </div>
-      </footer>
     </main>
+
+    <!-- A newer version is out -->
+    <div class="update-bar hidden" id="updateBar" role="status">
+      <i data-icon="update"></i>
+      <p id="updateText"></p>
+      <button class="quiet" id="updateNotes"><span>What's New</span></button>
+      <button class="quiet" id="updateLater"><span>Later</span></button>
+      <button class="btn" id="updateNow">Update and Restart</button>
+    </div>
+
+    <!-- What happens next -->
+    <footer class="bar hidden" id="bar">
+      <p class="bar-text" id="barText"></p>
+      <div class="bar-actions">
+        <button class="quiet hidden" id="btnMissing"><span>Still Missing Something?</span></button>
+        <button class="btn hidden" id="btnAgain">Scan Another Drive</button>
+        <button class="btn danger hidden" id="btnStop">Stop</button>
+        <button class="btn primary hidden" id="btnOpen" data-tone="amber">Open Recovered Files</button>
+        <button class="btn primary" id="btnStart" data-tone="amber" disabled>Start Scan</button>
+      </div>
+    </footer>
   </div>
 
-  <!-- Dialog -->
+  <!-- ───────── Panels from the right ───────── -->
+  <div class="modal drawer hidden" id="pastModal" role="dialog" aria-modal="true" aria-labelledby="pastTitle">
+    <div class="drawer-card">
+      <header><h2 id="pastTitle">Past Recoveries</h2><button class="quiet only" id="pastClose" aria-label="Close"><i data-icon="close"></i></button></header>
+      <p class="help">Every finished scan, and where its files are. This list stays on this computer.</p>
+      <div id="pastList" class="past-list"></div>
+      <button class="quiet danger-word hidden" id="pastClear"><span>Clear the List</span></button>
+    </div>
+  </div>
+
+  <div class="modal drawer hidden" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="drawer-card">
+      <header><h2 id="settingsTitle">Settings</h2><button class="quiet only" id="settingsClose" aria-label="Close"><i data-icon="close"></i></button></header>
+      <h3 id="lookTitle">Look</h3>
+      <div class="looks" id="looks" role="radiogroup" aria-labelledby="lookTitle">
+        <button class="tile look" data-value="dark" data-tone="teal" role="radio"><span class="mini dark" aria-hidden="true"><i></i><i></i><i></i></span><span>Dark</span></button>
+        <button class="tile look" data-value="light" data-tone="teal" role="radio"><span class="mini light" aria-hidden="true"><i></i><i></i><i></i></span><span>Light</span></button>
+        <button class="tile look" data-value="match" data-tone="teal" role="radio"><span class="mini match" aria-hidden="true"><i></i><i></i><i></i></span><span>Match This Computer</span></button>
+      </div>
+      <h3>Movement</h3>
+      <label class="toggle"><input type="checkbox" id="optMotion" checked /><span class="switch"></span><span><b>Living dots and animations</b><span id="motionText">Turn off for a still picture. Dots rest by themselves when nothing happens.</span></span></label>
+      <h3>Updates</h3>
+      <label class="toggle"><input type="checkbox" id="optAutoUpdate" checked /><span class="switch"></span><span><b>Check for updates when RecovMe opens</b>Only asks GitHub whether a newer version exists. Your files never leave this computer.</span></label>
+      <div class="line"><p id="updateState" class="help" role="status"></p><button class="btn" id="btnUpdates">Check Now</button></div>
+      <h3>Help</h3>
+      <div class="links">
+        <button class="quiet" id="btnPhoneHelp2"><i data-icon="android"></i><span>Lost Files on a Phone?</span></button>
+        <button class="quiet" id="btnAbout"><i data-icon="documents"></i><span>About &amp; Licenses</span></button>
+        <button class="quiet" id="btnOfficial"><i data-icon="lock"></i><span>recovme.app, the Official Site</span></button>
+        <button class="quiet" id="btnSupport"><i data-icon="cup"></i><span>Support RecovMe</span></button>
+      </div>
+      <p class="fine"><span id="versionText">RecovMe</span> · Free and open source<br />© 2026 Dhan Denvert Asuncion</p>
+      <p class="fine bad" id="engineBadge"></p>
+    </div>
+  </div>
+
+  <!-- ───────── A photo, large ───────── -->
+  <div class="modal viewer hidden" id="viewer" role="dialog" aria-modal="true" aria-label="Photo">
+    <button class="quiet only viewer-close" id="viewerClose" aria-label="Close"><i data-icon="close"></i></button>
+    <button class="quiet only viewer-side prev" id="viewerPrev" aria-label="Previous photo"><i data-icon="back"></i></button>
+    <figure><img id="viewerImg" alt="" /><figcaption><b id="viewerName"></b><span id="viewerCount"></span><button class="quiet" id="viewerFolder"><i data-icon="folder"></i><span>Show Folder</span></button></figcaption></figure>
+    <button class="quiet only viewer-side nextp" id="viewerNext" aria-label="Next photo"><i data-icon="next"></i></button>
+  </div>
+
+  <!-- ───────── Dialogs ───────── -->
   <div class="modal hidden" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal-card">
-      <h3 id="modalTitle"></h3>
+      <h2 id="modalTitle"></h2>
       <p id="modalText"></p>
       <div class="modal-actions">
         <button class="btn" id="modalCancel">Cancel</button>
@@ -231,12 +323,20 @@
       </div>
     </div>
   </div>
+  <div class="modal hidden" id="missModal" role="dialog" aria-modal="true" aria-labelledby="missTitle">
+    <div class="modal-card">
+      <h2 id="missTitle">Still Missing Something?</h2>
+      <div id="missTips"></div>
+      <div id="missAside"><h3>What Was Set Aside</h3><p id="missAsideText"></p></div>
+      <div class="modal-actions"><button class="btn" id="missClose">Close</button></div>
+    </div>
+  </div>
   <div class="modal hidden" id="coffeeModal" role="dialog" aria-modal="true" aria-labelledby="coffeeTitle">
-    <div class="modal-card coffee-card">
-      <h3 id="coffeeTitle">Buy Me a Coffee</h3>
+    <div class="modal-card">
+      <h2 id="coffeeTitle">Buy Me a Coffee</h2>
       <p>RecovMe is free, and stays free. If it helped you, a coffee keeps it going. It's completely optional.</p>
       <div class="coffee-ways">
-        <img src="paypal-qr.png" alt="QR code that opens the PayPal page to buy me a coffee" class="qr" width="148" height="148">
+        <span class="qr"><img src="paypal-qr.png" alt="QR code that opens the PayPal page to buy me a coffee" /></span>
         <div>
           <p>Scan the code with your phone camera, or open PayPal here.</p>
           <button class="btn primary" id="coffeeOpen">Open PayPal</button>
@@ -248,12 +348,12 @@
     </div>
   </div>
   <div class="modal hidden" id="expectModal" role="dialog" aria-modal="true" aria-labelledby="expectTitle">
-    <div class="modal-card help-card">
-      <h3 id="expectTitle">Before You Start</h3>
+    <div class="modal-card wide">
+      <h2 id="expectTitle">Before You Start</h2>
       <p id="expectLead"></p>
       <div class="expect-cols">
-        <div class="can"><h4>Can Bring Back</h4><ul id="expectModalCan"></ul></div>
-        <div class="cant"><h4>Can't Bring Back</h4><ul id="expectModalCant"></ul></div>
+        <div class="can"><h3>Can Bring Back</h3><ul id="expectModalCan"></ul></div>
+        <div class="cant"><h3>Can't Bring Back</h3><ul id="expectModalCant"></ul></div>
       </div>
       <p id="expectModalFirst"></p>
       <div class="modal-actions">
@@ -262,39 +362,52 @@
       </div>
     </div>
   </div>
-  <div class="modal hidden" id="updateModal" role="dialog" aria-modal="true" aria-labelledby="updateTitle">
-    <div class="modal-card">
-      <h3 id="updateTitle">Updates</h3>
-      <p id="updateModalText"></p>
-      <label class="toggle"><input type="checkbox" id="optAutoUpdate" checked /><span class="switch"></span><span><b>Check for updates when RecovMe opens</b>Only asks GitHub whether a newer version exists. Your files never leave this computer.</span></label>
-      <div class="modal-actions">
-        <button class="btn" id="updateModalClose">Close</button>
-        <button class="btn primary hidden" id="updateModalInstall">Update and Restart</button>
-      </div>
-    </div>
-  </div>
   <div class="modal hidden" id="phoneModal" role="dialog" aria-modal="true" aria-labelledby="phoneTitle">
-    <div class="modal-card help-card">
-      <h3 id="phoneTitle">Recover From a Phone or Tablet</h3>
-      <p><b>Please read this first.</b> Phones can't be searched block by block like a memory card, so RecovMe can only bring back files that still exist somewhere: in the phone's trash, in thumbnail previews, in chat apps, or in an iPhone backup on this computer. Files that are fully deleted from a phone can't be brought back by RecovMe or by any other app.</p>
-      <h4>Android</h4>
-      <ol>
-        <li>On the phone, open Settings → About phone and tap <b>Build number</b> seven times.</li>
-        <li>Open Settings → Developer options (on some phones under System) and turn on <b>USB debugging</b>.</li>
-        <li>Connect the phone with a USB cable, unlock it, and tap <b>Allow</b> when it asks “Allow USB debugging?”. Then press refresh.</li>
-      </ol>
-      <p class="windows-only">On Windows, some phones also need their maker's USB driver.</p>
-      <h4>iPhone and iPad</h4>
-      <p>Apple doesn't let any app read an iPhone directly, so RecovMe reads the backups Finder, iTunes or the Apple Devices app made on this computer. A backup from before the files were deleted still has them, including photos that were in Recently Deleted.</p>
-      <p><b>Scan an old backup before making a new one:</b> a new backup replaces the last backup of that device. To keep the old one, open Manage Backups in Finder, iTunes or Apple Devices, right-click it and choose Archive.</p>
-      <h4>Cameras, Drones, Dashcams and Consoles</h4>
-      <p>Take the memory card out and put it in a card reader. It shows up under Drives and can be searched block by block.</p>
+    <div class="modal-card wide">
+      <h2 id="phoneTitle">Lost Files on a Phone?</h2>
+      <p>RecovMe reads drives and memory cards, not phones. A phone can't be searched block by block, and files that are fully deleted from one can't be brought back by any app. But deleted files often wait in one of these places first:</p>
+      <h3>Android</h3>
+      <ul>
+        <li>The Trash in the Gallery or Google Photos app, and photos.google.com → Trash.</li>
+        <li>The Trash in the phone's file app, such as Files by Google or Samsung My Files.</li>
+        <li>The chat where the photo or video was sent, in WhatsApp, Telegram or another app.</li>
+      </ul>
+      <h3>iPhone and iPad</h3>
+      <ul>
+        <li>Photos → Recently Deleted, and Files → Recently Deleted (kept about 30 days).</li>
+        <li>icloud.com → Photos → Recently Deleted.</li>
+        <li>An older backup in iCloud, Finder, iTunes or Apple Devices. Restoring it replaces what is on the device now.</li>
+      </ul>
+      <h3>Memory Cards</h3>
+      <p>Does the phone, camera, drone, dashcam or console have a memory card? Take it out and put it in a card reader. It shows up under Drives, and RecovMe can search it block by block.</p>
       <div class="modal-actions">
         <button class="btn primary" id="phoneClose">Got It</button>
       </div>
     </div>
   </div>
+  <div class="modal hidden" id="aboutModal" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+    <div class="modal-card wide">
+      <h2 id="aboutTitle">About RecovMe</h2>
+      <p id="aboutVersion">RecovMe</p>
+      <p>RecovMe is free software: you can share it and change it under the GNU General Public License, version 3 or later, with the additional terms in the notices below. It comes with <b>absolutely no warranty</b>, as far as the law allows.</p>
+      <h3>Use It Responsibly</h3>
+      <p>Only scan drives you own or are allowed to access. RecovMe is not a forensic tool: it renames, re-dates and removes duplicate files and keeps no verified image, so its results are not legal evidence.</p>
+      <p>If a drive clicks, grinds or isn't detected, stop using it and contact a data recovery lab: every attempt to read it can make things worse.</p>
+      <h3>Your Privacy</h3>
+      <p>Your files never leave this computer. RecovMe has no account, no ads and no tracking. It goes online only to ask GitHub whether a newer version exists, and to download it when you choose to update. You can turn the check off in Settings. The list of past recoveries (the drive's name, the date, how many files and which folder) and your choices are kept only on this computer, and you can clear the list at any time.</p>
+      <details class="legal"><summary>Notices and the programs RecovMe uses</summary><pre id="aboutNotice" tabindex="0"></pre></details>
+      <details class="legal"><summary>GNU General Public License, version 3</summary><pre id="aboutLicense" tabindex="0"></pre></details>
+      <div class="modal-actions">
+        <button class="btn" id="aboutSource">Source Code</button>
+        <button class="btn primary" id="aboutClose">Close</button>
+      </div>
+    </div>
+  </div>
   <div class="toast hidden" id="toast" role="status"></div>
+
+  <script src="icons.js"></script>
+  <script src="dots.js"></script>
+  <script src="demo.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

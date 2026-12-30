@@ -24,21 +24,33 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
+/// iPhone and iPad backups are switched off in the app: they promised more than a
+/// recovery app can keep, since only a backup made in time has anything in it.
+/// The code and its tests stay; the command line can still read a backup.
+pub const IPHONE_BACKUPS: bool = false;
+
+/// Android phones are switched off too: RecovMe could only copy what was still on
+/// the phone, and people expect a recovery app to bring back what isn't. Google's
+/// adb is no longer in the download; the command line can use an installed one.
+pub const ANDROID_PHONES: bool = false;
+
 pub fn is_device(device: &str) -> bool {
     device.starts_with(android::PREFIX) || device.starts_with(iosbackup::PREFIX)
 }
 
-/// Connected Android phones and the iPhone / iPad backups on this computer.
+/// Connected Android phones and iPhone / iPad backups, when switched on.
 pub fn list(engines: &Engines) -> Vec<Drive> {
     let mut v = Vec::new();
-    if let Some(adb) = &engines.adb {
+    if let Some(adb) = engines.adb.as_ref().filter(|_| ANDROID_PHONES) {
         v.extend(android::list(adb));
     }
-    v.extend(iosbackup::list());
+    if IPHONE_BACKUPS {
+        v.extend(iosbackup::list());
+    }
     v
 }
 
-/// A file picked with "Open…": an iPhone backup if it sits in one.
+/// A file picked by hand: an iPhone backup if it sits in one.
 pub fn picked(path: &Path) -> Option<Drive> {
     iosbackup::backup_dir_of(path).and_then(|d| iosbackup::drive_for(&d).ok())
 }
@@ -154,7 +166,7 @@ pub fn start(opts: ScanOptions, engines: Engines, emit: Emit) -> Result<Job, Str
         let adb = engines
             .adb
             .clone()
-            .ok_or("The Android tools are missing from this copy of the app. Please reinstall it.")?;
+            .ok_or("RecovMe no longer reads Android phones. Look in the Trash of the phone's Gallery or Google Photos app.")?;
         Source::Android { adb, serial: serial.to_string() }
     } else {
         let dir = PathBuf::from(opts.device.trim_start_matches(iosbackup::PREFIX));
@@ -215,6 +227,10 @@ pub fn start(opts: ScanOptions, engines: Engines, emit: Emit) -> Result<Job, Str
             rename_photos: false,
             categories: opts.categories.clone(),
             existing_roots: Vec::new(),
+            // Files copied off a phone or out of a backup are whole copies.
+            check_health: false,
+            hide_clutter: false,
+            recovered_roots: Vec::new(),
         };
         let em = emit.clone();
         let progress = move |done: u64, total: u64| {
@@ -240,6 +256,7 @@ pub fn start(opts: ScanOptions, engines: Engines, emit: Emit) -> Result<Job, Str
                 Source::Backup { .. } => "This backup doesn't hold any files of the kinds you chose. Try again with “All File Types”.".into(),
             });
         }
+        summary.notes.extend(super::organize::unsorted_notes(&summary));
         // Nothing of the engines' kind is left in the work folder.
         let _ = fs::remove_dir(&work);
         write_report(&session, &summary, &label);
@@ -289,7 +306,7 @@ fn regroup(session: &Path, s: &mut Summary) {
     rows.sort_by(|a, b| rank(a).cmp(&rank(b)).then(b.count.cmp(&a.count)));
     let prefix = names.to_string_lossy().to_string();
     let top = session.to_string_lossy().to_string();
-    for p in s.sample_photos.iter_mut() {
+    for p in s.sample_photos.iter_mut().chain(s.sample_files.iter_mut().map(|f| &mut f.path)) {
         if let Some(rest) = p.strip_prefix(&prefix) {
             *p = format!("{top}{rest}");
         }
@@ -335,9 +352,21 @@ pub fn clean_part(s: &str) -> String {
     let t = t.trim_start_matches('.').trim_end_matches(['.', ' ']).trim().to_string();
     if t.is_empty() {
         "_".into()
+    } else if windows_device_name(&t) {
+        format!("_{t}")
     } else {
         t
     }
+}
+
+/// Names Windows keeps for devices ("NUL", "CON.txt", "com1.jpg"…): a file
+/// saved under one of them can vanish or fail to save.
+fn windows_device_name(name: &str) -> bool {
+    let stem = name.split('.').next().unwrap_or("").trim_end().to_ascii_uppercase();
+    let numbered = |p: &str| {
+        stem.strip_prefix(p).is_some_and(|n| matches!(n, "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "¹" | "²" | "³"))
+    };
+    matches!(stem.as_str(), "CON" | "PRN" | "AUX" | "NUL" | "CONIN$" | "CONOUT$") || numbered("COM") || numbered("LPT")
 }
 
 /// A relative path from a phone, made safe part by part.
@@ -454,6 +483,15 @@ mod tests {
         assert_eq!(clean_rel("../.Statuses/x.jpg"), PathBuf::from("Statuses").join("x.jpg"));
         assert_eq!(clean_part("Meeting 3/4"), "Meeting 3-4");
         assert_eq!(clean_part("../../x.jpg"), "-..-x.jpg");
+        // Windows device names get a mark in front; names that only start alike don't.
+        assert_eq!(clean_part("NUL"), "_NUL");
+        assert_eq!(clean_part("con.txt"), "_con.txt");
+        assert_eq!(clean_part("Com1.JPG"), "_Com1.JPG");
+        assert_eq!(clean_part("lpt9"), "_lpt9");
+        assert_eq!(clean_part("COM¹.txt"), "_COM¹.txt");
+        assert_eq!(clean_part("Console.txt"), "Console.txt");
+        assert_eq!(clean_part("COM10.jpg"), "COM10.jpg");
+        assert_eq!(clean_part("auxiliary"), "auxiliary");
     }
 
     #[test]

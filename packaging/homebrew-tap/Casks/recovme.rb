@@ -5,7 +5,7 @@ cask "recovme" do
   url "https://github.com/trevnedai/recovme/releases/download/v#{version}/RecovMe_#{version}_aarch64.dmg",
       verified: "github.com/trevnedai/recovme/"
   name "RecovMe"
-  desc "File and photo recovery for cards, drives, phones and backups"
+  desc "File and photo recovery for memory cards and drives"
   homepage "https://recovme.app/"
 
   livecheck do

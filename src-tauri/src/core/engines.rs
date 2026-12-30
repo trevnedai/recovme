@@ -3,9 +3,9 @@
 //! Locates the bundled recovery engines:
 //!   - PhotoRec (CGSecurity) — Deep Scan, signature carving, 480+ file types
 //!   - tsk_recover (The Sleuth Kit) — Quick Scan, undelete with original names
-//!   - adb (Android platform tools) — copies deleted and forgotten files off Android phones
+//!   - adb (Android platform tools) — only for the command line in development, not bundled
 //!
-//! Bundled under resources/engines/{photorec,tsk,adb}/…; falls back to PATH for development.
+//! Bundled under resources/engines/{photorec,tsk}/…; falls back to PATH for development.
 
 use serde::Serialize;
 use std::path::{Path, PathBuf};

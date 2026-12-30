@@ -3,7 +3,6 @@
 # Downloads the official Windows builds of the two recovery engines into
 # src-tauri/resources/engines so the installer carries them.
 #   PhotoRec 7.2 (CGSecurity, 64-bit)   The Sleuth Kit (tsk_recover)
-#   adb (Android platform tools, for Android phones)
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 
@@ -12,7 +11,6 @@ $out = Join-Path $root 'src-tauri/resources/engines'
 $tmp = Join-Path ($env:RUNNER_TEMP ?? $env:TEMP) 'recovme-engines'
 $testdiskVersion = $env:TESTDISK_WIN_VERSION ?? '7.2'
 $tskVersion = $env:TSK_VERSION ?? '4.15.0'
-$platformToolsVersion = '37.0.3'
 
 # Every download is checked against the SHA-256 its publisher lists, so a
 # tampered file stops the build instead of shipping inside the signed installer.
@@ -20,7 +18,6 @@ $platformToolsVersion = '37.0.3'
 $sha256 = @{
   'testdisk-7.2.win64.zip'           = 'e97e203ce77b6b1a3a37d01beccf069dc6c4632b579ffbb82ae739cdda229f38' # cgsecurity.org/testdisk_sha256.txt
   'sleuthkit-4.15.0-win32.zip'       = 'c2ebab8105b893d97bd8ce35b88e01985e2a106efc97f03adf95840a631b20ce' # GitHub release digest
-  'platform-tools_r37.0.3-win.zip'   = '89d108360a3bf2924d3bea837239edaccc22fd6ff5befd3787c4348a9fe4f09d' # matches Google's SHA-1 7fea85bc... (re-published 19 Nov 2026)
 }
 function Assert-Hash([string]$file, [string]$name) {
   $want = $sha256[$name]
@@ -31,7 +28,7 @@ function Assert-Hash([string]$file, [string]$name) {
 }
 
 Remove-Item -Recurse -Force $tmp, (Join-Path $out 'photorec'), (Join-Path $out 'tsk'), (Join-Path $out 'adb') -ErrorAction SilentlyContinue
-New-Item -ItemType Directory -Force $tmp, (Join-Path $out 'photorec'), (Join-Path $out 'tsk'), (Join-Path $out 'adb') | Out-Null
+New-Item -ItemType Directory -Force $tmp, (Join-Path $out 'photorec'), (Join-Path $out 'tsk') | Out-Null
 
 Write-Host "── PhotoRec $testdiskVersion ──"
 $zip = Join-Path $tmp 'testdisk.zip'
@@ -69,18 +66,6 @@ Get-ChildItem $bin.DirectoryName -Filter '*.dll' | ForEach-Object { Copy-Item $_
 $lic = Get-ChildItem (Join-Path $tmp 'tsk') -Recurse -Directory -Filter 'licenses' | Select-Object -First 1
 if ($lic) { Copy-Item $lic.FullName (Join-Path $out 'tsk/licenses') -Recurse -Force }
 
-Write-Host '── Android platform tools (adb) ──'
-$pzip = Join-Path $tmp 'platform-tools.zip'
-Invoke-WebRequest -Uri "https://dl.google.com/android/repository/platform-tools_r$platformToolsVersion-win.zip" -OutFile $pzip -UseBasicParsing
-Assert-Hash $pzip "platform-tools_r$platformToolsVersion-win.zip"
-Expand-Archive $pzip (Join-Path $tmp 'pt') -Force
-# adb and the two USB DLLs it loads; the other platform tools aren't used.
-foreach ($f in 'adb.exe', 'AdbWinApi.dll', 'AdbWinUsbApi.dll', 'NOTICE.txt') {
-  $src = Join-Path $tmp "pt/platform-tools/$f"
-  if (Test-Path $src) { Copy-Item $src (Join-Path $out 'adb') -Force }
-  elseif ($f -ne 'NOTICE.txt') { throw "$f not found in the platform tools download" }
-}
-
 Write-Host '── Smoke test ──'
 $v = & (Join-Path $out 'photorec/photorec_win.exe') /version 2>&1 | Out-String
 if ($LASTEXITCODE -ne 0 -or $v -notmatch 'PhotoRec') { throw "PhotoRec did not start: $v" }
@@ -88,7 +73,4 @@ $v.Split("`n") | Select-Object -First 3 | ForEach-Object { Write-Host $_ }
 $t = & (Join-Path $out 'tsk/tsk_recover.exe') -V 2>&1 | Out-String
 if ($LASTEXITCODE -ne 0 -or $t -notmatch 'Sleuth') { throw "tsk_recover did not start: $t" }
 Write-Host $t
-$a = & (Join-Path $out 'adb/adb.exe') version 2>&1 | Out-String
-if ($LASTEXITCODE -ne 0 -or $a -notmatch 'Android Debug Bridge') { throw "adb did not start: $a" }
-Write-Host ($a.Split("`n") | Select-Object -First 1)
 Get-ChildItem -Recurse $out | Measure-Object -Property Length -Sum | ForEach-Object { "Engines: {0:N1} MB" -f ($_.Sum / 1MB) }

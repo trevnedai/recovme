@@ -6,6 +6,7 @@ use crate::core::devices;
 use crate::core::drives;
 use crate::core::engines::{self, Engines};
 use crate::core::job::{self, Job};
+use crate::core::snapshots;
 use crate::core::types::{DiskGroup, Drive, ScanEvent, ScanOptions};
 use std::sync::{Arc, Mutex};
 use tauri::{AppHandle, Emitter, Manager, State};
@@ -34,7 +35,7 @@ async fn list_drives() -> Result<Vec<DiskGroup>, String> {
         .map_err(|e| e.to_string())?
 }
 
-/// Android phones (USB debugging) and iPhone / iPad backups on this computer.
+/// Phones and backups, when they are switched on (see devices.rs).
 #[tauri::command]
 async fn list_phones(app: AppHandle) -> Result<Vec<Drive>, String> {
     let engines = engines_for(&app);
@@ -79,12 +80,13 @@ async fn pick_image(app: AppHandle) -> Result<Option<Drive>, String> {
     let picked = app
         .dialog()
         .file()
-        .set_title("Choose a disk image, or the Manifest.plist file of an iPhone backup")
+        .set_title("Choose a disk image")
         .blocking_pick_file()
         .and_then(|p| p.into_path().ok());
     match picked {
         Some(p) => match devices::picked(&p) {
-            Some(backup) => Ok(Some(backup)),
+            Some(backup) if devices::IPHONE_BACKUPS => Ok(Some(backup)),
+            Some(_) => Err("This is an iPhone or iPad backup. RecovMe doesn't read those: restore it with Finder, iTunes or Apple Devices. Restoring replaces what is on the device now.".into()),
             None => drives::image_drive(&p.to_string_lossy()).map(Some),
         },
         None => Ok(None),
@@ -116,11 +118,10 @@ async fn start_scan(app: AppHandle, state: State<'_, AppState>, opts: ScanOption
     let emit: job::Emit = Arc::new(move |ev: ScanEvent| {
         let _ = handle.emit("scan-event", ev);
     });
-    let output_dir = opts.output_dir.clone();
     let j = job::start(opts, engines, emit)?;
-    // Let the window show thumbnails from the results folder.
+    // Let the window show thumbnails from this scan's results folder, and
+    // nothing else on the computer.
     let _ = app.asset_protocol_scope().allow_directory(&j.session, true);
-    let _ = app.asset_protocol_scope().allow_directory(&output_dir, true);
     let session = j.session.to_string_lossy().to_string();
     *state.job.lock().unwrap() = Some(j);
     Ok(session)
@@ -205,15 +206,51 @@ async fn install_update(app: AppHandle, state: State<'_, AppState>) -> Result<()
     app.restart();
 }
 
-/// Opens one of RecovMe's own web pages (donation, source code) in the browser.
+/// Windows' saved copies of the drive's volumes, newest first (none elsewhere).
+#[tauri::command]
+async fn list_saved_copies(mounts: Vec<String>) -> Vec<snapshots::SavedCopy> {
+    tauri::async_runtime::spawn_blocking(move || snapshots::list(&mounts)).await.unwrap_or_default()
+}
+
+/// Opens Time Machine (macOS), where backed-up files are brought back.
+#[tauri::command]
+fn open_time_machine() -> Result<(), String> {
+    if !cfg!(target_os = "macos") {
+        return Err("Time Machine is only on a Mac.".into());
+    }
+    let opened = crate::core::util::cmd("/usr/bin/open")
+        .args(["-b", "com.apple.backup.launcher"])
+        .status()
+        .is_ok_and(|s| s.success());
+    if opened {
+        Ok(())
+    } else {
+        Err("Time Machine couldn't be opened. Open it from the Applications folder.".into())
+    }
+}
+
+/// RecovMe's license and the notices of the programs it ships, for the About window.
+#[derive(serde::Serialize)]
+struct LegalTexts {
+    license: &'static str,
+    notice: &'static str,
+}
+
+#[tauri::command]
+fn legal_texts() -> LegalTexts {
+    LegalTexts { license: include_str!("../../LICENSE"), notice: include_str!("../../NOTICE.md") }
+}
+
+/// Opens one of our own web pages (donation, source code, our other apps) in the browser.
 #[tauri::command]
 fn open_url(app: AppHandle, url: String) -> Result<(), String> {
-    const ALLOWED: [&str; 5] = [
+    const ALLOWED: [&str; 6] = [
         "https://paypal.me/",
         "https://www.paypal.com/paypalme/",
         "https://github.com/trevnedai/recovme",
         "https://trevnedai.github.io/recovme",
         "https://recovme.app/",
+        "https://www.dcegno.com/",
     ];
     // A prefix must end at a path boundary, so ".../recovme" can't match ".../recovme-fake".
     let allowed = ALLOWED.iter().any(|p| {
@@ -262,7 +299,10 @@ pub fn run() {
             open_path,
             open_url,
             check_update,
-            install_update
+            install_update,
+            list_saved_copies,
+            open_time_machine,
+            legal_texts
         ])
         .on_window_event(|window, event| {
             if let tauri::WindowEvent::CloseRequested { api, .. } = event {

@@ -13,8 +13,9 @@ Only the latest release gets security fixes. From version 0.3.0 on, RecovMe upda
 Please **don't open a public issue** for a security problem.
 
 Report it privately through GitHub: on this repository, open the **Security** tab and choose
-**Report a vulnerability**. If that option isn't shown, open a normal issue that only says you'd
-like a private contact for a security report, without any details, and you'll be contacted.
+**Report a vulnerability**, or write to support@dcegno.com. If neither works for you, open a
+normal issue that only says you'd like a private contact for a security report, without any
+details, and you'll be contacted.
 
 Please include what you found, how to reproduce it, and which version and system you used.
 You'll get an answer as soon as possible, and credit in the release notes if you'd like it.

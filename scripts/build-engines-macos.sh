@@ -5,7 +5,6 @@
 # drops them into src-tauri/resources/engines so the app bundle carries them.
 #   PhotoRec   – CGSecurity testdisk repo, pinned commit (7.3-WIP, newest file signatures)
 #   tsk_recover – The Sleuth Kit release tarball
-#   adb         – Android platform tools (Google's prebuilt), for Android phones
 # PhotoRec and tsk_recover are linked only against macOS system libraries (libjpeg is linked statically).
 set -euo pipefail
 
@@ -37,7 +36,7 @@ on_err() {
 trap 'on_err $LINENO $?' ERR
 
 rm -rf "$WORK" "$OUT/photorec" "$OUT/tsk" "$OUT/adb"
-mkdir -p "$WORK/static" "$OUT/photorec" "$OUT/tsk" "$OUT/adb"
+mkdir -p "$WORK/static" "$OUT/photorec" "$OUT/tsk"
 
 brew list autoconf >/dev/null 2>&1 || brew install autoconf
 brew list automake >/dev/null 2>&1 || brew install automake
@@ -49,7 +48,6 @@ cp "$JPEG/lib/libjpeg.a" "$WORK/static/"
 
 # Downloads are checked against the SHA-256 their publishers list, so a tampered
 # file stops the build instead of shipping inside the signed app.
-PLATFORM_TOOLS_VERSION=37.0.3
 check_sha256() {  # file expected
   got="$(shasum -a 256 "$1" | cut -d' ' -f1)"
   if [ "$got" != "$2" ]; then
@@ -87,20 +85,12 @@ make -j"$JOBS"
 cp tools/autotools/tsk_recover "$OUT/tsk/tsk_recover"
 [ -d licenses ] && cp -R licenses "$OUT/tsk/licenses" || true
 
-echo "── Android platform tools (adb) ──"
-cd "$WORK"
-curl -fsSL -o platform-tools.zip "https://dl.google.com/android/repository/platform-tools_r$PLATFORM_TOOLS_VERSION-darwin.zip"
-check_sha256 platform-tools.zip df21339b9371fef9b19264404338dc686f59a88a1dce634b963da344909001d6  # matches Google's SHA-1 d48920e2... (re-published 19 Nov 2026)
-unzip -q platform-tools.zip
-cp platform-tools/adb "$OUT/adb/adb"
-cp platform-tools/NOTICE.txt "$OUT/adb/NOTICE.txt" 2>/dev/null || true
-
-chmod 755 "$OUT/photorec/photorec" "$OUT/tsk/tsk_recover" "$OUT/adb/adb"
+chmod 755 "$OUT/photorec/photorec" "$OUT/tsk/tsk_recover"
 
 echo "── Checking the engines are self-contained ──"
-for b in "$OUT/photorec/photorec" "$OUT/tsk/tsk_recover" "$OUT/adb/adb"; do
+for b in "$OUT/photorec/photorec" "$OUT/tsk/tsk_recover"; do
   otool -L "$b"
-  # Only the indented lines are libraries: a universal binary (like adb) also
+  # Only the indented lines are libraries: a universal binary also
   # prints an "(architecture ...):" heading for each architecture.
   if otool -L "$b" | grep -E "^[[:space:]]" | grep -vE "^[[:space:]]*/(usr/lib|System)/" | grep -q .; then
     echo "ERROR: $b links a library that won't exist on users' Macs" >&2
@@ -109,5 +99,4 @@ for b in "$OUT/photorec/photorec" "$OUT/tsk/tsk_recover" "$OUT/adb/adb"; do
 done
 "$OUT/photorec/photorec" /version
 "$OUT/tsk/tsk_recover" -V
-"$OUT/adb/adb" version
 echo "Engines ready in $OUT"

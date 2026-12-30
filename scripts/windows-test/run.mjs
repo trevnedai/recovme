@@ -391,7 +391,8 @@ async function checkCard(t, s, dir, before, deleted) {
 }
 
 // ═════════════════════════════════════════════════════════════ the rows
-const CARD = new Drive("R", "CARD A", "exFAT", 16_384);
+// Large enough that a scan can be stopped halfway: 16 GB were read in 6 seconds.
+const CARD = new Drive("R", "CARD A", "exFAT", 65_536);
 const STICK = new Drive("S", "STICK F", "FAT32", 2048, 64); // S: is its second partition
 const EMPTY = new Drive("T", "EMPTY E", "exFAT", 512);
 const DISK = new Drive("U", "DISK B", "NTFS", 2048);
@@ -440,7 +441,7 @@ await row("B1", true, "The start screen", async (t) => {
   t.ok(await win.ask("document.documentElement.dataset.look === 'dark'"), "It is dark");
   const list = await win.ask(`[...document.querySelectorAll("#drives .drv")].map((x) => x.innerText.replace(/\\s*\\n\\s*/g, " | "))`);
   t.note(`On the shelf: ${list.join(" / ")}`);
-  for (const [d, size] of [[CARD, /17\.\d GB/], [STICK, /2\.1 GB/], [EMPTY, /53\d MB|53\d\.\d MB/], [DISK, /2\.1 GB/]]) {
+  for (const [d, size] of [[CARD, /68\.\d GB/], [STICK, /2\.1 GB/], [EMPTY, /53\d MB|53\d\.\d MB/], [DISK, /2\.1 GB/]]) {
     t.ok(list.some((x) => x.startsWith(`${d.label} (${d.letter}:)`) && size.test(x) && x.includes(d.fs)), `${d.label} is there with its name, size and format`);
   }
   t.ok(/Open a Disk Image/.test(list.at(-1)), "“Open a Disk Image…” is the last card");
@@ -744,6 +745,7 @@ await row("A7", false, "The window's X during a scan", async (t) => {
 await row("A8", false, "RecovMe ended by force during a scan", async (t) => {
   await start({ label: CARD.label, mode: "deep" });
   await until(async () => { const n = await news(); return n.over || n.percent >= 15; }, { seconds: 300, every: 60, why: "the scan" });
+  t.ok(!(await news()).over, "The scan is running");
   win.close();
   spawnSync(system("taskkill.exe"), ["/F", "/IM", "recovme.exe"]);
   await wait(3000);

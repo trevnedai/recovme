@@ -1,10 +1,10 @@
 {
-  "updated": "2026-10-29",
+  "updated": "2026-12-29",
   "guides": [
     {
       "id": "sd-photos",
       "published": "2026-10-29",
-      "updated": "2026-12-17",
+      "updated": "2026-12-29",
       "en": {
         "slug": "recover-deleted-photos-sd-card",
         "short": "Deleted photos on an SD card",
@@ -298,121 +298,123 @@
       "en": {
         "slug": "recover-deleted-photos-android",
         "short": "Deleted photos on Android",
-        "title": "Recover Deleted Photos From an Android Phone for Free | RecovMe",
-        "description": "Deleted photos from an Android phone? Where they can still survive (trash, WhatsApp, Telegram, previews) and how to copy them all back for free, without root.",
-        "h1": "How to Recover Deleted Photos From an Android Phone",
-        "lede": "Deleted photos or videos from an Android phone? Android wipes deleted space, so the honest answer is: they come back only if a copy survives somewhere. Here’s where to look, and how to copy every surviving file back for free, without rooting the phone.",
-        "card": "Trash folders, chat apps and previews often still hold them. No root needed."
+        "title": "Deleted Photos on an Android Phone: Where to Look | RecovMe",
+        "description": "Deleted photos from an Android phone? The places where they often still are: Google Photos, the gallery’s trash, chat apps, backups and the memory card.",
+        "h1": "Deleted Photos on an Android Phone: Where They Still Are",
+        "lede": "Android wipes the space of deleted files, so photos come back only if a copy survives somewhere. Here are the places to look, for free, and what a memory card can still give back.",
+        "card": "Where to look on the phone, and what its memory card can still give back."
       },
       "it": {
         "slug": "recuperare-foto-cancellate-android",
         "short": "Foto cancellate su Android",
-        "title": "Recuperare foto cancellate da un telefono Android gratis | RecovMe",
-        "description": "Hai cancellato foto da un telefono Android? Dove possono ancora trovarsi (cestino, WhatsApp, Telegram, anteprime) e come ricopiarle tutte gratis, senza root.",
-        "h1": "Come recuperare le foto cancellate da un telefono Android",
-        "lede": "Hai cancellato foto o video da un telefono Android? Android cancella lo spazio dei file eliminati, quindi la risposta onesta è: tornano solo se ne sopravvive una copia da qualche parte. Ecco dove guardare e come ricopiare gratis ogni file sopravvissuto, senza fare il root del telefono.",
-        "card": "Cestini, app di chat e anteprime spesso le conservano ancora. Senza root."
+        "title": "Foto cancellate su Android: dove cercarle | RecovMe",
+        "description": "Foto cancellate da un telefono Android? I posti in cui spesso ci sono ancora: Google Foto, il cestino della galleria, le app di chat, i backup e la scheda di memoria.",
+        "h1": "Foto cancellate su Android: dove si trovano ancora",
+        "lede": "Android ripulisce lo spazio dei file cancellati, quindi le foto tornano solo se ne sopravvive una copia da qualche parte. Ecco dove cercare, gratis, e cosa può ancora restituire una scheda di memoria.",
+        "card": "Dove cercare sul telefono, e cosa può ancora restituire la sua scheda di memoria."
       },
       "es": {
         "slug": "recuperar-fotos-borradas-android",
         "short": "Fotos borradas en Android",
-        "title": "Recuperar fotos borradas de un móvil Android gratis | RecovMe",
-        "description": "¿Borraste fotos de un móvil Android? Dónde pueden seguir existiendo (papelera, WhatsApp, Telegram, miniaturas) y cómo copiarlas todas gratis, sin root.",
-        "h1": "Cómo recuperar fotos borradas de un móvil Android",
-        "lede": "¿Borraste fotos o vídeos de un móvil Android? Android limpia el espacio borrado, así que la respuesta honesta es: solo vuelven si sobrevive una copia en algún sitio. Aquí tienes dónde buscar y cómo copiar gratis todos los archivos que sobreviven, sin rootear el móvil.",
-        "card": "Las papeleras, las apps de chat y las miniaturas a menudo aún las guardan. Sin root."
+        "title": "Fotos borradas en Android: dónde buscarlas | RecovMe",
+        "description": "¿Fotos borradas de un móvil Android? Los sitios donde a menudo siguen estando: Google Fotos, la papelera de la galería, los chats, las copias y la tarjeta de memoria.",
+        "h1": "Fotos borradas en Android: dónde siguen estando",
+        "lede": "Android limpia el espacio de los archivos borrados, así que las fotos solo vuelven si queda una copia en algún sitio. Aquí tienes dónde mirar, gratis, y lo que aún puede devolver una tarjeta de memoria.",
+        "card": "Dónde mirar en el móvil, y lo que aún puede devolver su tarjeta de memoria."
       },
       "pt": {
         "slug": "recuperar-fotos-apagadas-android",
         "short": "Fotos apagadas no Android",
-        "title": "Recuperar fotos apagadas de um celular Android grátis | RecovMe",
-        "description": "Apagou fotos de um celular Android? Onde elas ainda podem existir (lixeira, WhatsApp, Telegram, miniaturas) e como copiar todas de volta grátis, sem root.",
-        "h1": "Como recuperar fotos apagadas de um celular Android",
-        "lede": "Apagou fotos ou vídeos de um celular Android? O Android limpa o espaço apagado, então a resposta honesta é: elas só voltam se uma cópia sobreviver em algum lugar. Veja onde procurar e como copiar de volta grátis todos os arquivos que sobreviveram, sem fazer root no celular.",
-        "card": "Lixeiras, apps de conversa e miniaturas muitas vezes ainda as guardam. Sem root."
+        "title": "Fotos apagadas no Android: onde procurar | RecovMe",
+        "description": "Fotos apagadas de um celular Android? Os lugares onde elas muitas vezes ainda estão: Google Fotos, a lixeira da galeria, as conversas, os backups e o cartão de memória.",
+        "h1": "Fotos apagadas no Android: onde elas ainda estão",
+        "lede": "O Android limpa o espaço dos arquivos apagados, então as fotos só voltam se sobrou uma cópia em algum lugar. Veja onde procurar, de graça, e o que um cartão de memória ainda pode devolver.",
+        "card": "Onde procurar no celular, e o que o cartão de memória ainda pode devolver."
       },
       "de": {
         "slug": "geloeschte-fotos-android-wiederherstellen",
         "short": "Gelöschte Fotos auf Android",
-        "title": "Gelöschte Fotos vom Android-Handy kostenlos wiederherstellen | RecovMe",
-        "description": "Fotos vom Android-Handy gelöscht? Wo sie noch überleben können (Papierkorb, WhatsApp, Telegram, Vorschaubilder) und wie du sie alle kostenlos zurückkopierst, ohne Root.",
-        "h1": "Gelöschte Fotos von einem Android-Handy wiederherstellen",
-        "lede": "Fotos oder Videos von einem Android-Handy gelöscht? Android bereinigt gelöschten Speicherplatz, die ehrliche Antwort lautet also: Sie kommen nur zurück, wenn irgendwo eine Kopie überlebt. Hier erfährst du, wo du suchst und wie du jede überlebende Datei kostenlos zurückkopierst, ohne das Handy zu rooten.",
-        "card": "Papierkörbe, Chat-Apps und Vorschaubilder haben sie oft noch. Ohne Root."
+        "title": "Gelöschte Fotos auf Android: Wo sie noch sind | RecovMe",
+        "description": "Fotos auf einem Android-Handy gelöscht? Hier sind sie oft noch: Google Fotos, der Papierkorb der Galerie, Chat-Apps, Backups und die Speicherkarte.",
+        "h1": "Gelöschte Fotos auf Android: Wo sie noch sind",
+        "lede": "Android leert den Platz gelöschter Dateien. Fotos kommen deshalb nur zurück, wenn irgendwo noch eine Kopie liegt. Hier steht, wo du kostenlos nachsehen kannst und was eine Speicherkarte noch hergibt.",
+        "card": "Wo du auf dem Handy suchen kannst und was seine Speicherkarte noch hergibt."
       },
       "fr": {
         "slug": "recuperer-photos-supprimees-android",
         "short": "Photos supprimées sur Android",
-        "title": "Récupérer des photos supprimées d’un téléphone Android gratuitement | RecovMe",
-        "description": "Photos supprimées d’un téléphone Android ? Où elles peuvent encore exister (corbeille, WhatsApp, Telegram, miniatures) et comment toutes les recopier gratuitement, sans root.",
-        "h1": "Comment récupérer des photos supprimées d’un téléphone Android",
-        "lede": "Photos ou vidéos supprimées d’un téléphone Android ? Android nettoie l’espace supprimé : la réponse honnête est qu’elles ne reviennent que si une copie subsiste quelque part. Voici où chercher, et comment recopier gratuitement chaque fichier qui subsiste, sans rooter le téléphone.",
-        "card": "Les corbeilles, les applications de messagerie et les miniatures les contiennent souvent encore. Sans root."
-      }
+        "title": "Photos supprimées sur Android : où les chercher | RecovMe",
+        "description": "Photos supprimées d’un téléphone Android ? Les endroits où elles sont souvent encore : Google Photos, la corbeille de la galerie, les messageries, les sauvegardes et la carte mémoire.",
+        "h1": "Photos supprimées sur Android : où elles sont encore",
+        "lede": "Android vide l’espace des fichiers supprimés : les photos ne reviennent que s’il en reste une copie quelque part. Voici où chercher, gratuitement, et ce qu’une carte mémoire peut encore rendre.",
+        "card": "Où chercher sur le téléphone, et ce que sa carte mémoire peut encore rendre."
+      },
+      "updated": "2026-12-29"
     },
     {
       "id": "iphone-backup",
       "published": "2026-10-30",
       "en": {
         "slug": "recover-photos-iphone-backup",
-        "short": "Photos from an iPhone backup",
-        "title": "Recover Deleted iPhone Photos From a Backup for Free | RecovMe",
-        "description": "Recover deleted iPhone or iPad photos, messages and voice memos from a Finder or iTunes backup on your Mac or PC, for free. Encrypted backups work too.",
-        "h1": "How to Recover Deleted iPhone Photos From a Computer Backup",
-        "lede": "No app can scan an iPhone for deleted photos, but a backup on your computer from before you deleted them still has them. Here’s how to get photos, messages, voice memos and attachments out of it for free, without restoring the iPhone.",
-        "card": "A Finder or iTunes backup from before the deletion still has them. No restore needed."
+        "short": "Deleted photos on an iPhone",
+        "title": "Deleted iPhone Photos: Where to Look First | RecovMe",
+        "description": "Deleted photos from an iPhone or iPad? Where they often still are: Recently Deleted, iCloud and backups on your computer, and what no app can do.",
+        "h1": "Deleted iPhone Photos: Where They Still Are",
+        "lede": "No app can scan an iPhone for deleted photos. But they often wait in Recently Deleted, in iCloud or in a backup on your computer. Here is where to look, in the right order, without paying anyone.",
+        "card": "Recently Deleted, iCloud and computer backups, and what no app can do."
       },
       "it": {
         "slug": "recuperare-foto-backup-iphone",
-        "short": "Foto da un backup di iPhone",
-        "title": "Recuperare foto cancellate di iPhone da un backup gratis | RecovMe",
-        "description": "Recupera gratis foto, messaggi e memo vocali cancellati da iPhone o iPad partendo da un backup di Finder o iTunes sul Mac o sul PC. Anche backup codificati.",
-        "h1": "Come recuperare le foto cancellate di iPhone da un backup sul computer",
-        "lede": "Nessuna app può analizzare un iPhone alla ricerca di foto cancellate, ma un backup sul computer fatto prima della cancellazione le contiene ancora. Ecco come estrarre gratis foto, messaggi, memo vocali e allegati, senza ripristinare l’iPhone.",
-        "card": "Un backup di Finder o iTunes fatto prima della cancellazione le contiene ancora. Senza ripristino."
+        "short": "Foto cancellate su iPhone",
+        "title": "Foto cancellate su iPhone: dove cercarle | RecovMe",
+        "description": "Foto cancellate da un iPhone o iPad? Dove spesso ci sono ancora: Eliminati di recente, iCloud e i backup sul computer, e cosa non può fare nessuna app.",
+        "h1": "Foto cancellate su iPhone: dove si trovano ancora",
+        "lede": "Nessuna app può analizzare un iPhone in cerca di foto cancellate. Spesso però aspettano in Eliminati di recente, in iCloud o in un backup sul computer. Ecco dove cercare, nell’ordine giusto e senza pagare nessuno.",
+        "card": "Eliminati di recente, iCloud e i backup sul computer, e cosa non può fare nessuna app."
       },
       "es": {
         "slug": "recuperar-fotos-copia-seguridad-iphone",
-        "short": "Fotos de una copia de seguridad del iPhone",
-        "title": "Recuperar fotos borradas del iPhone desde una copia de seguridad gratis | RecovMe",
-        "description": "Recupera gratis fotos, mensajes y notas de voz borrados de un iPhone o iPad desde una copia del Finder o iTunes en tu Mac o PC. Las copias cifradas también funcionan.",
-        "h1": "Cómo recuperar fotos borradas del iPhone desde una copia en el ordenador",
-        "lede": "Ninguna app puede escanear un iPhone en busca de fotos borradas, pero una copia de seguridad en tu ordenador de antes de borrarlas todavía las tiene. Así puedes sacar gratis fotos, mensajes, notas de voz y archivos adjuntos, sin restaurar el iPhone.",
-        "card": "Una copia del Finder o iTunes de antes del borrado todavía las tiene. Sin restaurar."
+        "short": "Fotos borradas en un iPhone",
+        "title": "Fotos borradas del iPhone: dónde buscarlas | RecovMe",
+        "description": "¿Fotos borradas de un iPhone o iPad? Dónde suelen seguir estando: Eliminado, iCloud y las copias en tu ordenador, y lo que ninguna app puede hacer.",
+        "h1": "Fotos borradas del iPhone: dónde siguen estando",
+        "lede": "Ninguna app puede examinar un iPhone en busca de fotos borradas. Pero a menudo esperan en Eliminado, en iCloud o en una copia de seguridad de tu ordenador. Aquí tienes dónde mirar, en el orden correcto y sin pagar a nadie.",
+        "card": "Eliminado, iCloud y las copias en el ordenador, y lo que ninguna app puede hacer."
       },
       "pt": {
         "slug": "recuperar-fotos-backup-iphone",
-        "short": "Fotos de um backup do iPhone",
-        "title": "Recuperar fotos apagadas do iPhone a partir de um backup grátis | RecovMe",
-        "description": "Recupere grátis fotos, mensagens e gravações apagadas de um iPhone ou iPad a partir de um backup do Finder ou iTunes no Mac ou PC. Backups criptografados também funcionam.",
-        "h1": "Como recuperar fotos apagadas do iPhone a partir de um backup no computador",
-        "lede": "Nenhum app consegue vasculhar um iPhone atrás de fotos apagadas, mas um backup no seu computador feito antes da exclusão ainda as tem. Veja como tirar dele fotos, mensagens, gravações e anexos de graça, sem restaurar o iPhone.",
-        "card": "Um backup do Finder ou iTunes feito antes da exclusão ainda tem as fotos. Sem restaurar."
+        "short": "Fotos apagadas no iPhone",
+        "title": "Fotos apagadas do iPhone: onde procurar | RecovMe",
+        "description": "Fotos apagadas de um iPhone ou iPad? Onde elas muitas vezes ainda estão: Apagados, iCloud e backups no computador, e o que nenhum app consegue fazer.",
+        "h1": "Fotos apagadas do iPhone: onde elas ainda estão",
+        "lede": "Nenhum app consegue vasculhar um iPhone em busca de fotos apagadas. Mas elas muitas vezes esperam em Apagados, no iCloud ou em um backup no computador. Veja onde procurar, na ordem certa e sem pagar a ninguém.",
+        "card": "Apagados, iCloud e backups no computador, e o que nenhum app consegue fazer."
       },
       "de": {
         "slug": "iphone-fotos-aus-backup-wiederherstellen",
-        "short": "Fotos aus einem iPhone-Backup",
-        "title": "Gelöschte iPhone-Fotos kostenlos aus einem Backup wiederherstellen | RecovMe",
-        "description": "Stelle gelöschte Fotos, Nachrichten und Sprachmemos von iPhone oder iPad kostenlos aus einem Finder- oder iTunes-Backup auf deinem Mac oder PC wieder her. Auch verschlüsselte Backups funktionieren.",
-        "h1": "Gelöschte iPhone-Fotos aus einem Computer-Backup wiederherstellen",
-        "lede": "Keine App kann ein iPhone nach gelöschten Fotos durchsuchen, aber ein Backup auf deinem Computer von vor dem Löschen enthält sie noch. So holst du Fotos, Nachrichten, Sprachmemos und Anhänge kostenlos heraus, ohne das iPhone wiederherzustellen.",
-        "card": "Ein Finder- oder iTunes-Backup von vor dem Löschen enthält sie noch. Ohne Wiederherstellen."
+        "short": "Gelöschte Fotos auf dem iPhone",
+        "title": "Gelöschte iPhone-Fotos: Wo sie noch sind | RecovMe",
+        "description": "Fotos auf iPhone oder iPad gelöscht? Hier sind sie oft noch: „Zuletzt gelöscht“, iCloud und Backups auf deinem Computer. Und was keine App kann.",
+        "h1": "Gelöschte iPhone-Fotos: Wo sie noch sind",
+        "lede": "Keine App kann ein iPhone nach gelöschten Fotos durchsuchen. Oft liegen sie aber noch in „Zuletzt gelöscht“, in iCloud oder in einem Backup auf deinem Computer. Hier steht, wo du suchst, in der richtigen Reihenfolge und ohne jemanden zu bezahlen.",
+        "card": "„Zuletzt gelöscht“, iCloud und Backups auf dem Computer, und was keine App kann."
       },
       "fr": {
         "slug": "recuperer-photos-sauvegarde-iphone",
-        "short": "Photos d’une sauvegarde d’iPhone",
-        "title": "Récupérer des photos d’iPhone supprimées depuis une sauvegarde gratuitement | RecovMe",
-        "description": "Récupérez gratuitement les photos, messages et mémos vocaux supprimés d’un iPhone ou d’un iPad depuis une sauvegarde Finder ou iTunes sur votre Mac ou PC. Les sauvegardes chiffrées fonctionnent aussi.",
-        "h1": "Comment récupérer des photos d’iPhone supprimées depuis une sauvegarde sur ordinateur",
-        "lede": "Aucune application ne peut analyser un iPhone pour retrouver des photos supprimées, mais une sauvegarde sur votre ordinateur antérieure à la suppression les contient encore. Voici comment en extraire gratuitement photos, messages, mémos vocaux et pièces jointes, sans restaurer l’iPhone.",
-        "card": "Une sauvegarde Finder ou iTunes antérieure à la suppression les contient encore. Sans restauration."
-      }
+        "short": "Photos supprimées sur iPhone",
+        "title": "Photos supprimées d’un iPhone : où les chercher | RecovMe",
+        "description": "Photos supprimées d’un iPhone ou iPad ? Où elles sont souvent encore : Supprimés récemment, iCloud et les sauvegardes sur ordinateur, et ce qu’aucune application ne peut faire.",
+        "h1": "Photos supprimées d’un iPhone : où elles sont encore",
+        "lede": "Aucune application ne peut analyser un iPhone pour y chercher des photos supprimées. Mais elles attendent souvent dans Supprimés récemment, dans iCloud ou dans une sauvegarde sur votre ordinateur. Voici où chercher, dans le bon ordre et sans payer personne.",
+        "card": "Supprimés récemment, iCloud et les sauvegardes sur ordinateur, et ce qu’aucune application ne peut faire."
+      },
+      "updated": "2026-12-29"
     },
     {
       "id": "photorec-gui",
       "kind": "compare",
       "published": "2026-10-30",
-      "updated": "2026-12-17",
+      "updated": "2026-12-29",
       "en": {
         "slug": "photorec-gui-mac-windows",
         "short": "PhotoRec GUI",
@@ -532,7 +534,7 @@
       "id": "diskdrill",
       "kind": "compare",
       "published": "2026-10-30",
-      "updated": "2026-12-17",
+      "updated": "2026-12-29",
       "en": {
         "slug": "disk-drill-free-alternative",
         "short": "Disk Drill alternative",
@@ -592,7 +594,7 @@
       "id": "best-free",
       "kind": "compare",
       "published": "2026-10-30",
-      "updated": "2026-12-17",
+      "updated": "2026-12-29",
       "en": {
         "slug": "best-free-data-recovery-software",
         "short": "Free recovery software compared",

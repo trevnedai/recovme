@@ -17,15 +17,15 @@
 <link rel="alternate" hreflang="fr" href="https://recovme.app/fr/">
 <link rel="alternate" hreflang="x-default" href="https://recovme.app/">
 <!--/hreflang-->
-<link rel="icon" href="/assets/favicon.png?v=3" sizes="64x64" type="image/png">
-<link rel="icon" href="/assets/icon-192.png?v=3" sizes="192x192" type="image/png">
-<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=3">
+<link rel="icon" href="/assets/favicon.png?v=4" sizes="64x64" type="image/png">
+<link rel="icon" href="/assets/icon-192.png?v=4" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=4">
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#0e3b39">
 <meta property="og:site_name" content="RecovMe">
 <meta property="og:title" content="RecovMe: Recupera i tuoi file. Gratis.">
 <meta property="og:description" content="Recupero file gratuito e open source per Mac e Windows: foto, video, musica, registrazioni, riprese di telecamere e documenti. Niente da pagare dopo la scansione.">
-<meta property="og:image" content="https://recovme.app/assets/og.png?v=3">
+<meta property="og:image" content="https://recovme.app/assets/og.png?v=4">
 <meta property="og:url" content="https://recovme.app/it/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="it_IT">
@@ -58,7 +58,7 @@
    "url": "https://recovme.app/",
    "logo": {
     "@type": "ImageObject",
-    "url": "https://recovme.app/assets/icon-512.png?v=3",
+    "url": "https://recovme.app/assets/icon-512.png?v=4",
     "width": 512,
     "height": 512
    },
@@ -101,7 +101,7 @@
     "https://recovme.app/assets/app-scan.webp",
     "https://recovme.app/assets/app-done.webp"
    ],
-   "image": "https://recovme.app/assets/og.png?v=3",
+   "image": "https://recovme.app/assets/og.png?v=4",
    "author": {
     "@id": "https://recovme.app/#maker"
    },
@@ -144,7 +144,7 @@
      "name": "È sicuro da installare?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "L’app per Mac è firmata con un Apple Developer ID e verificata da Apple (notarizzata); macOS ti chiede una volta di confermare che vuoi aprirla. Il programma di installazione per Windows non ha ancora la firma del codice; RecovMe ha fatto domanda per il programma gratuito della SignPath Foundation. Fino ad allora, Windows potrebbe mostrare una finestra blu di SmartScreen: scegli Ulteriori informazioni e poi Esegui comunque. Tutto il codice sorgente è pubblico su GitHub. Vedi la politica di firma del codice (in inglese)."
+      "text": "L’app per Mac è firmata con un Apple Developer ID e verificata da Apple (notarizzata); macOS ti chiede una volta di confermare che vuoi aprirla. Il programma di installazione per Windows non ha ancora la firma del codice, quindi Windows potrebbe mostrare una finestra blu di SmartScreen: scegli Ulteriori informazioni e poi Esegui comunque. Tutto il codice sorgente è pubblico su GitHub. Vedi la politica di firma del codice (in inglese)."
      }
     },
     {
@@ -176,7 +176,7 @@
      "name": "Può recuperare le foto dal mio telefono?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "In parte. I telefoni non si possono analizzare blocco per blocco come una scheda di memoria, quindi RecovMe ricopia ciò che esiste ancora: su Android, il cestino, i cestini delle gallerie, le app di chat e le anteprime, tramite il debug USB; su iPhone e iPad, i backup sul computer, anche quelli codificati. I file cancellati del tutto da un telefono non possono essere recuperati da nessuna app. Se un telefono Android ha una scheda di memoria, analizza la scheda con un lettore."
+      "text": "Non dal telefono stesso. La memoria di un telefono è cifrata e non si può analizzare blocco per blocco, quindi nessuna app può riportare i file cancellati del tutto. Guarda in Eliminati di recente su iPhone, o nel cestino di Google Foto o della galleria su Android. Se il telefono ha una scheda di memoria, mettila in un lettore e analizza quella."
      }
     },
     {
@@ -471,7 +471,7 @@ html[lang="en"] .hero h1 { font-size: clamp(40px, 4.8vw, 72px); }
 
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="#top" aria-label="RecovMe, pagina iniziale"><img src="/assets/icon-256.png?v=3" alt="">RecovMe</a>
+    <a class="brand" href="#top" aria-label="RecovMe, pagina iniziale"><img src="/assets/icon-256.png?v=4" alt="">RecovMe</a>
     <nav aria-label="Sezioni">
       <a href="#free">Davvero gratis</a>
       <a href="#different">Perché RecovMe</a>
@@ -489,7 +489,7 @@ html[lang="en"] .hero h1 { font-size: clamp(40px, 4.8vw, 72px); }
     <div class="wrap">
             <div>
         <h1 id="hero-title">Recupera i tuoi file. Gratis.</h1>
-        <p class="lede">RecovMe recupera i file cancellati e formattati da schede SD, chiavette USB, schede di dashcam e telecamere e hard disk, e copia ciò che resta sui telefoni Android e nei backup di iPhone. È gratis e open source, e non paghi mai per salvare ciò che trova.</p>
+        <p class="lede">RecovMe recupera i file cancellati e formattati da schede SD, chiavette USB, schede di dashcam e telecamere e hard disk. È gratis e open source, e non paghi mai per salvare ciò che trova.</p>
         <ul class="types" aria-label="Cosa recupera">
           <li>Foto</li><li>Video</li><li>Musica</li><li>Registrazioni vocali</li><li>Riprese di telecamere e dashcam</li><li>Documenti</li><li>Archivi</li>
         </ul>
@@ -544,6 +544,8 @@ html[lang="en"] .hero h1 { font-size: clamp(40px, 4.8vw, 72px); }
       <p class="lead2">Usa PhotoRec e The Sleuth Kit, due strumenti gratuiti usati anche dai laboratori di recupero dati, poi mette in ordine ciò che trovano. A mano, quel riordino richiede ore.</p>
       <div class="cards">
         <article><h3>Due motori in una scansione</h3><p>The Sleuth Kit recupera i file cancellati di recente con il nome e le cartelle originali, sulle unità FAT, exFAT e NTFS (la maggior parte delle schede, delle chiavette USB e dei dischi Windows). Poi PhotoRec cerca in ogni blocco del disco i file riconosciuti dal loro contenuto, così tornano anche dopo una formattazione.</p></article>
+        <article><h3>I nomi veri, anche dopo una formattazione</h3><p>Se una scheda o una chiavetta FAT o exFAT è stata formattata, RecovMe trova le cartelle di prima e riporta i file con i loro nomi. Funziona su Windows, e su Mac per le immagini disco; le unità su Mac arriveranno più avanti.</p></article>
+        <article><h3>Conta ciò che si apre davvero</h3><p>Dopo la scansione RecovMe controlla foto, video, documenti e archivi e dice quanti si aprono per intero. Quelli danneggiati vanno in una cartella a parte, con il motivo.</p></article>
         <article><h3>Già in ordine</h3><p>I risultati sono divisi per tipo. Foto e video vengono rinominati e ordinati per data di scatto, e mantengono quella data sul computer. I duplicati vengono rimossi e le miniature minuscole messe da parte.</p></article>
         <article><h3>Pensato per le schede delle telecamere</h3><p>Telecamere di sorveglianza e dashcam riempiono le schede di file di registrazione. RecovMe cerca in tutta la scheda di default, poi esclude i file mai cancellati, così ottieni solo ciò che avevi perso.</p></article>
         <article><h3>Sicuro per il tuo disco</h3><p>Legge soltanto il disco che analizzi e non ci salva sopra. Su Mac può smontare il disco durante la scansione, così nient’altro può scriverci.</p></article>
@@ -646,7 +648,7 @@ html[lang="en"] .hero h1 { font-size: clamp(40px, 4.8vw, 72px); }
       <div class="limits">
         <div><h3>Funziona meglio su</h3><p>Schede SD e delle fotocamere, chiavette USB, hard disk esterni e l’hard disk interno dei PC meno recenti.</p></div>
         <div><h3>Difficile per qualsiasi app</h3><p>Gli SSD dei portatili cancellano da soli i file eliminati nel giro di pochi minuti. Ogni Mac con Apple silicon inoltre cifra il proprio disco. Usa prima il Cestino, Time Machine o OneDrive.</p></div>
-        <div><h3>Telefoni: cosa sopravvive</h3><p>I telefoni non si possono analizzare blocco per blocco. RecovMe ricopia ciò che sopravvive ancora: cestini, app di chat e anteprime su Android, e i backup di iPhone o iPad sul computer.</p></div>
+        <div><h3>Telefoni: cerca sul telefono</h3><p>Nessuna app può analizzare la memoria di un telefono blocco per blocco, quindi RecovMe non legge i telefoni. Spesso le foto cancellate aspettano nel cestino del telefono stesso. La sua scheda di memoria si può analizzare in un lettore.</p></div>
       </div>
     </div>
   </section>
@@ -659,8 +661,8 @@ html[lang="en"] .hero h1 { font-size: clamp(40px, 4.8vw, 72px); }
         <li><a href="/it/guide/recuperare-foto-cancellate-scheda-sd/"><h3>Foto cancellate da una scheda SD</h3><p>Le schede di fotocamere, telefoni e droni conservano le foto cancellate finché non ne salvi di nuove sopra.</p><span class="go">Leggi la guida →</span></a></li>
         <li><a href="/it/guide/recuperare-scheda-sd-chiavetta-usb-formattata/"><h3>Scheda SD o chiavetta USB formattata</h3><p>Una formattazione normale cancella solo l’indice. Quali formattazioni si possono annullare, e come.</p><span class="go">Leggi la guida →</span></a></li>
         <li><a href="/it/guide/recuperare-file-cancellati-hard-disk-esterno/"><h3>File cancellati da un disco esterno</h3><p>Gli hard disk lasciano al loro posto i file cancellati. Gli SSD esterni sono un’altra storia.</p><span class="go">Leggi la guida →</span></a></li>
-        <li><a href="/it/guide/recuperare-foto-cancellate-android/"><h3>Foto cancellate su Android</h3><p>Cestini, app di chat e anteprime spesso le conservano ancora. Senza root.</p><span class="go">Leggi la guida →</span></a></li>
-        <li><a href="/it/guide/recuperare-foto-backup-iphone/"><h3>Foto di iPhone da un backup</h3><p>Un backup di Finder o iTunes fatto prima della cancellazione le contiene ancora.</p><span class="go">Leggi la guida →</span></a></li>
+        <li><a href="/it/guide/recuperare-foto-cancellate-android/"><h3>Foto cancellate su Android</h3><p>Dove cercare sul telefono, e cosa può ancora restituire la sua scheda di memoria.</p><span class="go">Leggi la guida →</span></a></li>
+        <li><a href="/it/guide/recuperare-foto-backup-iphone/"><h3>Foto cancellate su iPhone</h3><p>Eliminati di recente, iCloud e i backup sul computer, e cosa non può fare nessuna app.</p><span class="go">Leggi la guida →</span></a></li>
         <li><a href="/it/guide/migliori-programmi-recupero-dati-gratis/"><h3>Programmi di recupero gratis a confronto</h3><p>Il limite gratuito di ogni app, verificato sul sito del produttore: da 100 MB a nessun limite.</p><span class="go">Leggi il confronto →</span></a></li>
       </ul>
       <p class="more"><a href="/it/guide/">Tutte le guide e i confronti →</a><a href="/guides/" hreflang="en" lang="en">Guides in English →</a></p>
@@ -708,7 +710,7 @@ html[lang="en"] .hero h1 { font-size: clamp(40px, 4.8vw, 72px); }
         </details>
         <details>
           <summary>È sicuro da installare?</summary>
-          <p>L’app per Mac è firmata con un Apple Developer ID e verificata da Apple (notarizzata); macOS ti chiede una volta di confermare che vuoi aprirla. Il programma di installazione per Windows non ha ancora la firma del codice; RecovMe ha fatto domanda per il programma gratuito della SignPath Foundation. Fino ad allora, Windows potrebbe mostrare una finestra blu di SmartScreen: scegli Ulteriori informazioni e poi Esegui comunque. Tutto il codice sorgente è pubblico su GitHub. Vedi la <a href="/code-signing.html">politica di firma del codice</a> (in inglese).</p>
+          <p>L’app per Mac è firmata con un Apple Developer ID e verificata da Apple (notarizzata); macOS ti chiede una volta di confermare che vuoi aprirla. Il programma di installazione per Windows non ha ancora la firma del codice, quindi Windows potrebbe mostrare una finestra blu di SmartScreen: scegli Ulteriori informazioni e poi Esegui comunque. Tutto il codice sorgente è pubblico su GitHub. Vedi la <a href="/code-signing.html">politica di firma del codice</a> (in inglese).</p>
         </details>
         <details>
           <summary>La scheda è stata formattata. È troppo tardi?</summary>
@@ -724,7 +726,7 @@ html[lang="en"] .hero h1 { font-size: clamp(40px, 4.8vw, 72px); }
         </details>
         <details>
           <summary>Può recuperare le foto dal mio telefono?</summary>
-          <p>In parte. I telefoni non si possono analizzare blocco per blocco come una scheda di memoria, quindi RecovMe ricopia ciò che esiste ancora: su Android, il cestino, i cestini delle gallerie, le app di chat e le anteprime, tramite il debug USB; su iPhone e iPad, i backup sul computer, anche quelli codificati. I file cancellati del tutto da un telefono non possono essere recuperati da nessuna app. Se un telefono Android ha una scheda di memoria, analizza la scheda con un lettore.</p>
+          <p>Non dal telefono stesso. La memoria di un telefono è cifrata e non si può analizzare blocco per blocco, quindi nessuna app può riportare i file cancellati del tutto. Guarda in Eliminati di recente su iPhone, o nel cestino di Google Foto o della galleria su Android. Se il telefono ha una scheda di memoria, mettila in un lettore e analizza quella.</p>
         </details>
         <details>
           <summary>Invia i miei file da qualche parte?</summary>
@@ -756,9 +758,9 @@ html[lang="en"] .hero h1 { font-size: clamp(40px, 4.8vw, 72px); }
 
 <footer class="foot">
   <div class="wrap">
-    <div class="big"><img src="/assets/icon-256.png?v=3" alt="">RecovMe</div>
+    <div class="big"><img src="/assets/icon-256.png?v=4" alt="">RecovMe</div>
     <div class="row">
-      <p class="credits">© 2026 Dhan Denvert Asuncion. Gratis e open source con licenza GPL-3.0-or-later. Motori di recupero: <a href="https://www.cgsecurity.org/wiki/PhotoRec" target="_blank" rel="noopener">PhotoRec</a> di CGSecurity e <a href="https://www.sleuthkit.org" target="_blank" rel="noopener">The Sleuth Kit</a>, più <a href="https://developer.android.com/tools/releases/platform-tools" target="_blank" rel="noopener">adb</a> (Android SDK Platform-Tools, Apache-2.0) per i telefoni Android.</p>
+      <p class="credits">© 2026 Dhan Denvert Asuncion. Gratis e open source con licenza GPL-3.0-or-later. Motori di recupero: <a href="https://www.cgsecurity.org/wiki/PhotoRec" target="_blank" rel="noopener">PhotoRec</a> di CGSecurity e <a href="https://www.sleuthkit.org" target="_blank" rel="noopener">The Sleuth Kit</a>.</p>
       <p><a href="/it/guide/">Guide</a> · <a href="/" hreflang="en" lang="en">English</a> · <a href="/it/chi-sono/">Chi sono</a> · <a href="/it/privacy/">Privacy</a> · <a href="/it/termini/">Termini</a> · <a href="/press/">Stampa</a> · <a href="/code-signing.html">Politica di firma del codice</a> · <a href="https://github.com/trevnedai/recovme" target="_blank" rel="noopener">Codice sorgente su GitHub</a></p>
       <p class="langs"><!--langs--><a href="/" hreflang="en" lang="en">English</a> · <b>Italiano</b> · <a href="/es/" hreflang="es" lang="es">Español</a> · <a href="/pt/" hreflang="pt" lang="pt">Português</a> · <a href="/de/" hreflang="de" lang="de">Deutsch</a> · <a href="/fr/" hreflang="fr" lang="fr">Français</a><!--/langs--></p>
     </div>

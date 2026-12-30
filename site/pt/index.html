@@ -17,15 +17,15 @@
 <link rel="alternate" hreflang="fr" href="https://recovme.app/fr/">
 <link rel="alternate" hreflang="x-default" href="https://recovme.app/">
 <!--/hreflang-->
-<link rel="icon" href="/assets/favicon.png?v=3" sizes="64x64" type="image/png">
-<link rel="icon" href="/assets/icon-192.png?v=3" sizes="192x192" type="image/png">
-<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=3">
+<link rel="icon" href="/assets/favicon.png?v=4" sizes="64x64" type="image/png">
+<link rel="icon" href="/assets/icon-192.png?v=4" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=4">
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#0e3b39">
 <meta property="og:site_name" content="RecovMe">
 <meta property="og:title" content="RecovMe: Recupere seus arquivos. Grátis.">
 <meta property="og:description" content="Recuperação de arquivos grátis e de código aberto para Mac e Windows: fotos, vídeos, músicas, gravações, imagens de câmeras e documentos. Nada a pagar depois da varredura.">
-<meta property="og:image" content="https://recovme.app/assets/og.png?v=3">
+<meta property="og:image" content="https://recovme.app/assets/og.png?v=4">
 <meta property="og:url" content="https://recovme.app/pt/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
@@ -58,7 +58,7 @@
    "url": "https://recovme.app/",
    "logo": {
     "@type": "ImageObject",
-    "url": "https://recovme.app/assets/icon-512.png?v=3",
+    "url": "https://recovme.app/assets/icon-512.png?v=4",
     "width": 512,
     "height": 512
    },
@@ -101,7 +101,7 @@
     "https://recovme.app/assets/app-scan.webp",
     "https://recovme.app/assets/app-done.webp"
    ],
-   "image": "https://recovme.app/assets/og.png?v=3",
+   "image": "https://recovme.app/assets/og.png?v=4",
    "author": {
     "@id": "https://recovme.app/#maker"
    },
@@ -144,7 +144,7 @@
      "name": "É seguro instalar?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "O app para Mac é assinado com um Apple Developer ID e verificado pela Apple (notarizado); o macOS pede uma vez que você confirme que quer abri-lo. O instalador para Windows ainda não tem assinatura de código; o RecovMe se candidatou ao programa gratuito da SignPath Foundation. Até lá, o Windows pode mostrar uma janela azul do SmartScreen: escolha Mais informações e depois Executar assim mesmo. Todo o código-fonte é público no GitHub. Veja a política de assinatura de código (em inglês)."
+      "text": "O app para Mac é assinado com um Apple Developer ID e verificado pela Apple (notarizado); o macOS pede uma vez que você confirme que quer abri-lo. O instalador para Windows ainda não tem assinatura de código, então o Windows pode mostrar uma janela azul do SmartScreen: escolha Mais informações e depois Executar assim mesmo. Todo o código-fonte é público no GitHub. Veja a política de assinatura de código (em inglês)."
      }
     },
     {
@@ -176,7 +176,7 @@
      "name": "Ele recupera fotos do meu celular?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Em parte. Celulares não podem ser vasculhados bloco a bloco como um cartão de memória, então o RecovMe copia o que ainda existe: no Android, a lixeira, a lixeira da galeria, os apps de conversa e as miniaturas, pela depuração USB; no iPhone e no iPad, os backups no seu computador, inclusive os criptografados. Nenhum app consegue recuperar arquivos apagados por completo de um celular. Se um celular Android tem cartão de memória, escaneie o cartão em um leitor."
+      "text": "Do próprio celular, não. A memória de um celular é criptografada e não pode ser vasculhada bloco a bloco, então nenhum app traz de volta arquivos apagados por completo. Procure em Apagados no iPhone, ou na lixeira do Google Fotos ou da galeria no Android. Se o celular tem cartão de memória, coloque o cartão em um leitor e escaneie o cartão."
      }
     },
     {
@@ -471,7 +471,7 @@ html[lang="en"] .hero h1 { font-size: clamp(40px, 4.8vw, 72px); }
 
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="#top" aria-label="RecovMe, início"><img src="/assets/icon-256.png?v=3" alt="">RecovMe</a>
+    <a class="brand" href="#top" aria-label="RecovMe, início"><img src="/assets/icon-256.png?v=4" alt="">RecovMe</a>
     <nav aria-label="Seções">
       <a href="#free">Grátis de verdade</a>
       <a href="#different">Por que o RecovMe</a>
@@ -489,7 +489,7 @@ html[lang="en"] .hero h1 { font-size: clamp(40px, 4.8vw, 72px); }
     <div class="wrap">
             <div>
         <h1 id="hero-title">Recupere seus arquivos. Grátis.</h1>
-        <p class="lede">O RecovMe recupera arquivos apagados e formatados de cartões SD, pen drives, cartões de dashcams e câmeras de segurança e HDs, e copia o que sobrou em celulares Android e em backups de iPhone. É grátis e de código aberto, e você nunca paga para salvar o que ele encontra.</p>
+        <p class="lede">O RecovMe recupera arquivos apagados e formatados de cartões SD, pen drives, cartões de dashcams e câmeras de segurança e HDs. É grátis e de código aberto, e você nunca paga para salvar o que ele encontra.</p>
         <ul class="types" aria-label="O que ele recupera">
           <li>Fotos</li><li>Vídeos</li><li>Músicas</li><li>Gravações de voz</li><li>Imagens de câmeras e dashcams</li><li>Documentos</li><li>Arquivos compactados</li>
         </ul>
@@ -544,6 +544,8 @@ html[lang="en"] .hero h1 { font-size: clamp(40px, 4.8vw, 72px); }
       <p class="lead2">Ele usa o PhotoRec e o The Sleuth Kit, duas ferramentas grátis que laboratórios de recuperação de dados também usam, e depois organiza o que elas encontram. À mão, essa organização leva horas.</p>
       <div class="cards">
         <article><h3>Dois motores em uma varredura</h3><p>O The Sleuth Kit recupera arquivos apagados recentemente com seus nomes e pastas originais, em discos FAT, exFAT e NTFS (a maioria dos cartões, pen drives e discos do Windows). Depois o PhotoRec procura em cada bloco do disco arquivos reconhecidos pelo conteúdo, então eles voltam mesmo depois de uma formatação.</p></article>
+        <article><h3>Os nomes reais, mesmo depois de formatar</h3><p>Se um cartão ou pen drive FAT ou exFAT foi formatado, o RecovMe encontra as pastas de antes e traz os arquivos de volta com seus nomes. Funciona no Windows, e no Mac com imagens de disco; os discos no Mac virão depois.</p></article>
+        <article><h3>Conta o que realmente abre</h3><p>Depois da varredura, o RecovMe verifica suas fotos, vídeos, documentos e arquivos compactados e diz quantos abrem por completo. Os danificados vão para uma pasta separada, com o motivo.</p></article>
         <article><h3>Organizado para você</h3><p>Os resultados são separados por tipo. Fotos e vídeos recebem nome e são ordenados pela data em que foram feitos, e mantêm essa data no seu computador. Duplicatas são removidas e miniaturas ficam à parte.</p></article>
         <article><h3>Feito para cartões de câmeras</h3><p>Câmeras de segurança e dashcams enchem seus cartões de gravações. O RecovMe procura no cartão inteiro por padrão e deixa de fora os arquivos que nunca foram apagados, então você só recebe o que perdeu.</p></article>
         <article><h3>Seguro para o seu disco</h3><p>Ele só lê o disco que você escaneia e não salva nada nele. No Mac, pode desmontar o disco durante a varredura para que nada mais grave nele.</p></article>
@@ -646,7 +648,7 @@ html[lang="en"] .hero h1 { font-size: clamp(40px, 4.8vw, 72px); }
       <div class="limits">
         <div><h3>Funciona melhor em</h3><p>Cartões SD e de câmeras, pen drives, HDs externos e o HD de um PC mais antigo.</p></div>
         <div><h3>Difícil para qualquer app</h3><p>SSDs de notebooks apagam sozinhos os arquivos excluídos em poucos minutos. Todo Mac com Apple silicon também criptografa o disco. Tente primeiro a Lixeira, o Time Machine ou o OneDrive.</p></div>
-        <div><h3>Celulares: o que sobrevive</h3><p>Celulares não podem ser vasculhados bloco a bloco. O RecovMe copia o que ainda sobrevive: lixeiras, apps de conversa e miniaturas no Android, e backups de iPhone ou iPad no seu computador.</p></div>
+        <div><h3>Celulares: procure no celular</h3><p>Nenhum app consegue vasculhar a memória de um celular bloco a bloco, então o RecovMe não lê celulares. As fotos apagadas muitas vezes esperam na lixeira do próprio celular. O cartão de memória dele pode ser escaneado em um leitor.</p></div>
       </div>
     </div>
   </section>
@@ -659,8 +661,8 @@ html[lang="en"] .hero h1 { font-size: clamp(40px, 4.8vw, 72px); }
         <li><a href="/pt/guias/recuperar-fotos-apagadas-cartao-sd/"><h3>Fotos apagadas de um cartão SD</h3><p>Cartões de câmeras, celulares e drones guardam as fotos apagadas até que outras sejam salvas por cima.</p><span class="go">Ler o guia →</span></a></li>
         <li><a href="/pt/guias/recuperar-cartao-sd-pen-drive-formatado/"><h3>Cartão SD ou pen drive formatado</h3><p>Uma formatação normal só apaga o índice. Quais formatações dá para desfazer, e como.</p><span class="go">Ler o guia →</span></a></li>
         <li><a href="/pt/guias/recuperar-arquivos-apagados-hd-externo/"><h3>Arquivos apagados de um HD externo</h3><p>HDs deixam os arquivos apagados no lugar. SSDs externos são outra história.</p><span class="go">Ler o guia →</span></a></li>
-        <li><a href="/pt/guias/recuperar-fotos-apagadas-android/"><h3>Fotos apagadas no Android</h3><p>Lixeiras, apps de conversa e miniaturas muitas vezes ainda as guardam. Sem root.</p><span class="go">Ler o guia →</span></a></li>
-        <li><a href="/pt/guias/recuperar-fotos-backup-iphone/"><h3>Fotos do iPhone a partir de um backup</h3><p>Um backup do Finder ou do iTunes feito antes da exclusão ainda tem as fotos.</p><span class="go">Ler o guia →</span></a></li>
+        <li><a href="/pt/guias/recuperar-fotos-apagadas-android/"><h3>Fotos apagadas no Android</h3><p>Onde procurar no celular, e o que o cartão de memória ainda pode devolver.</p><span class="go">Ler o guia →</span></a></li>
+        <li><a href="/pt/guias/recuperar-fotos-backup-iphone/"><h3>Fotos apagadas no iPhone</h3><p>Apagados, iCloud e backups no computador, e o que nenhum app consegue fazer.</p><span class="go">Ler o guia →</span></a></li>
         <li><a href="/pt/guias/melhores-programas-recuperacao-dados-gratis/"><h3>Programas de recuperação grátis comparados</h3><p>O limite grátis de cada app, conferido no site do fabricante: de 100 MB a nenhum limite.</p><span class="go">Ler a comparação →</span></a></li>
       </ul>
       <p class="more"><a href="/pt/guias/">Todos os guias →</a><a href="/guides/" hreflang="en" lang="en">Guides in English →</a></p>
@@ -708,7 +710,7 @@ html[lang="en"] .hero h1 { font-size: clamp(40px, 4.8vw, 72px); }
         </details>
         <details>
           <summary>É seguro instalar?</summary>
-          <p>O app para Mac é assinado com um Apple Developer ID e verificado pela Apple (notarizado); o macOS pede uma vez que você confirme que quer abri-lo. O instalador para Windows ainda não tem assinatura de código; o RecovMe se candidatou ao programa gratuito da SignPath Foundation. Até lá, o Windows pode mostrar uma janela azul do SmartScreen: escolha Mais informações e depois Executar assim mesmo. Todo o código-fonte é público no GitHub. Veja a <a href="/code-signing.html">política de assinatura de código</a> (em inglês).</p>
+          <p>O app para Mac é assinado com um Apple Developer ID e verificado pela Apple (notarizado); o macOS pede uma vez que você confirme que quer abri-lo. O instalador para Windows ainda não tem assinatura de código, então o Windows pode mostrar uma janela azul do SmartScreen: escolha Mais informações e depois Executar assim mesmo. Todo o código-fonte é público no GitHub. Veja a <a href="/code-signing.html">política de assinatura de código</a> (em inglês).</p>
         </details>
         <details>
           <summary>O cartão foi formatado. É tarde demais?</summary>
@@ -724,7 +726,7 @@ html[lang="en"] .hero h1 { font-size: clamp(40px, 4.8vw, 72px); }
         </details>
         <details>
           <summary>Ele recupera fotos do meu celular?</summary>
-          <p>Em parte. Celulares não podem ser vasculhados bloco a bloco como um cartão de memória, então o RecovMe copia o que ainda existe: no Android, a lixeira, a lixeira da galeria, os apps de conversa e as miniaturas, pela depuração USB; no iPhone e no iPad, os backups no seu computador, inclusive os criptografados. Nenhum app consegue recuperar arquivos apagados por completo de um celular. Se um celular Android tem cartão de memória, escaneie o cartão em um leitor.</p>
+          <p>Do próprio celular, não. A memória de um celular é criptografada e não pode ser vasculhada bloco a bloco, então nenhum app traz de volta arquivos apagados por completo. Procure em Apagados no iPhone, ou na lixeira do Google Fotos ou da galeria no Android. Se o celular tem cartão de memória, coloque o cartão em um leitor e escaneie o cartão.</p>
         </details>
         <details>
           <summary>Ele envia meus arquivos para algum lugar?</summary>
@@ -756,9 +758,9 @@ html[lang="en"] .hero h1 { font-size: clamp(40px, 4.8vw, 72px); }
 
 <footer class="foot">
   <div class="wrap">
-    <div class="big"><img src="/assets/icon-256.png?v=3" alt="">RecovMe</div>
+    <div class="big"><img src="/assets/icon-256.png?v=4" alt="">RecovMe</div>
     <div class="row">
-      <p class="credits">© 2026 Dhan Denvert Asuncion. Grátis e de código aberto sob a licença GPL-3.0-or-later. Motores de recuperação: <a href="https://www.cgsecurity.org/wiki/PhotoRec" target="_blank" rel="noopener">PhotoRec</a> da CGSecurity e <a href="https://www.sleuthkit.org" target="_blank" rel="noopener">The Sleuth Kit</a>, além do <a href="https://developer.android.com/tools/releases/platform-tools" target="_blank" rel="noopener">adb</a> (Android SDK Platform-Tools, Apache-2.0) para celulares Android.</p>
+      <p class="credits">© 2026 Dhan Denvert Asuncion. Grátis e de código aberto sob a licença GPL-3.0-or-later. Motores de recuperação: <a href="https://www.cgsecurity.org/wiki/PhotoRec" target="_blank" rel="noopener">PhotoRec</a> da CGSecurity e <a href="https://www.sleuthkit.org" target="_blank" rel="noopener">The Sleuth Kit</a>.</p>
       <p><a href="/pt/guias/">Guias</a> · <a href="/pt/sobre/">Sobre</a> · <a href="/pt/privacidade/">Privacidade</a> · <a href="/pt/termos/">Termos</a> · <a href="/press/">Imprensa</a> · <a href="/code-signing.html">Política de assinatura de código</a> · <a href="https://github.com/trevnedai/recovme" target="_blank" rel="noopener">Código-fonte no GitHub</a></p>
       <p class="langs"><!--langs--><a href="/" hreflang="en" lang="en">English</a> · <a href="/it/" hreflang="it" lang="it">Italiano</a> · <a href="/es/" hreflang="es" lang="es">Español</a> · <b>Português</b> · <a href="/de/" hreflang="de" lang="de">Deutsch</a> · <a href="/fr/" hreflang="fr" lang="fr">Français</a><!--/langs--></p>
     </div>

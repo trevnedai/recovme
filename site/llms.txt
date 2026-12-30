@@ -1,10 +1,10 @@
 # RecovMe
 
-> RecovMe is a free, open-source (GPL-3.0-or-later) file and photo recovery app for Mac (Apple silicon, macOS 11 or later) and Windows 10/11. It recovers deleted and formatted photos, videos, music, recordings, CCTV and dashcam footage and documents from SD cards, USB sticks, external drives and PC hard drives, and copies what still survives on Android phones and in iPhone or iPad backups. It has no trial, no size limit and no paywall after the scan, needs no account, and your files never leave the computer.
+> RecovMe is a free, open-source (GPL-3.0-or-later) file and photo recovery app for Mac (Apple silicon, macOS 11 or later) and Windows 10/11. It recovers deleted and formatted photos, videos, music, recordings, CCTV and dashcam footage and documents from SD cards, USB sticks, external drives and PC hard drives. It has no trial, no size limit and no paywall after the scan, needs no account, and your files never leave the computer.
 
 Made by Dhan Denvert Asuncion. It runs two open-source recovery engines in one scan: The Sleuth Kit (recently deleted files with their original names, on FAT, exFAT and NTFS drives) and PhotoRec (480+ file types found by content, even after a format), then sorts the results by type, names photos and videos by the date they were taken and removes duplicates. It only reads the drive it scans and refuses to save onto it.
 
-Honest limits: once TRIM has run, files deleted from internal SSDs are usually gone for any app, and so are files deleted from an Apple silicon Mac's internal drive (encrypted, wiped by the Mac); on phones only copies that still exist (trash folders, chat apps, previews, backups) can come back; Intel Macs are not supported.
+Honest limits: once TRIM has run, files deleted from internal SSDs are usually gone for any app, and so are files deleted from an Apple silicon Mac's internal drive (encrypted, wiped by the Mac); RecovMe doesn't read phones or phone backups, only their memory cards in a card reader; Intel Macs are not supported.
 
 ## Download
 
@@ -19,8 +19,8 @@ Honest limits: once TRIM has run, files deleted from internal SSDs are usually g
 - [How to Recover Deleted Files from an External Hard Drive](https://recovme.app/guides/recover-deleted-files-external-hard-drive/): Hard drives leave deleted files in place. External SSDs are a different story.
 - [How to Recover Deleted CCTV and Dashcam Footage](https://recovme.app/guides/recover-cctv-dashcam-footage-sd-card/): Loop recording overwrites old video fast. Take the card out first, then scan it.
 - [How to Recover Deleted Files on Windows 10 and 11](https://recovme.app/guides/recover-deleted-files-windows/): Check the free built-in options first. Then whether your PC has a hard drive or an SSD decides the rest.
-- [How to Recover Deleted Photos From an Android Phone](https://recovme.app/guides/recover-deleted-photos-android/): Trash folders, chat apps and previews often still hold them. No root needed.
-- [How to Recover Deleted iPhone Photos From a Computer Backup](https://recovme.app/guides/recover-photos-iphone-backup/): A Finder or iTunes backup from before the deletion still has them. No restore needed.
+- [Deleted Photos on an Android Phone: Where They Still Are](https://recovme.app/guides/recover-deleted-photos-android/): Where to look on the phone, and what its memory card can still give back.
+- [Deleted iPhone Photos: Where They Still Are](https://recovme.app/guides/recover-photos-iphone-backup/): Recently Deleted, iCloud and computer backups, and what no app can do.
 
 ## Comparisons
 
@@ -43,8 +43,8 @@ Honest limits: once TRIM has run, files deleted from internal SSDs are usually g
 - [Come recuperare i file cancellati da un hard disk esterno](https://recovme.app/it/guide/recuperare-file-cancellati-hard-disk-esterno/)
 - [Come recuperare i video cancellati di telecamere e dashcam](https://recovme.app/it/guide/recuperare-video-telecamera-dashcam-scheda-sd/)
 - [Come recuperare i file cancellati su Windows 10 e 11](https://recovme.app/it/guide/recuperare-file-cancellati-windows/)
-- [Come recuperare le foto cancellate da un telefono Android](https://recovme.app/it/guide/recuperare-foto-cancellate-android/)
-- [Come recuperare le foto cancellate di iPhone da un backup sul computer](https://recovme.app/it/guide/recuperare-foto-backup-iphone/)
+- [Foto cancellate su Android: dove si trovano ancora](https://recovme.app/it/guide/recuperare-foto-cancellate-android/)
+- [Foto cancellate su iPhone: dove si trovano ancora](https://recovme.app/it/guide/recuperare-foto-backup-iphone/)
 - [PhotoRec con una vera interfaccia, per Mac e Windows](https://recovme.app/it/guide/photorec-interfaccia-grafica-mac-windows/)
 - [Cerchi Recuva per Mac? Ecco un’alternativa gratuita](https://recovme.app/it/guide/recuva-per-mac/)
 - [Un’alternativa gratuita a Disk Drill, senza limiti di recupero](https://recovme.app/it/guide/alternativa-gratuita-disk-drill/)
@@ -58,8 +58,8 @@ Honest limits: once TRIM has run, files deleted from internal SSDs are usually g
 - [Cómo recuperar archivos borrados de un disco duro externo](https://recovme.app/es/guias/recuperar-archivos-borrados-disco-duro-externo/)
 - [Cómo recuperar grabaciones borradas de cámaras de vigilancia y dashcams](https://recovme.app/es/guias/recuperar-grabaciones-camara-vigilancia-dashcam/)
 - [Cómo recuperar archivos borrados en Windows 10 y 11](https://recovme.app/es/guias/recuperar-archivos-borrados-windows/)
-- [Cómo recuperar fotos borradas de un móvil Android](https://recovme.app/es/guias/recuperar-fotos-borradas-android/)
-- [Cómo recuperar fotos borradas del iPhone desde una copia en el ordenador](https://recovme.app/es/guias/recuperar-fotos-copia-seguridad-iphone/)
+- [Fotos borradas en Android: dónde siguen estando](https://recovme.app/es/guias/recuperar-fotos-borradas-android/)
+- [Fotos borradas del iPhone: dónde siguen estando](https://recovme.app/es/guias/recuperar-fotos-copia-seguridad-iphone/)
 - [PhotoRec con una interfaz de verdad, para Mac y Windows](https://recovme.app/es/guias/photorec-interfaz-grafica-mac-windows/)
 - [¿Buscas Recuva para Mac? Aquí tienes una alternativa gratis](https://recovme.app/es/guias/recuva-para-mac/)
 - [Una alternativa gratis a Disk Drill, sin límite de recuperación](https://recovme.app/es/guias/alternativa-gratis-disk-drill/)
@@ -73,8 +73,8 @@ Honest limits: once TRIM has run, files deleted from internal SSDs are usually g
 - [Como recuperar arquivos apagados de um HD externo](https://recovme.app/pt/guias/recuperar-arquivos-apagados-hd-externo/)
 - [Como recuperar gravações apagadas de câmeras de segurança e dashcams](https://recovme.app/pt/guias/recuperar-gravacoes-camera-seguranca-dashcam/)
 - [Como recuperar arquivos apagados no Windows 10 e 11](https://recovme.app/pt/guias/recuperar-arquivos-apagados-windows/)
-- [Como recuperar fotos apagadas de um celular Android](https://recovme.app/pt/guias/recuperar-fotos-apagadas-android/)
-- [Como recuperar fotos apagadas do iPhone a partir de um backup no computador](https://recovme.app/pt/guias/recuperar-fotos-backup-iphone/)
+- [Fotos apagadas no Android: onde elas ainda estão](https://recovme.app/pt/guias/recuperar-fotos-apagadas-android/)
+- [Fotos apagadas do iPhone: onde elas ainda estão](https://recovme.app/pt/guias/recuperar-fotos-backup-iphone/)
 - [PhotoRec com uma interface de verdade, para Mac e Windows](https://recovme.app/pt/guias/photorec-interface-grafica-mac-windows/)
 - [Procurando o Recuva para Mac? Aqui está uma alternativa grátis](https://recovme.app/pt/guias/recuva-para-mac/)
 - [Uma alternativa grátis ao Disk Drill, sem limite de recuperação](https://recovme.app/pt/guias/alternativa-gratis-disk-drill/)
@@ -88,8 +88,8 @@ Honest limits: once TRIM has run, files deleted from internal SSDs are usually g
 - [Gelöschte Dateien von einer externen Festplatte wiederherstellen](https://recovme.app/de/anleitungen/geloeschte-dateien-externe-festplatte-wiederherstellen/)
 - [Gelöschte Videos von Überwachungskameras und Dashcams wiederherstellen](https://recovme.app/de/anleitungen/ueberwachungskamera-dashcam-videos-wiederherstellen/)
 - [Gelöschte Dateien unter Windows 10 und 11 wiederherstellen](https://recovme.app/de/anleitungen/geloeschte-dateien-windows-wiederherstellen/)
-- [Gelöschte Fotos von einem Android-Handy wiederherstellen](https://recovme.app/de/anleitungen/geloeschte-fotos-android-wiederherstellen/)
-- [Gelöschte iPhone-Fotos aus einem Computer-Backup wiederherstellen](https://recovme.app/de/anleitungen/iphone-fotos-aus-backup-wiederherstellen/)
+- [Gelöschte Fotos auf Android: Wo sie noch sind](https://recovme.app/de/anleitungen/geloeschte-fotos-android-wiederherstellen/)
+- [Gelöschte iPhone-Fotos: Wo sie noch sind](https://recovme.app/de/anleitungen/iphone-fotos-aus-backup-wiederherstellen/)
 - [PhotoRec mit echter Oberfläche, für Mac und Windows](https://recovme.app/de/anleitungen/photorec-grafische-oberflaeche-mac-windows/)
 - [Suchst du Recuva für Mac? Hier ist eine kostenlose Alternative](https://recovme.app/de/anleitungen/recuva-fuer-mac/)
 - [Eine kostenlose Alternative zu Disk Drill, ohne Wiederherstellungsgrenze](https://recovme.app/de/anleitungen/kostenlose-disk-drill-alternative/)
@@ -103,8 +103,8 @@ Honest limits: once TRIM has run, files deleted from internal SSDs are usually g
 - [Comment récupérer des fichiers supprimés d’un disque dur externe](https://recovme.app/fr/guides/recuperer-fichiers-supprimes-disque-dur-externe/)
 - [Comment récupérer des vidéos supprimées de caméras de surveillance et de dashcams](https://recovme.app/fr/guides/recuperer-videos-camera-surveillance-dashcam/)
 - [Comment récupérer des fichiers supprimés sous Windows 10 et 11](https://recovme.app/fr/guides/recuperer-fichiers-supprimes-windows/)
-- [Comment récupérer des photos supprimées d’un téléphone Android](https://recovme.app/fr/guides/recuperer-photos-supprimees-android/)
-- [Comment récupérer des photos d’iPhone supprimées depuis une sauvegarde sur ordinateur](https://recovme.app/fr/guides/recuperer-photos-sauvegarde-iphone/)
+- [Photos supprimées sur Android : où elles sont encore](https://recovme.app/fr/guides/recuperer-photos-supprimees-android/)
+- [Photos supprimées d’un iPhone : où elles sont encore](https://recovme.app/fr/guides/recuperer-photos-sauvegarde-iphone/)
 - [PhotoRec avec une vraie interface, pour Mac et Windows](https://recovme.app/fr/guides/photorec-interface-graphique-mac-windows/)
 - [Vous cherchez Recuva pour Mac ? Voici une alternative gratuite](https://recovme.app/fr/guides/recuva-pour-mac/)
 - [Une alternative gratuite à Disk Drill, sans limite de récupération](https://recovme.app/fr/guides/alternative-gratuite-disk-drill/)

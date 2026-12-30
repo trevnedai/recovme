@@ -151,7 +151,7 @@ async function open() {
     }
   }
   // Everything the scan tells the window is written down too.
-  await win.ask(`(async () => { window.__same = true; window.__news = []; await window.__TAURI__.event.listen("scan-event", (e) => window.__news.push(e.payload)); return true; })()`);
+  await win.ask(`(async () => { window.__same = true; window.__news = []; await window.__TAURI__.event.listen("scan-event", (e) => window.__news.push({ ...e.payload, __at: Date.now() })); return true; })()`);
   return win;
 }
 /** The web view lets go of its port a moment after the window has closed. */
@@ -239,6 +239,20 @@ async function finished(seconds = 600) {
   }, { seconds, every: 500, why: "the scan to end" });
   await wait(1500);
   return win.ask(`window.__news.filter((e) => e.type === "done").at(-1)`);
+}
+/** Deep Scan itself has read this much; the steps after it have a percentage of their own. */
+const searched = (percent) => async () => { const n = await news(); return (n.over || (n.phase === "deep" && n.percent >= percent)) && n; };
+/** What the window was told about Deep Scan, second by second, and what the search engine wrote for it. */
+async function deepProgress(t, id, dir) {
+  const told = await win.ask(`(() => {
+    const all = window.__news.filter((e) => e.type === "progress"), first = all[0]?.__at || 0;
+    return all.map((e) => ({ at: ((e.__at - first) / 1000).toFixed(1), phase: e.phase, percent: e.percent, detail: e.detail }));
+  })()`);
+  const deep = told.filter((e) => e.phase === "deep");
+  t.note(`Deep Scan told the window ${deep.length} times: ${deep.map((e) => `${e.at} s ${e.percent == null ? "no share" : `${e.percent.toFixed(1)}%`} (${e.detail})`).join("; ") || "nothing"}`);
+  t.note(`The steps after it: ${told.filter((e) => e.phase === "organize").map((e) => `${e.at} s ${e.percent == null ? "no share" : `${e.percent.toFixed(1)}%`}`).join("; ") || "none"}`);
+  const out = path.join(dir, ".recovme", "deep.out");
+  if (fs.existsSync(out)) fs.copyFileSync(out, path.join(REPORT, `${id}-deep.out.txt`));
 }
 const phases = () => win.ask(`[...new Set(window.__news.filter((e) => e.type === "progress").map((e) => e.phase))]`);
 
@@ -543,6 +557,7 @@ await row("A1", true, "A memory card (exFAT) after a format, Smart Scan", async 
   const went = await phases();
   t.ok(["quick", "names", "deep"].every((p) => went.includes(p)), `Quick Scan, Old Folders and Deep Scan ran (${went.join(", ")})`);
   t.note(`It took ${s.elapsedSecs} s`);
+  await deepProgress(t, "A1", dir);
   const { found, damaged } = await checkCard(t, s, dir, cardBefore, deleted);
   t.ok(!damaged.some((f) => /really a (png|jpeg)/.test(f.name)), "A PNG called .jpg and a JPEG called .png are not called damaged");
   const list = found.find((f) => f.rel === "Damaged files.txt") ? fs.readFileSync(path.join(dir, "Damaged files.txt"), "utf8") : "";
@@ -653,6 +668,7 @@ await row("A3", true, "An empty card, All File Types, Deep Scan", async (t) => {
   const found = fs.existsSync(dir) ? walk(dir) : [];
   const bytes = found.reduce((n, f) => n + f.size, 0);
   everySector(t, dir);
+  await deepProgress(t, "A3", dir);
   t.ok(s.total === 0, `${s.total} files are called recovered`);
   t.ok(bytes < 1 << 20, `The results folder holds ${bytes} bytes in ${found.length} files (${found.map((f) => f.rel).join("; ") || "nothing"})`);
   t.ok((await win.text("#doneWord")) === "No Files Found", `It says “${await win.text("#doneWord")}”`);
@@ -695,8 +711,9 @@ await row("A4", false, "Photos deleted from a card, Quick Scan", async (t) => {
 await row("A5", true, "Stop halfway through a Deep Scan", async (t) => {
   const dir = await start({ label: CARD.label, mode: "deep" });
   t.ok(running("photorec_win.exe").length > 0, "The search engine runs");
-  const at = await until(async () => { const n = await news(); return (n.over || n.percent >= 35) && n; }, { seconds: 300, every: 60, why: "a third of the scan" });
-  t.ok(!at.over, `Stopped at ${Math.round(at.percent)}%`);
+  const at = await until(searched(35), { seconds: 300, every: 60, why: "a third of the scan" });
+  await deepProgress(t, "A5", dir);
+  t.ok(!at.over && at.phase === "deep", at.over ? "Deep Scan ended before it said that a third was read" : `Stopped at ${Math.round(at.percent)}% of Deep Scan`);
   await win.click("#btnStop");
   await until(() => win.shown("#modal"), { why: "the question about stopping" });
   await win.click("#modalOk");
@@ -748,8 +765,8 @@ await row("A6", true, "Windows' saved copies (NTFS)", async (t) => {
 
 await row("A7", false, "The window's X during a scan", async (t) => {
   const dir = await start({ label: CARD.label, mode: "deep" });
-  await until(async () => { const n = await news(); return n.over || n.percent >= 15; }, { seconds: 300, every: 60, why: "the scan" });
-  t.ok(!(await news()).over, "The scan is running");
+  const at = await until(searched(15), { seconds: 300, every: 60, why: "the scan" });
+  t.ok(!at.over && at.phase === "deep" && !(await news()).over, "The scan is running");
   t.ok(await close(90), "RecovMe closes by itself");
   t.ok(!running("photorec_win.exe").length, "The search engine no longer runs");
   t.ok(othersMayWrite(dir).some((l) => l.toLowerCase().includes(user)), "The results folder is free again");
@@ -760,8 +777,8 @@ await row("A7", false, "The window's X during a scan", async (t) => {
 
 await row("A8", false, "RecovMe ended by force during a scan", async (t) => {
   await start({ label: CARD.label, mode: "deep" });
-  await until(async () => { const n = await news(); return n.over || n.percent >= 15; }, { seconds: 300, every: 60, why: "the scan" });
-  t.ok(!(await news()).over, "The scan is running");
+  const at = await until(searched(15), { seconds: 300, every: 60, why: "the scan" });
+  t.ok(!at.over && at.phase === "deep" && !(await news()).over, "The scan is running");
   win.close();
   spawnSync(system("taskkill.exe"), ["/F", "/IM", "recovme.exe"]);
   await wait(3000);

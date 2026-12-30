@@ -175,6 +175,12 @@ const picture = (name) => win.picture(path.join(REPORT, `${name}.png`));
 
 /** Back to the list of drives, then a press on the volume with this name (or on the whole drive that holds it). */
 async function choose(label, whole = false) {
+  // What a row that stopped halfway may have left behind.
+  await win.send("Emulation.clearDeviceMetricsOverride");
+  if (await win.shown("#missModal")) {
+    await win.click("#missClose");
+    await until(async () => !(await win.shown("#missModal")), { why: "the advice to close" });
+  }
   if (await win.shown("#modal")) await win.click("#modalOk");
   if (await win.shown("#btnAgain")) await win.click("#btnAgain");
   else if (await win.shown("#btnBack")) await win.click("#btnBack");
@@ -580,6 +586,10 @@ await row("B6", true, "The results screen", async (t) => {
   t.note(`Programs that started with it: ${more.join(", ") || "none"}`);
   await closeFolders();
   await opensFolder(t, "#btnOpen", (f) => f.toLowerCase() === cardResults.normalize("NFC").toLowerCase(), "“Open Recovered Files” opens the results folder");
+  await closeFolders();
+  // The damaged files are named once, under the bar, and the words open their folder.
+  t.ok(await win.ask(`(() => { const x = [...document.querySelectorAll("#healthText .aside-link")].find((x) => /can't be opened$/.test(x.textContent)); if (x) x.dataset.test = "broken"; return !!x; })()`), "The line under the bar says how many can't be opened");
+  await opensFolder(t, '[data-test="broken"]', (f) => f.endsWith("\\_Cannot be opened"), "A press on “… can't be opened” opens its folder");
   await closeFolders();
   await win.send("Emulation.setDeviceMetricsOverride", { width: 1120, height: 780, deviceScaleFactor: 1, mobile: false });
   await top("#coffeeNote", "B6-3-coffee");

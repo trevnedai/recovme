@@ -66,6 +66,8 @@ The biggest update so far. In short:
   drive had several, on Mac and Windows. Now it searches the drive from beginning to end.
 - **Fixed: Deep Scan could skip files on some cards and drives,** because it guessed
   where files can begin. Now it looks everywhere.
+- **Fixed on Windows: during a Deep Scan the percentage could stand still,** although
+  the scan itself went on. Now it shows how far the scan really is.
 - **Real names from formatted memory cards.** When a memory card or USB stick
   (FAT or exFAT) was formatted, RecovMe now finds the folders left from before
   and brings the files back with their real names and folders, such as

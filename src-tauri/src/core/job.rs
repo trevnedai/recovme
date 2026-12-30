@@ -342,12 +342,14 @@ but the save folder's drive has {} free. Choose a folder on a bigger drive, or t
     let status_file = work.join("status");
     let _ = fs::remove_file(&status_file);
     let _ = fs::remove_file(&stop_file);
-    // The root runner gives the engines paths relative to its work folder.
+    // The root runner gives the engines paths relative to its work folder. PhotoRec
+    // gets one on Windows too: it is a Cygwin program, which wants forward slashes,
+    // and it draws the path on its screen, where a long one moves the progress.
     let out_arg = |dir: &Path, rel: &str, for_photorec: bool| {
-        if cfg!(unix) {
+        if cfg!(unix) || for_photorec {
             rel.to_string()
         } else {
-            path_arg(dir, for_photorec)
+            dir.to_string_lossy().to_string()
         }
     };
 
@@ -1108,16 +1110,6 @@ fn engine_error(out: &Path) -> Option<String> {
 fn deep_command(whole_area: bool, categories: &[String]) -> String {
     let area = if whole_area { "wholespace" } else { "freespace" };
     format!("partition_none,blocksize,512,{area},options,keep_corrupted_file_no,{},search", photorec_fileopt(categories))
-}
-
-/// PhotoRec on Windows is a Cygwin program: give it forward slashes.
-fn path_arg(p: &Path, for_photorec: bool) -> String {
-    let s = p.to_string_lossy().to_string();
-    if cfg!(windows) && for_photorec {
-        s.replace('\\', "/")
-    } else {
-        s
-    }
 }
 
 fn new_previews(dir: &Path, seen: &mut HashSet<PathBuf>, recursive: bool) -> Vec<FoundFile> {

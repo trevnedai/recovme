@@ -80,8 +80,10 @@ enum EscState {
     Charset,
 }
 
-const ROWS: usize = 60;
-const COLS: usize = 240;
+/// The size PhotoRec draws for when it writes to a file. It matters: a line longer
+/// than this goes on in the next row, and everything below it stands one row lower.
+const ROWS: usize = 24;
+const COLS: usize = 80;
 
 impl Default for Screen {
     fn default() -> Self {
@@ -149,26 +151,32 @@ impl Screen {
         }
     }
 
+    fn next_row(&mut self) {
+        if self.r == self.bottom {
+            self.scroll_up();
+        } else if self.r < ROWS - 1 {
+            self.r += 1;
+        }
+    }
+
     pub fn feed(&mut self, bytes: &[u8]) {
         for &b in bytes {
             match self.state {
                 EscState::Normal => match b {
                     0x1b => self.state = EscState::Esc,
                     b'\r' => self.c = 0,
-                    b'\n' => {
-                        if self.r == self.bottom {
-                            self.scroll_up();
-                        } else if self.r < ROWS - 1 {
-                            self.r += 1;
-                        }
-                    }
+                    b'\n' => self.next_row(),
                     0x08 => self.c = self.c.saturating_sub(1),
-                    b'\t' => self.c = ((self.c / 8) + 1) * 8,
-                    0x20..=0x7e | 0x80..=0xff => {
-                        if self.c < COLS {
-                            self.rows[self.r][self.c] = b as char;
-                        }
+                    b'\t' => self.c = (((self.c / 8) + 1) * 8).min(COLS - 1),
+                    // The rest of a letter such as "é" (UTF-8), which has its place already.
+                    0x80..=0xbf => {}
+                    0x20..=0x7e | 0xc0..=0xff => {
+                        self.rows[self.r][self.c] = b as char;
                         self.c += 1;
+                        if self.c == COLS {
+                            self.c = 0;
+                            self.next_row();
+                        }
                     }
                     _ => {}
                 },
@@ -439,5 +447,34 @@ mod tests {
         assert_eq!(p.total, 6144000);
         assert_eq!(p.files, 15);
         assert_eq!(p.eta_secs, Some(1));
+    }
+
+    #[test]
+    fn follows_a_screen_on_which_a_long_line_wraps() {
+        // From a real scan on Windows. "Destination" is longer than a row there, so
+        // the progress stands one row lower, where the updates are written.
+        let start = b"\x1b[H\x1b[2J\x1b[9dDestination C:/Users/runneradmin/Recovered - CARD A (R-) - 2026-12-30 10.40/.recovme/deep/recup\r\
+              \x1b[BPass 1 - Reading sector    3571352/134213632, 20 files found\r\
+              \x1b[BElapsed time 0h00m01s - Estimated time to completion 0h00m36\r\x1b[Bjpg: 12 recovered\r\
+              \x1b[Btxt: 3 recovered\r\x1b[Bpng: 1 recovered\r\x1b[Bmov: 1 recovered\r\x1b[Briff: 1 recovered\r\
+              \x1b[Bpdf: 1 recovered\r\x1b[Bzip: 1 recovered\r\x1b[B";
+        let updates = b"\x1b[11;28H8381963\x1b[12;20H2\x1b[12;60H0\r\x1b[20d\x1b[11;27H13537022\x1b[12;20H3\x1b[12;59H26\r\
+              \x1b[20d";
+        let mut s = Screen::default();
+        s.feed(start);
+        let p = parse_deep(&s.text()).unwrap();
+        assert_eq!((p.sector, p.total, p.files, p.eta_secs), (3571352, 134213632, 20, Some(36)));
+        s.feed(updates);
+        let p = parse_deep(&s.text()).unwrap();
+        assert_eq!((p.sector, p.total, p.files, p.eta_secs), (13537022, 134213632, 20, Some(26)));
+    }
+
+    #[test]
+    fn a_letter_of_two_bytes_takes_one_place() {
+        let mut s = Screen::default();
+        s.feed("\x1b[9d".as_bytes());
+        s.feed("ö".repeat(79).as_bytes());
+        s.feed(b"\r\x1b[BPass 1 - Reading sector 10/20, 1 file found\x1b[10;25H5");
+        assert_eq!(parse_deep(&s.text()).unwrap().sector, 50);
     }
 }

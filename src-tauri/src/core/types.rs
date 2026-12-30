@@ -179,6 +179,8 @@ pub struct Summary {
     pub stopped: bool,
     pub elapsed_secs: u64,
     pub sample_photos: Vec<String>,
+    /// A few videos, sounds, documents and archives, by name.
+    pub sample_files: Vec<FoundFile>,
     pub notes: Vec<String>,
 }
 

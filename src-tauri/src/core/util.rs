@@ -3,6 +3,12 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+#[cfg(windows)]
+const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+/// Other programs go first when the processor is busy.
+#[cfg(windows)]
+const BELOW_NORMAL_PRIORITY_CLASS: u32 = 0x0000_4000;
+
 /// A Command that never flashes a console window on Windows.
 pub fn cmd(program: &str) -> Command {
     #[allow(unused_mut)]
@@ -10,9 +16,18 @@ pub fn cmd(program: &str) -> Command {
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
-        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
         c.creation_flags(CREATE_NO_WINDOW);
     }
+    c
+}
+
+/// Like `cmd`, for the hours of searching: the computer stays usable meanwhile.
+/// (On a Mac the scan's script does the same with `nice`.)
+#[cfg(windows)]
+pub fn cmd_in_background(program: &str) -> Command {
+    use std::os::windows::process::CommandExt;
+    let mut c = cmd(program);
+    c.creation_flags(CREATE_NO_WINDOW | BELOW_NORMAL_PRIORITY_CLASS);
     c
 }
 

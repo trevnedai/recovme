@@ -15,7 +15,7 @@ recovery failed are just as valuable.
 ## Bugs and ideas
 
 - **Bug:** open a [bug report](https://github.com/trevnedai/recovme/issues/new?template=bug_report.yml)
-  with your RecovMe version (shown at the bottom of the sidebar), your system and the steps.
+  with your RecovMe version (shown in Settings), your system and the steps.
 - **Idea:** open a [feature request](https://github.com/trevnedai/recovme/issues/new?template=feature_request.yml).
 - **Security problem:** don't open a public issue; see [SECURITY.md](SECURITY.md).
 

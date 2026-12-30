@@ -76,7 +76,7 @@ jobs:
           set -euo pipefail
           # Every program inside the app must carry the Developer ID signature,
           # hardened runtime and a timestamp, or Apple's notary service rejects it.
-          for b in src-tauri/resources/engines/photorec/photorec src-tauri/resources/engines/tsk/tsk_recover src-tauri/resources/engines/adb/adb; do
+          for b in src-tauri/resources/engines/photorec/photorec src-tauri/resources/engines/tsk/tsk_recover; do
             codesign --force --options runtime --timestamp --sign "$APPLE_SIGNING_IDENTITY" "$b"
             codesign --verify --strict --verbose=2 "$b"
           done
@@ -303,6 +303,9 @@ jobs:
           find . -type f \( -name '*.dmg' -o -name '*.exe' -o -name '*.app.tar.gz' \) -print0 \
             | xargs -0 sha256sum | sed 's#  \./[^/]*/#  #' | sort -k2 > SHA256SUMS.txt
           cat SHA256SUMS.txt
+      # Taken from CHANGELOG.md; stops here when this version has no notes yet.
+      - name: Write the release text
+        run: node scripts/release-notes.mjs "$TAG" > release-notes.md
       - uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
         with:
           files: dist/**/*
@@ -310,16 +313,4 @@ jobs:
           tag_name: ${{ env.TAG }}
           target_commitish: ${{ github.sha }}
           name: RecovMe ${{ env.TAG }}
-          body: |
-            Free, open-source file recovery for Mac and Windows: photos, videos, music, recordings, CCTV and dashcam footage, documents and archives, from cards, drives, Android phones and iPhone or iPad backups.
-
-            See [what's new](https://github.com/trevnedai/recovme/blob/main/CHANGELOG.md).
-
-            **Download:** [recovme.app](https://recovme.app). Get RecovMe only from recovme.app or this page: it reads whole drives, so use the genuine copy. Copies under other names are not made or checked by me.
-
-            **Check your download** against `SHA256SUMS.txt` below: on a Mac run `shasum -a 256 RecovMe_*.dmg`, on Windows `Get-FileHash RecovMe_*-setup.exe` in PowerShell. The Mac app is also signed with Developer ID "Dhan Denvert Asuncion (GH6TUBY83F)".
-
-            - **Mac** (Apple silicon, macOS 11 or later): signed and notarized by Apple.
-            - **Windows** (10 or 11, 64-bit): may show a SmartScreen notice; choose More info → Run anyway.
-
-            100% free: no trial, no limits, no paywall after the scan. Made by Dhan Denvert Asuncion.
+          body_path: release-notes.md

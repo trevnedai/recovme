@@ -27,6 +27,8 @@ use super::types::{FoundFile, ScanEvent, ScanMode, ScanOptions};
 use super::util::{human_size, make_private_dir, safe_name, FolderGuard};
 #[allow(unused_imports)]
 use super::util::{cmd, shq};
+#[cfg(windows)]
+use super::util::cmd_in_background;
 use std::collections::HashSet;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -37,6 +39,11 @@ use std::time::{Duration, Instant};
 #[cfg(unix)]
 const OWNERLESS: &str = "This save folder is on a drive that doesn't keep track of file owners (such as exFAT or FAT32), \
 and RecovMe can't keep the scan inside that folder on this Mac. Choose a folder on your Mac's own drive.";
+
+/// Windows can't say which one disk a volume is on (see `drivename`).
+const NO_DRIVE_NAME: &str = "Windows can't say which disk this volume is on (it may be spread over several disks), \
+so Deep Scan can't read it directly. Turn on “Safe Copy” in More Options and start again: \
+RecovMe then copies the drive once and searches the copy.";
 
 /// Where Windows' saved copies' files go in the results folder.
 pub const SAVED_FOLDER: &str = "From Windows saved copies";
@@ -75,6 +82,10 @@ struct Step {
     /// the engine starts (see `runner_script`).
     #[cfg_attr(windows, allow(dead_code))]
     image: Option<PathBuf>,
+    /// Windows: the drive in `args` that this engine knows by another name. It
+    /// is looked up right before the engine starts (see `drivename`).
+    #[cfg_attr(not(windows), allow(dead_code))]
+    drive: Option<String>,
 }
 
 /// Work the app does itself before the engines run (Windows: Safe Copy, and
@@ -159,6 +170,20 @@ Deep Scan still searched it."
     // reads the drive itself for these, so only where it may, a disk image or
     // any drive on Windows. On a Mac drive it would need the root runner.
     let do_names = want_quick && matches!(quick_fs, Some("fat" | "exfat")) && (cfg!(windows) || image.is_some());
+
+    // Deep Scan's engine knows a drive on Windows by another name. If Windows
+    // can't say which disk it is, nothing is started: another name would be
+    // another drive. A safe copy is a file, and needs no such name.
+    if do_deep && image.is_none() && !(opts.safe_copy && cfg!(windows)) && super::drivename::for_engine(&opts.device).is_none() {
+        return Err(NO_DRIVE_NAME.into());
+    }
+
+    // Free space belongs to one volume. A whole drive that holds volumes is
+    // searched completely, also between and after them.
+    if do_deep && !opts.whole_area && opts.is_whole_disk && !fs_known && image.is_none() {
+        opts.whole_area = true;
+        notes.push("You chose a whole drive, so RecovMe searched all of it, not only its free space.".into());
+    }
 
     // A drive that is almost full (security cameras and dashcams fill their
     // cards with pre-made recording files) has no free space worth searching:
@@ -317,12 +342,14 @@ but the save folder's drive has {} free. Choose a folder on a bigger drive, or t
     let status_file = work.join("status");
     let _ = fs::remove_file(&status_file);
     let _ = fs::remove_file(&stop_file);
-    // The root runner gives the engines paths relative to its work folder.
+    // The root runner gives the engines paths relative to its work folder. PhotoRec
+    // gets one on Windows too: it is a Cygwin program, which wants forward slashes,
+    // and it draws the path on its screen, where a long one moves the progress.
     let out_arg = |dir: &Path, rel: &str, for_photorec: bool| {
-        if cfg!(unix) {
+        if cfg!(unix) || for_photorec {
             rel.to_string()
         } else {
-            path_arg(dir, for_photorec)
+            dir.to_string_lossy().to_string()
         }
     };
 
@@ -340,14 +367,11 @@ but the save folder's drive has {} free. Choose a folder on a bigger drive, or t
             ],
             out: work.join("quick.out"),
             image: image.clone(),
+            drive: None,
         });
     }
     if do_deep {
-        let area = if opts.whole_area { "wholespace" } else { "freespace" };
-        let cmdline = format!(
-            "{area},options,keep_corrupted_file_no,{},search",
-            photorec_fileopt(&opts.categories)
-        );
+        let cmdline = deep_command(opts.whole_area, &opts.categories);
         steps.push(Step {
             phase: "deep",
             program: engines.photorec.clone().unwrap(),
@@ -361,6 +385,7 @@ but the save folder's drive has {} free. Choose a folder on a bigger drive, or t
             ],
             out: work.join("deep.out"),
             image: image.clone(),
+            drive: (source_path == opts.device && image.is_none()).then(|| source_path.clone()),
         });
     }
 
@@ -915,7 +940,7 @@ To get original names, scan a volume listed under the drive. Deep Scan still sea
                 if damaged == 1 { "" } else { "s" },
             ));
         }
-        if summary.total == 0 && damaged == 0 && !summary.stopped {
+        if summary.total == 0 && damaged == 0 && !summary.stopped && do_deep && !whole_area {
             summary.notes.push(
                 "Nothing was found. If the drive was formatted, try again with “Search the whole drive” turned on."
                     .into(),
@@ -1075,14 +1100,16 @@ fn engine_error(out: &Path) -> Option<String> {
         .map(|l| l.trim_end_matches('.').to_string())
 }
 
-/// PhotoRec on Windows is a Cygwin program: give it forward slashes.
-fn path_arg(p: &Path, for_photorec: bool) -> String {
-    let s = p.to_string_lossy().to_string();
-    if cfg!(windows) && for_photorec {
-        s.replace('\\', "/")
-    } else {
-        s
-    }
+/// What PhotoRec is told to do with the drive it is given. "partition_none":
+/// what is searched is the drive or volume itself, from its first to its last
+/// byte. Without it, PhotoRec looks for a list of partitions and then searches
+/// only the first one, so a whole drive would be searched in part.
+/// "blocksize,512": a file may begin at any sector. Without it, PhotoRec guesses
+/// larger steps from the first ten files it finds, and skips every file that
+/// begins between two steps, as on a second partition, without saying so.
+fn deep_command(whole_area: bool, categories: &[String]) -> String {
+    let area = if whole_area { "wholespace" } else { "freespace" };
+    format!("partition_none,blocksize,512,{area},options,keep_corrupted_file_no,{},search", photorec_fileopt(categories))
 }
 
 fn new_previews(dir: &Path, seen: &mut HashSet<PathBuf>, recursive: bool) -> Vec<FoundFile> {
@@ -1233,7 +1260,7 @@ fn runner_script(steps: &[Step], work: &Path, stop: &Path, jail: Option<&Path>) 
     let no_acl = if mac { "chmod -N . 2>/dev/null" } else { ":" };
     // -P -h: a link inside the folder is changed itself, never what it points to.
     let hand_back = if uid != 0 { format!("chown -R -P -h {uid}:{gid} . 2>/dev/null") } else { ":".into() };
-    let mut s = String::from("#!/bin/sh\n# RecovMe scan runner (read-only on the source drive)\n");
+    let mut s = format!("#!/bin/sh\n{SYSTEM_PATH}\n# RecovMe scan runner (read-only on the source drive)\n");
     s.push_str(&format!(
         "SESSION={}\nWORK={}\nSTOP={}\nWANT={}\nE=\nREADY=\nHANDED=\n",
         shq(&session.to_string_lossy()),
@@ -1257,7 +1284,7 @@ same_file() {{ [ -f "$1" ] && [ ! -L "$1" ] && [ "$({stat_id} "$1")" = "$2" ]; }
 run_step() {{
   phase="$1"; out="$2"; shift 2
   echo "PHASE $phase" >&3
-  "$@" </dev/null >"$out" 2>&1 3>&- &
+  nice -n 10 "$@" </dev/null >"$out" 2>&1 3>&- &
   pid=$!
   while kill -0 "$pid" 2>/dev/null; do
     if [ -f "$STOP" ]; then kill "$pid" 2>/dev/null; sleep 2; kill -9 "$pid" 2>/dev/null; break; fi
@@ -1320,6 +1347,18 @@ mkdir quick deep || fail "cannot create the work folder"
     }
 }
 
+/// The first line of the scan's scripts: only the system's own tools.
+#[cfg(unix)]
+const SYSTEM_PATH: &str = "PATH=/usr/bin:/bin:/usr/sbin:/sbin; export PATH";
+
+/// How a Mac starts the script: in a shell with a clean environment.
+#[cfg(any(target_os = "macos", all(unix, test)))]
+fn mac_start(b64: &str) -> String {
+    format!(
+        "do shell script \"/bin/echo {b64} | /usr/bin/base64 -D | /usr/bin/env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin /bin/sh >/dev/null 2>&1 &\" with administrator privileges with prompt \"RecovMe needs your password to read the drive. Nothing on the drive will be changed.\""
+    )
+}
+
 /// The same script, run inside a macOS sandbox that lets it write only into
 /// the results folder (and /dev/null): every other write is refused, links
 /// included, since the sandbox judges the real path. The engines are taken out
@@ -1331,7 +1370,7 @@ fn sandboxed(script: &str, dir: &Path, steps: &[Step]) -> String {
         "(version 1)(allow default)(deny file-write*)(allow file-write* (subpath \"{}\") (literal \"/dev/null\"))",
         lit(&dir.to_string_lossy())
     );
-    let mut s = String::from("#!/bin/sh\n# RecovMe scan runner, in a sandbox that only writes into the results folder\n");
+    let mut s = format!("#!/bin/sh\n{SYSTEM_PATH}\n# RecovMe scan runner, in a sandbox that only writes into the results folder\n");
     for st in steps {
         s.push_str(&format!("/usr/bin/xattr -d com.apple.quarantine {} 2>/dev/null\n", shq(&st.program.to_string_lossy())));
     }
@@ -1417,11 +1456,8 @@ fn launch(
             c.args(["-c", &script]);
             c
         } else {
-            let apple = format!(
-                "do shell script \"/bin/echo {b64} | /usr/bin/base64 -D | /bin/sh >/dev/null 2>&1 &\" with administrator privileges with prompt \"RecovMe needs your password to read the drive. Nothing on the drive will be changed.\""
-            );
             let mut c = cmd("/usr/bin/osascript");
-            c.args(["-e", &apple]);
+            c.args(["-e", &mac_start(&b64)]);
             c
         }
     };
@@ -1475,9 +1511,9 @@ fn launch(
     _jail: Option<PathBuf>,
 ) -> Result<(), String> {
     use std::io::Write;
-    let steps: Vec<(String, PathBuf, Vec<String>, PathBuf)> = steps
+    let steps: Vec<(String, PathBuf, Vec<String>, PathBuf, Option<String>)> = steps
         .iter()
-        .map(|s| (s.phase.to_string(), s.program.clone(), s.args.clone(), s.out.clone()))
+        .map(|s| (s.phase.to_string(), s.program.clone(), s.args.clone(), s.out.clone(), s.drive.clone()))
         .collect();
     let work = work.to_path_buf();
     let status = status.to_path_buf();
@@ -1507,17 +1543,27 @@ fn launch(
                 break;
             }
         }
-        for (phase, program, args, out) in steps {
+        for (phase, program, mut args, out, drive) in steps {
             if !go_on || stopped() {
                 break;
             }
             append(&format!("PHASE {phase}"));
+            if let Some(drive) = drive {
+                let Some(name) = super::drivename::for_engine(&drive) else {
+                    let _ = fs::write(&out, "Windows was unable to say which disk it is on");
+                    append(&format!("END {phase} -1"));
+                    continue;
+                };
+                for a in args.iter_mut().filter(|a| **a == drive) {
+                    a.clone_from(&name);
+                }
+            }
             let Ok(outf) = fs::File::create(&out) else {
                 append(&format!("END {phase} -1"));
                 continue;
             };
             let errf = outf.try_clone().ok();
-            let mut c = cmd(&program.to_string_lossy());
+            let mut c = cmd_in_background(&program.to_string_lossy());
             c.args(&args).current_dir(&work).stdin(std::process::Stdio::null()).stdout(outf);
             if let Some(e) = errf {
                 c.stderr(e);
@@ -1610,11 +1656,35 @@ mod tests {
             args: vec!["/d".into()],
             out: PathBuf::from("deep.out"),
             image: None,
+            drive: None,
         }];
         let s = sandboxed("echo hi", Path::new("/Volumes/Card/Recovered \"x\""), &steps);
         assert!(s.contains("xattr -d com.apple.quarantine '/Applications/RecovMe.app/Contents/Resources/photorec'"));
         assert!(s.contains(r#"(subpath "/Volumes/Card/Recovered \"x\"")"#));
         assert!(s.contains("exec /usr/bin/sandbox-exec -p '(version 1)(allow default)(deny file-write*)"));
         assert!(s.trim_end().ends_with("/bin/sh -c 'echo hi'"));
+    }
+
+    #[test]
+    fn deep_scan_searches_the_drive_itself_not_its_first_partition() {
+        let photos = vec!["photos".to_string()];
+        assert!(deep_command(true, &photos).starts_with("partition_none,blocksize,512,wholespace,options,"));
+        assert!(deep_command(false, &photos).starts_with("partition_none,blocksize,512,freespace,options,"));
+        assert!(deep_command(true, &[]).ends_with(",search"));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn the_scan_starts_with_a_clean_environment() {
+        let start = mac_start("QUJD");
+        assert!(start.contains("| /usr/bin/base64 -D | /usr/bin/env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin /bin/sh >/dev/null"));
+        let work = std::env::temp_dir().join("recovme-clean/.recovme");
+        let plain = runner_script(&[], &work, &work.join("stop"), None);
+        let jailed = runner_script(&[], &work, &work.join("stop"), Some(Path::new("/Volumes/Card/Recovered")));
+        for s in [&plain, &jailed] {
+            assert_eq!(s.lines().nth(1), Some(SYSTEM_PATH));
+        }
+        // The script inside the sandbox sets it too.
+        assert_eq!(jailed.matches(SYSTEM_PATH).count(), 2);
     }
 }

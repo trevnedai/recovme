@@ -35,7 +35,7 @@ async fn list_drives() -> Result<Vec<DiskGroup>, String> {
         .map_err(|e| e.to_string())?
 }
 
-/// Android phones (USB debugging) and iPhone / iPad backups on this computer.
+/// Phones and backups, when they are switched on (see devices.rs).
 #[tauri::command]
 async fn list_phones(app: AppHandle) -> Result<Vec<Drive>, String> {
     let engines = engines_for(&app);
@@ -80,12 +80,13 @@ async fn pick_image(app: AppHandle) -> Result<Option<Drive>, String> {
     let picked = app
         .dialog()
         .file()
-        .set_title("Choose a disk image, or the Manifest.plist file of an iPhone backup")
+        .set_title("Choose a disk image")
         .blocking_pick_file()
         .and_then(|p| p.into_path().ok());
     match picked {
         Some(p) => match devices::picked(&p) {
-            Some(backup) => Ok(Some(backup)),
+            Some(backup) if devices::IPHONE_BACKUPS => Ok(Some(backup)),
+            Some(_) => Err("This is an iPhone or iPad backup. RecovMe doesn't read those: restore it with Finder, iTunes or Apple Devices. Restoring replaces what is on the device now.".into()),
             None => drives::image_drive(&p.to_string_lossy()).map(Some),
         },
         None => Ok(None),
@@ -240,15 +241,16 @@ fn legal_texts() -> LegalTexts {
     LegalTexts { license: include_str!("../../LICENSE"), notice: include_str!("../../NOTICE.md") }
 }
 
-/// Opens one of RecovMe's own web pages (donation, source code) in the browser.
+/// Opens one of our own web pages (donation, source code, our other apps) in the browser.
 #[tauri::command]
 fn open_url(app: AppHandle, url: String) -> Result<(), String> {
-    const ALLOWED: [&str; 5] = [
+    const ALLOWED: [&str; 6] = [
         "https://paypal.me/",
         "https://www.paypal.com/paypalme/",
         "https://github.com/trevnedai/recovme",
         "https://trevnedai.github.io/recovme",
         "https://recovme.app/",
+        "https://www.dcegno.com/",
     ];
     // A prefix must end at a path boundary, so ".../recovme" can't match ".../recovme-fake".
     let allowed = ALLOWED.iter().any(|p| {

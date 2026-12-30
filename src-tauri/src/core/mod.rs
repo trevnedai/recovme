@@ -4,6 +4,7 @@ pub mod android;
 pub mod categories;
 pub mod chance;
 pub mod devices;
+pub mod drivename;
 pub mod drives;
 pub mod engines;
 pub mod fatnames;

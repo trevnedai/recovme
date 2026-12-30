@@ -15,7 +15,7 @@ use super::categories::{category_of, folder_name, has_exif, is_structure, previe
 use super::fatnames::NAMES_DIR;
 use super::health::{self, Report, Status};
 use super::progress::is_engine_report;
-use super::types::{CategoryCount, Summary};
+use super::types::{CategoryCount, FoundFile, Summary};
 use chrono::{Datelike, NaiveDateTime};
 use std::collections::HashMap;
 use std::fs;
@@ -67,6 +67,31 @@ const MIN_INNER_SIDE: u32 = 640;
 /// Pictures no bigger than this on their longer side are previews, not photos.
 const SMALL_IMAGE_SIDE: u32 = 320;
 
+/// Quick Scan puts files whose folder is gone in "$OrphanFiles".
+fn is_orphan(rel: &Path) -> bool {
+    rel.components().any(|c| c.as_os_str() == "$OrphanFiles")
+}
+
+/// The "._name" files a Mac adds to cards and sticks, told by their content:
+/// a deleted one may have lost the start of its name (_IMG_0001.JPG,
+/// _NOT~3.TXT), and Deep Scan finds them without any. They are no photos, so
+/// they must not count as damaged ones.
+fn is_apple_double(p: &Path) -> bool {
+    let mut head = [0u8; 8];
+    fs::File::open(p).and_then(|mut f| f.read_exact(&mut head)).is_ok() && head == [0, 5, 0x16, 7, 0, 2, 0, 0]
+}
+
+/// A Mac's own log of changes on a card (.fseventsd), when that folder's name is
+/// gone: 16 hex digits for a name, and packed with gzip.
+fn is_mac_change_log(p: &Path) -> bool {
+    let name = p.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+    let mut head = [0u8; 3];
+    name.len() == 16
+        && name.bytes().all(|b| b.is_ascii_hexdigit())
+        && fs::File::open(p).and_then(|mut f| f.read_exact(&mut head)).is_ok()
+        && head == [0x1f, 0x8b, 8]
+}
+
 /// Files the system or an app made for itself, which nobody wants back: Finder
 /// and Explorer settings, thumbnail caches, search indexes. The Trash and the
 /// Recycle Bin are not in this list: what is in them is exactly what was lost.
@@ -80,8 +105,15 @@ pub fn is_clutter(rel: &Path) -> bool {
         ".thumbnails",
         "$extend",
     ];
-    const FILES: [&str; 6] =
-        [".ds_store", "thumbs.db", "ehthumbs.db", "desktop.ini", "indexervolumeguid", "wpsettings.dat"];
+    const FILES: [&str; 7] = [
+        ".ds_store",
+        "thumbs.db",
+        "ehthumbs.db",
+        "desktop.ini",
+        "indexervolumeguid",
+        "wpsettings.dat",
+        "fseventsd-uuid",
+    ];
     let mut parts: Vec<String> =
         rel.components().map(|c| c.as_os_str().to_string_lossy().to_ascii_lowercase()).collect();
     let Some(name) = parts.pop() else { return false };
@@ -276,6 +308,44 @@ fn index_existing(roots: &[PathBuf], skip_dir: &dyn Fn(&Path) -> bool) -> Dedupe
     idx
 }
 
+/// The kinds shown by name on the results screen, in this order. Photos are shown as pictures.
+const FIND_KINDS: [&str; 4] = ["videos", "audio", "documents", "archives"];
+const FINDS_PER_KIND: usize = 3;
+
+/// A few files to show by name: those that kept their own name first, then the biggest.
+#[derive(Default)]
+struct Finds(Vec<(bool, u64, &'static str, PathBuf)>);
+
+impl Finds {
+    fn add(&mut self, named: bool, size: u64, cat: &'static str, p: &Path) {
+        if !FIND_KINDS.contains(&cat) {
+            return;
+        }
+        self.0.push((named, size, cat, p.to_path_buf()));
+        // Only the best of a kind are kept: a drive can hold a million files.
+        let same: Vec<usize> = (0..self.0.len()).filter(|i| self.0[*i].2 == cat).collect();
+        if same.len() > FINDS_PER_KIND {
+            if let Some(last) = same.into_iter().min_by_key(|i| (self.0[*i].0, self.0[*i].1)) {
+                self.0.swap_remove(last);
+            }
+        }
+    }
+
+    fn list(mut self) -> Vec<FoundFile> {
+        let kind = |cat: &str| FIND_KINDS.iter().position(|k| *k == cat);
+        self.0.sort_by(|a, b| kind(a.2).cmp(&kind(b.2)).then((b.0, b.1).cmp(&(a.0, a.1))));
+        self.0
+            .into_iter()
+            .map(|(_, size, cat, p)| FoundFile {
+                name: p.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default(),
+                path: p.to_string_lossy().to_string(),
+                category: cat.to_string(),
+                size,
+            })
+            .collect()
+    }
+}
+
 fn ext_of(p: &Path) -> String {
     p.extension()
         .map(|e| e.to_string_lossy().to_ascii_lowercase())
@@ -456,7 +526,9 @@ pub fn organize(
     let names_dir = work.join(NAMES_DIR);
 
     // Quick Scan's files first, then those found by name in old folders (so a
-    // file both found is kept once, from Quick Scan).
+    // file both found is kept once, from Quick Scan). What Quick Scan found
+    // without its folder comes last: after a format that is everything, often
+    // under a short name (LETTE~3.DOC), and the old folders have the full one.
     let files_in = |dir: &Path, old: bool| -> Vec<(PathBuf, PathBuf, bool)> {
         walkdir::WalkDir::new(dir)
             .sort_by_file_name()
@@ -470,8 +542,12 @@ pub fn organize(
             })
             .collect()
     };
-    let mut quick_files = files_in(&quick_dir, false);
-    quick_files.extend(files_in(&names_dir, true));
+    let (orphans, mut quick_files): (Vec<_>, Vec<_>) =
+        files_in(&quick_dir, false).into_iter().partition(|(_, rel, _)| is_orphan(rel));
+    let named = files_in(&names_dir, true);
+    let any_named = !named.is_empty();
+    quick_files.extend(named);
+    quick_files.extend(orphans);
     let mut deep_files: Vec<PathBuf> = walkdir::WalkDir::new(&deep_dir)
         .sort_by_file_name()
         .into_iter()
@@ -501,6 +577,7 @@ pub fn organize(
         }
     };
     let mut photos_for_preview: Vec<(u64, PathBuf)> = Vec::new();
+    let mut finds = Finds::default();
     let mut done = 0u64;
 
     // 0) Files brought back from Windows' saved copies are whole and named
@@ -518,6 +595,7 @@ pub fn organize(
                 photos_for_preview.push((size, p.clone()));
             }
             if size > 0 {
+                finds.add(true, size, category_of(&ext), &p);
                 saved.add(p, size, None);
             }
         }
@@ -526,6 +604,9 @@ pub fn organize(
     // 1) Quick Scan results keep their real names and folder structure, and so
     // do the files found in old folders.
     let orig_root = session.join(ORIGINAL_NAMES);
+    // Files without a folder are only compared with those that have one, never
+    // with each other: the first of two could be the one with the short name.
+    let mut no_folder: Vec<(PathBuf, u64)> = Vec::new();
     for (src, rel, old) in quick_files {
         done += 1;
         if done % 200 == 0 {
@@ -541,7 +622,8 @@ pub fn organize(
             summary.duplicates_removed += 1;
             continue;
         }
-        if old && opts.dedupe && dedupe.is_duplicate(&src, size).0 {
+        let orphan = any_named && is_orphan(&rel);
+        if (old || orphan) && opts.dedupe && dedupe.is_duplicate(&src, size).0 {
             let _ = fs::remove_file(&src);
             summary.duplicates_removed += 1;
             continue;
@@ -553,7 +635,7 @@ pub fn organize(
             }
             continue;
         }
-        if opts.hide_clutter && is_clutter(&rel) {
+        if opts.hide_clutter && (is_clutter(&rel) || is_apple_double(&src) || is_mac_change_log(&src)) {
             if move_file(&src, &unique(session.join(CLUTTER_FOLDER).join(&rel))).is_ok() {
                 summary.clutter += 1;
             }
@@ -576,7 +658,11 @@ pub fn organize(
                         }
                         if opts.dedupe {
                             // Deep Scan often finds the same RAW again.
-                            dedupe.add(dest.clone(), pic_size, None);
+                            if orphan {
+                                no_folder.push((dest.clone(), pic_size));
+                            } else {
+                                dedupe.add(dest.clone(), pic_size, None);
+                            }
                         }
                         summary.raw_pictures += 1;
                         summary.original_names += 1;
@@ -600,7 +686,11 @@ pub fn organize(
             }
             if opts.dedupe {
                 // Hashed lazily, only if a Deep Scan file turns up with the same size.
-                dedupe.add(dest.clone(), size, None);
+                if orphan {
+                    no_folder.push((dest.clone(), size));
+                } else {
+                    dedupe.add(dest.clone(), size, None);
+                }
             }
             summary.original_names += 1;
             if old {
@@ -608,10 +698,14 @@ pub fn organize(
             }
             summary.total_bytes += size;
             let ext = ext_of(&dest);
+            finds.add(true, size, category_of(&ext), &dest);
             if category_of(&ext) == "photos" && previewable(&ext) && size >= SMALL_IMAGE_BYTES {
                 photos_for_preview.push((size, dest));
             }
         }
+    }
+    for (p, size) in no_folder {
+        dedupe.add(p, size, None);
     }
 
     // 2) Deep Scan results get sorted, renamed and de-duplicated.
@@ -651,6 +745,12 @@ pub fn organize(
         let cat = category_of(&ext);
         let name = src.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
         let cat_dir = session.join(folder_name(cat));
+        if opts.hide_clutter && is_apple_double(&src) {
+            if move_file(&src, &unique(session.join(CLUTTER_FOLDER).join(&name))).is_ok() {
+                summary.clutter += 1;
+            }
+            continue;
+        }
         let rep = inspect(&src, &ext);
         if rep.status != Status::Unchecked {
             summary.health_checked += 1;
@@ -700,6 +800,7 @@ pub fn organize(
                 let e = counts.entry(cat).or_default();
                 e.0 += 1;
                 e.1 += size;
+                finds.add(false, size, cat, &dest);
                 if cat == "photos" && previewable(&ext) {
                     photos_for_preview.push((size, dest));
                 }
@@ -785,6 +886,7 @@ pub fn organize(
         .take(24)
         .map(|(_, p)| p.to_string_lossy().to_string())
         .collect();
+    summary.sample_files = finds.list();
 
     // Keep the engine logs, drop the now-empty raw folders.
     if let Some(r) = walkdir::WalkDir::new(&deep_dir)
@@ -953,6 +1055,85 @@ mod tests {
         assert_eq!(fs::read(names.join("DCIM/100CANON/b.txt")).unwrap(), b"world!");
         assert!(!names.join("Lost folder 1").exists());
         assert_eq!((s.original_names, s.old_names, s.duplicates_removed), (2, 1, 1));
+        let _ = fs::remove_dir_all(&session);
+    }
+
+    #[test]
+    fn after_a_format_the_old_folders_names_win() {
+        let (session, work) = session("orphans");
+        let orphans = work.join("quick/$OrphanFiles");
+        put(&orphans.join("LETTE~3.DOC"), b"dear reader");
+        put(&orphans.join("only here.txt"), b"kept");
+        put(&orphans.join("_NOT~3.TXT"), &[0, 5, 0x16, 7, 0, 2, 0, 0, 1, 2, 3]);
+        put(&work.join(NAMES_DIR).join("Lost folder 1/letter.docx"), b"dear reader");
+        let o = OrgOptions { check_health: false, ..opts() };
+        let s = organize(&session, &work, &o, &|_, _| {});
+        let names = session.join(ORIGINAL_NAMES);
+        assert!(names.join("Lost folder 1/letter.docx").exists());
+        assert!(!names.join("$OrphanFiles/LETTE~3.DOC").exists());
+        assert!(names.join("$OrphanFiles/only here.txt").exists());
+        assert!(!names.join("$OrphanFiles/_NOT~3.TXT").exists());
+        assert_eq!((s.original_names, s.duplicates_removed, s.clutter), (2, 1, 1));
+        let _ = fs::remove_dir_all(&session);
+    }
+
+    #[test]
+    fn a_macs_own_files_are_not_damaged_photos() {
+        let (session, work) = session("double");
+        let mac = |n: u8| [&[0, 5, 0x16, 7, 0, 2, 0, 0][..], &[n; 40][..]].concat();
+        put(&work.join("quick/DCIM/_00CANON/_MG_0001.JPG"), &health::tests::jpeg_bytes());
+        put(&work.join("quick/DCIM/_00CANON/._IMG_0001.JPG"), &mac(1));
+        // The same kind of file, with the start of its name lost, or no name at all.
+        put(&work.join(NAMES_DIR).join("Lost folder 1/_IMG_0001.JPG"), &mac(2));
+        put(&work.join("deep/recup_dir.1/f0002080.apple"), &mac(3));
+        // The Mac's log of changes, in a folder without its name.
+        put(&work.join(NAMES_DIR).join("Lost folder 2/0000000021fa5056"), &[0x1f, 0x8b, 8, 0, 1, 2]);
+        put(&work.join(NAMES_DIR).join("Lost folder 2/fseventsd-uuid"), b"9590C1B2");
+        put(&work.join(NAMES_DIR).join("Lost folder 2/00000000deadbeef"), b"somebody's notes");
+        let s = organize(&session, &work, &opts(), &|_, _| {});
+        assert!(session.join(ORIGINAL_NAMES).join("DCIM/_00CANON/_MG_0001.JPG").exists());
+        assert!(session.join(CLUTTER_FOLDER).join("Lost folder 1/_IMG_0001.JPG").exists());
+        assert!(session.join(CLUTTER_FOLDER).join("f0002080.apple").exists());
+        assert!(session.join(ORIGINAL_NAMES).join("Lost folder 2/00000000deadbeef").exists());
+        assert!(!session.join(BROKEN_FOLDER).exists());
+        assert_eq!((s.original_names, s.clutter, s.cant_open, s.health_checked), (2, 5, 0, 1));
+        let _ = fs::remove_dir_all(&session);
+    }
+
+    #[test]
+    fn a_few_files_of_each_kind_are_shown_by_name() {
+        let (session, work) = session("finds");
+        put(&work.join("quick/Papers/Letter.txt"), b"a short letter");
+        for n in 1..=5u8 {
+            put(&work.join(format!("deep/recup.1/f000000{n}.txt")), &vec![b'a' + n; 100 * n as usize]);
+        }
+        put(&work.join("deep/recup.1/f0000009.mp3"), b"not a real song, but a file");
+        let o = OrgOptions { check_health: false, ..opts() };
+        let s = organize(&session, &work, &o, &|_, _| {});
+        let shown: Vec<_> = s.sample_files.iter().map(|f| (f.category.as_str(), f.name.as_str())).collect();
+        // Sounds before documents; its own name first, then the biggest.
+        assert_eq!(
+            shown,
+            [("audio", "f0000009.mp3"), ("documents", "Letter.txt"), ("documents", "f0000005.txt"), ("documents", "f0000004.txt")]
+        );
+        assert!(s.sample_files.iter().all(|f| Path::new(&f.path).exists()));
+        let _ = fs::remove_dir_all(&session);
+    }
+
+    #[test]
+    fn two_copies_without_a_folder_are_both_kept() {
+        let (session, work) = session("twins");
+        put(&work.join("quick/$OrphanFiles/LETTE~3.DOC"), b"dear reader");
+        put(&work.join("quick/$OrphanFiles/letter.docx"), b"dear reader");
+        put(&work.join(NAMES_DIR).join("Lost folder 1/other.txt"), b"something else");
+        put(&work.join("deep/recup.1/f0000001.txt"), b"dear reader"); // left out: it has a name already
+        let o = OrgOptions { check_health: false, ..opts() };
+        let s = organize(&session, &work, &o, &|_, _| {});
+        let names = session.join(ORIGINAL_NAMES);
+        assert!(names.join("$OrphanFiles/letter.docx").exists());
+        assert!(names.join("$OrphanFiles/LETTE~3.DOC").exists());
+        assert!(names.join("Lost folder 1/other.txt").exists());
+        assert_eq!((s.original_names, s.duplicates_removed), (3, 1));
         let _ = fs::remove_dir_all(&session);
     }
 }

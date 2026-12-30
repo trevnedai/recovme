@@ -358,6 +358,13 @@ function fill(drive, traps) {
   return drive.files();
 }
 
+/** Deep Scan must look for files at every sector, not at steps guessed from the first files. */
+function everySector(t, dir) {
+  const log = path.join(dir, ".recovme", "photorec.log");
+  const steps = fs.existsSync(log) ? fs.readFileSync(log, "utf8").match(/^blocksize=\d+, offset=\d+/gm) || [] : [];
+  t.ok(steps.length > 0 && steps.every((l) => l === "blocksize=512, offset=0"), `Deep Scan looked at every sector (${[...new Set(steps)].join("; ") || "no line about it"})`);
+}
+
 /** Everything a card must give back after a format: names, folders, dates and content. */
 async function checkCard(t, s, dir, before, deleted) {
   t.ok(s.healthChecked > 0, `The files were checked for damage (${s.healthChecked})`);
@@ -544,6 +551,13 @@ await row("A1", true, "A memory card (exFAT) after a format, Smart Scan", async 
     if (back.length) t.ok(back.every((f) => f.rel.startsWith(`${DAMAGED[1]}\\`)) && list.includes(n), `“${n}” is set aside as unreadable, with the reason in the list`);
     else t.note(`“${n}” did not come back`);
   }
+  // Deep Scan knows both by what is in them, wherever on the card they begin.
+  for (const n of ["really text.mp4", "really text.zip"]) {
+    const was = cardBefore.find((f) => f.name === n);
+    const as = found.filter((f) => f.sha === was.sha && /\.txt$/i.test(f.name) && !damaged.includes(f));
+    t.ok(as.length > 0, `“${n}” is back as a text file too, the same to the last byte (${as.map((f) => f.rel).join("; ") || "no"})`);
+  }
+  t.note(`Outside “Original names”: ${found.filter((f) => !f.rel.startsWith("Original names\\")).map((f) => `${f.rel} (${f.size} bytes)`).join("; ")}`);
   t.ok(othersMayWrite(dir).some((l) => l.toLowerCase().includes(user)), "After the scan the folder belongs to the user again");
   t.ok(canRename(dir), "After the scan the folder can be renamed");
   if (found.some((f) => f.rel === "Recovery report.txt")) t.note("The report file is there");
@@ -638,6 +652,7 @@ await row("A3", true, "An empty card, All File Types, Deep Scan", async (t) => {
   await picture("A3-nothing-found");
   const found = fs.existsSync(dir) ? walk(dir) : [];
   const bytes = found.reduce((n, f) => n + f.size, 0);
+  everySector(t, dir);
   t.ok(s.total === 0, `${s.total} files are called recovered`);
   t.ok(bytes < 1 << 20, `The results folder holds ${bytes} bytes in ${found.length} files (${found.map((f) => f.rel).join("; ") || "nothing"})`);
   t.ok((await win.text("#doneWord")) === "No Files Found", `It says “${await win.text("#doneWord")}”`);
@@ -658,6 +673,7 @@ await row("A9", true, "A whole drive with two partitions, All File Types, Deep S
   await picture("A9-whole-drive");
   const { found } = await checkResults(t, s, dir);
   const back = put.filter((f) => found.some((x) => x.sha === f.sha));
+  everySector(t, dir);
   t.ok(back.length === 3, `${back.length} of 3 photos deleted from its second partition are back, the same to the last byte`);
 });
 

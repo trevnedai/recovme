@@ -711,7 +711,16 @@ await row("A4", false, "Photos deleted from a card, Quick Scan", async (t) => {
 await row("A5", true, "Stop halfway through a Deep Scan", async (t) => {
   const dir = await start({ label: CARD.label, mode: "deep" });
   t.ok(running("photorec_win.exe").length > 0, "The search engine runs");
-  const at = await until(searched(35), { seconds: 300, every: 60, why: "a third of the scan" });
+  // How much the engine had written at which moment, next to what the window was told.
+  const out = path.join(dir, ".recovme", "deep.out"), began0 = Date.now(), grew = [];
+  const third = searched(35);
+  const at = await until(async () => {
+    let size = -1;
+    try { size = fs.readFileSync(out).length; } catch { /* not there yet */ }
+    if (size !== grew.at(-1)?.size) grew.push({ size, at: ((Date.now() - began0) / 1000).toFixed(1) });
+    return third();
+  }, { seconds: 300, every: 60, why: "a third of the scan" });
+  t.note(`The engine's own screen file grew: ${grew.map((g) => `${g.at} s ${g.size}`).join("; ")}`);
   await deepProgress(t, "A5", dir);
   t.ok(!at.over && at.phase === "deep", at.over ? "Deep Scan ended before it said that a third was read" : `Stopped at ${Math.round(at.percent)}% of Deep Scan`);
   await win.click("#btnStop");

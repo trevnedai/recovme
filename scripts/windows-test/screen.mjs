@@ -1,7 +1,8 @@
 // What the search engine's screen says, read from its screen file by the test
 // itself. The rules are those of src-tauri/src/core/progress.rs, on purpose: the
 // test compares what they give with what RecovMe's window was told.
-const ROWS = 60, COLS = 240;
+// The size the engine draws for: a longer line goes on in the next row.
+const ROWS = 24, COLS = 80;
 const blank = () => Array(COLS).fill(" ");
 
 export class Screen {
@@ -10,6 +11,8 @@ export class Screen {
 
   up() { if (this.top < this.bottom) { this.rows.splice(this.top, 1); this.rows.splice(this.bottom, 0, blank()); } }
   down() { if (this.top < this.bottom) { this.rows.splice(this.bottom, 1); this.rows.splice(this.top, 0, blank()); } }
+
+  next() { if (this.r === this.bottom) this.up(); else if (this.r < ROWS - 1) this.r++; }
 
   feed(bytes) {
     for (const b of bytes) {
@@ -29,10 +32,13 @@ export class Screen {
         else if ((this.params += ch).length > 32) this.state = "";
       } else if (b === 0x1b) this.state = "esc";
       else if (ch === "\r") this.c = 0;
-      else if (ch === "\n") { if (this.r === this.bottom) this.up(); else if (this.r < ROWS - 1) this.r++; }
+      else if (ch === "\n") this.next();
       else if (b === 8) this.c = Math.max(0, this.c - 1);
-      else if (b === 9) this.c = (Math.floor(this.c / 8) + 1) * 8;
-      else if (b >= 0x20 && b !== 0x7f) { if (this.c < COLS) this.rows[this.r][this.c] = ch; this.c++; }
+      else if (b === 9) this.c = Math.min((Math.floor(this.c / 8) + 1) * 8, COLS - 1);
+      else if (b >= 0x20 && b !== 0x7f && (b < 0x80 || b > 0xbf)) { // not the rest of a letter such as "é"
+        this.rows[this.r][this.c++] = ch;
+        if (this.c === COLS) { this.c = 0; this.next(); }
+      }
     }
   }
 

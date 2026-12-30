@@ -284,7 +284,10 @@ mod mac {
                     }
                 });
                 let fs_name = s(&pinfo, "FilesystemUserVisibleName").or_else(|| fs.clone());
-                let mount = s(p, "MountPoint").or_else(|| s(&pinfo, "MountPoint"));
+                // An empty name means "not mounted".
+                let mount = s(p, "MountPoint")
+                    .or_else(|| s(&pinfo, "MountPoint"))
+                    .filter(|m| !m.is_empty());
                 if let Some(m) = &mount {
                     all_mounts.push(m.clone());
                 }

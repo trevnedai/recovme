@@ -15,7 +15,7 @@ third-party programs listed at the end, which keep their own licenses.
 
 1. **Author attribution (section 7b).** Copies and modified versions must keep the notice
    "RecovMe by Dhan Denvert Asuncion" (or "© Dhan Denvert Asuncion") where the original shows
-   it: in the app's sidebar, in this file, and in the copyright headers of the source files.
+   it: in the app's Settings, in this file, and in the copyright headers of the source files.
    A modified version may add its own notices next to it.
 
 2. **Modified versions must say so (section 7c).** A modified version must not claim to be,
@@ -37,6 +37,12 @@ The RecovMe name, logo, app icon (`src/icon.png`, `src-tauri/icons/`, `scripts/i
 `site/assets/banner.webp`, `site/assets/og.png`) identify the official RecovMe. Unmodified official builds may be shared with them. Modified versions must
 replace them (see TRADEMARKS.md).
 
+## Font
+
+The app's headings are set in **Outfit** (`src/fonts/outfit-latin.woff2`) © 2021 The Outfit Project
+Authors (https://github.com/Outfitio/Outfit-Fonts), under the SIL Open Font License 1.1 (see
+`src/fonts/OFL-Outfit.txt`). It keeps that license.
+
 ## Third-party programs bundled with RecovMe
 
 Separate programs under their own licenses. RecovMe runs them as they are and doesn't change
@@ -55,9 +61,6 @@ them.
   Carrier and contributors — IBM Public License, Common Public License and others (see
   `licenses/` in its engine folder). Source:
   https://github.com/sleuthkit/sleuthkit/releases/tag/sleuthkit-4.15.0
-- **adb** from Android SDK Platform-Tools 37.0.3 © Google — Apache-2.0, from the Android Open
-  Source Project (see `NOTICE.txt` in its engine folder). Source:
-  https://android.googlesource.com/platform/packages/modules/adb
 
 The complete source code of these programs is at the links above. For at least three years after
 each RecovMe release, anyone can also get the complete source code of the versions in that release,

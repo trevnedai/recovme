@@ -26,8 +26,10 @@ pub fn photorec_types(category: &str) -> &'static [&'static str] {
 pub fn photorec_fileopt(categories: &[String]) -> String {
     if categories.is_empty() || categories.iter().any(|c| c == "everything") {
         // Everything except file-system structures (FAT tables, MFT records…),
-        // which are not files anyone wants back. These names exist in PhotoRec 7.1–7.3.
-        return "fileopt,everything,enable,fat,disable,mft,disable,hfsp,disable,xfs,disable".to_string();
+        // which are not files anyone wants back, and Dovecot mail files: PhotoRec
+        // takes empty space for them, so an empty card would fill the save drive
+        // with its own size in blank files. These names exist in PhotoRec 7.2–7.3.
+        return "fileopt,everything,enable,fat,disable,mft,disable,hfsp,disable,xfs,disable,dovecot,disable".to_string();
     }
     let mut names: Vec<&str> = Vec::new();
     for c in categories {

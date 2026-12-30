@@ -1,5 +1,5 @@
 name: Recovery report
-description: Tell us how RecovMe did on your card, drive, phone or backup, whether it worked or not.
+description: Tell us how RecovMe did on your card or drive, whether it worked or not.
 title: "[Recovery] "
 labels: ["recovery report"]
 body:
@@ -11,7 +11,7 @@ body:
     id: version
     attributes:
       label: RecovMe version
-      description: Shown at the bottom of the sidebar.
+      description: "Shown at the bottom of Settings. In 0.3.3 and older: at the bottom of the sidebar."
       placeholder: "0.3.1"
     validations:
       required: true
@@ -36,8 +36,6 @@ body:
         - External SSD
         - Hard drive inside a PC
         - SSD inside a PC
-        - Android phone
-        - iPhone or iPad backup
         - Disk image
         - Other
     validations:
@@ -46,7 +44,7 @@ body:
     id: model
     attributes:
       label: Device, brand and model
-      description: For example "Tapo C200 camera, 64 GB SanDisk card" or "Samsung Galaxy S21".
+      description: For example "Tapo C200 camera, 64 GB SanDisk card" or "WD My Passport, 2 TB".
   - type: input
     id: filesystem
     attributes:
@@ -72,7 +70,6 @@ body:
         - Smart Scan
         - Quick Scan
         - Deep Scan
-        - Phone or backup scan
   - type: textarea
     id: result
     attributes:

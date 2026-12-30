@@ -1102,9 +1102,12 @@ fn engine_error(out: &Path) -> Option<String> {
 /// what is searched is the drive or volume itself, from its first to its last
 /// byte. Without it, PhotoRec looks for a list of partitions and then searches
 /// only the first one, so a whole drive would be searched in part.
+/// "blocksize,512": a file may begin at any sector. Without it, PhotoRec guesses
+/// larger steps from the first ten files it finds, and skips every file that
+/// begins between two steps, as on a second partition, without saying so.
 fn deep_command(whole_area: bool, categories: &[String]) -> String {
     let area = if whole_area { "wholespace" } else { "freespace" };
-    format!("partition_none,{area},options,keep_corrupted_file_no,{},search", photorec_fileopt(categories))
+    format!("partition_none,blocksize,512,{area},options,keep_corrupted_file_no,{},search", photorec_fileopt(categories))
 }
 
 /// PhotoRec on Windows is a Cygwin program: give it forward slashes.
@@ -1673,8 +1676,8 @@ mod tests {
     #[test]
     fn deep_scan_searches_the_drive_itself_not_its_first_partition() {
         let photos = vec!["photos".to_string()];
-        assert!(deep_command(true, &photos).starts_with("partition_none,wholespace,options,"));
-        assert!(deep_command(false, &photos).starts_with("partition_none,freespace,options,"));
+        assert!(deep_command(true, &photos).starts_with("partition_none,blocksize,512,wholespace,options,"));
+        assert!(deep_command(false, &photos).starts_with("partition_none,blocksize,512,freespace,options,"));
         assert!(deep_command(true, &[]).ends_with(",search"));
     }
 

@@ -4,12 +4,13 @@
 // It formats drives, so it only runs on GitHub's own test machine (see
 // .github/workflows/windows-test.yml). Rows marked "must" stop a release. Nothing
 // is tried a second time to turn a failed row green.
-import { execFileSync, spawn, spawnSync } from "node:child_process";
+import { execFile, execFileSync, spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import * as made from "./files.mjs";
+import { Screen } from "./screen.mjs";
 import { until, wait, Window } from "./window.mjs";
 
 if (process.env.GITHUB_ACTIONS !== "true" || process.env.RUNNER_ENVIRONMENT !== "github-hosted" || process.platform !== "win32") {
@@ -243,9 +244,9 @@ async function finished(seconds = 600) {
 /** Deep Scan itself has read this much; the steps after it have a percentage of their own. */
 const searched = (percent) => async () => { const n = await news(); return (n.over || (n.phase === "deep" && n.percent >= percent)) && n; };
 /** What the window was told about Deep Scan, second by second, and what the search engine wrote for it. */
-async function deepProgress(t, id, dir) {
+async function deepProgress(t, id, dir, zero = 0) {
   const told = await win.ask(`(() => {
-    const all = window.__news.filter((e) => e.type === "progress"), first = all[0]?.__at || 0;
+    const all = window.__news.filter((e) => e.type === "progress"), first = ${zero} || all[0]?.__at || 0;
     return all.map((e) => ({ at: ((e.__at - first) / 1000).toFixed(1), phase: e.phase, percent: e.percent, detail: e.detail }));
   })()`);
   const deep = told.filter((e) => e.phase === "deep");
@@ -253,6 +254,61 @@ async function deepProgress(t, id, dir) {
   t.note(`The steps after it: ${told.filter((e) => e.phase === "organize").map((e) => `${e.at} s ${e.percent == null ? "no share" : `${e.percent.toFixed(1)}%`}`).join("; ") || "none"}`);
   const out = path.join(dir, ".recovme", "deep.out");
   if (fs.existsSync(out)) fs.copyFileSync(out, path.join(REPORT, `${id}-deep.out.txt`));
+}
+/**
+ * Follows a Deep Scan from outside the window until end(): about once a second
+ * how much the engine has written, what that says, and how long the window takes
+ * to answer; and 8 s after Deep Scan began, one look at the window.
+ */
+function follow(dir) {
+  const work = path.join(dir, ".recovme"), zero = Date.now(), lines = [], asked = [];
+  const since = () => ((Date.now() - zero) / 1000).toFixed(1);
+  const screen = new Screen();
+  let on = true, fed = 0, deep = 0, look = null;
+  const answer = () => {
+    const at = Date.now();
+    return win.ask("1").then(() => `${Date.now() - at} ms`, (e) => `no answer (${e.message})`);
+  };
+  const oneLook = async () => {
+    const at = since();
+    const responding = new Promise((done) => execFile(POWERSHELL, ["-NoProfile", "-NonInteractive", "-Command", "(Get-Process recovme | ForEach-Object { $_.Responding }) -join ','"],
+      { encoding: "utf8", timeout: 20_000, env: PLAIN }, (e, out) => done(e ? `not known (${e.message})` : out.trim())));
+    const says = Promise.all([win.text("#statPercent"), win.text("#scanDetail")]).then(([a, b]) => `“${a}”, “${b}” (answered at ${since()} s)`, (e) => `no answer (${e.message})`);
+    const shot = picture("A5-after-8-s").then(() => `taken at ${since()} s`, (e) => `none (${e.message})`);
+    return `At ${at} s, 8 s into Deep Scan, the window says ${await says}; picture ${await shot}; Windows calls it responding: ${await responding}`;
+  };
+  const loop = (async () => {
+    while (on) {
+      const at = since();
+      let size = 0;
+      try {
+        const bytes = fs.readFileSync(path.join(work, "deep.out"));
+        size = bytes.length;
+        screen.feed(bytes.subarray(fed));
+        fed = size;
+      } catch { /* not there yet */ }
+      try {
+        if (!deep && /^PHASE deep/m.test(fs.readFileSync(path.join(work, "status"), "utf8"))) deep = Date.now();
+      } catch { /* not there yet */ }
+      if (deep && !look && Date.now() - deep >= 8000) look = oneLook();
+      const s = screen.sectors();
+      const line = `${at} s: ${size} bytes, ${s ? `${s.read}/${s.total} = ${((s.read / s.total) * 100).toFixed(1)}%` : "no sectors"}`;
+      const i = lines.push(line) - 1;
+      asked.push(answer().then((ms) => { lines[i] = `${line}, window answers in ${ms}`; }));
+      await wait(1000);
+    }
+  })();
+  return {
+    zero,
+    stop() { on = false; },
+    async end(t) {
+      on = false;
+      await loop;
+      await Promise.all(asked);
+      t.note(`From outside the window: ${lines.join("; ")}`);
+      t.note(look ? await look : "Deep Scan was not followed for 8 s, so there is no look at the window");
+    },
+  };
 }
 const phases = () => win.ask(`[...new Set(window.__news.filter((e) => e.type === "progress").map((e) => e.phase))]`);
 
@@ -553,6 +609,7 @@ await row("A1", true, "A memory card (exFAT) after a format, Smart Scan", async 
   } else t.note("Writing as a program without administrator rights could not be tried on this machine");
   await until(async () => { const n = await news(); return n.over || (n.phase === "deep" && n.percent > 25); }, { seconds: 300, why: "half of the scan" });
   await picture("A1-scanning");
+  if ((await news()).over) t.note("The picture A1-scanning was taken after the scan was over: Deep Scan never said more than 25% before that");
   const s = await finished();
   const went = await phases();
   t.ok(["quick", "names", "deep"].every((p) => went.includes(p)), `Quick Scan, Old Folders and Deep Scan ran (${went.join(", ")})`);
@@ -710,26 +767,24 @@ await row("A4", false, "Photos deleted from a card, Quick Scan", async (t) => {
 
 await row("A5", true, "Stop halfway through a Deep Scan", async (t) => {
   const dir = await start({ label: CARD.label, mode: "deep" });
+  const watch = follow(dir);
   t.ok(running("photorec_win.exe").length > 0, "The search engine runs");
-  // How much the engine had written at which moment, next to what the window was told.
-  const out = path.join(dir, ".recovme", "deep.out"), began0 = Date.now(), grew = [];
-  const third = searched(35);
-  const at = await until(async () => {
-    let size = -1;
-    try { size = fs.readFileSync(out).length; } catch { /* not there yet */ }
-    if (size !== grew.at(-1)?.size) grew.push({ size, at: ((Date.now() - began0) / 1000).toFixed(1) });
-    return third();
-  }, { seconds: 300, every: 60, why: "a third of the scan" });
-  t.note(`The engine's own screen file grew: ${grew.map((g) => `${g.at} s ${g.size}`).join("; ")}`);
-  await deepProgress(t, "A5", dir);
+  const at = await until(searched(35), { seconds: 300, every: 60, why: "a third of the scan" }).finally(() => watch.stop());
   t.ok(!at.over && at.phase === "deep", at.over ? "Deep Scan ended before it said that a third was read" : `Stopped at ${Math.round(at.percent)}% of Deep Scan`);
-  await win.click("#btnStop");
-  await until(() => win.shown("#modal"), { why: "the question about stopping" });
-  await win.click("#modalOk");
-  const began = Date.now();
-  const s = await finished(120);
-  const took = (Date.now() - began) / 1000 - 1.5;
-  await picture("A5-stopped");
+  // Written down in every case, also when Stop can't be pressed any more.
+  let s, took;
+  try {
+    await win.click("#btnStop");
+    await until(() => win.shown("#modal"), { why: "the question about stopping" });
+    await win.click("#modalOk");
+    const began = Date.now();
+    s = await finished(120);
+    took = (Date.now() - began) / 1000 - 1.5;
+    await picture("A5-stopped");
+  } finally {
+    await watch.end(t);
+    await deepProgress(t, "A5", dir, watch.zero);
+  }
   t.ok(took < 20, `It stopped after ${took.toFixed(1)} s`);
   t.ok(s.stopped && /Stopped early/.test(await win.text("#doneEyebrow")), "The end says the scan was stopped");
   t.ok(s.total > 0 && walk(dir).length > 0, `What was found until then is there (${s.total} files)`);

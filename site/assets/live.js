@@ -10,6 +10,8 @@
   const calm = () => still.matches;
   const clamp = (v) => Math.min(1, Math.max(0, v));
   const Icons = window.RecovIcons || {};
+  // The words come from the page (home-text), so every language has its own.
+  const T = JSON.parse($("home-text").textContent).live;
   for (const el of all("[data-ico]")) el.innerHTML = Icons[el.dataset.ico] || "";
   if (!calm()) root.classList.add("live");
 
@@ -121,9 +123,9 @@
   // ── run a scan yourself ──
   const KINDS = "photos photos videos photos documents photos audio photos documents photos videos photos archives photos documents photos photos videos photos documents audio photos photos documents photos videos photos photos".split(" ");
   const SOURCES = {
-    card: { share: 1, low: false, head: "Good Chance", text: "Memory cards keep deleted files until something new is saved over them." },
-    drive: { share: 0.85, low: false, head: "Good Chance", text: "Hard drives leave deleted files in place until the space is used again." },
-    ssd: { share: 0.08, low: true, head: "Low Chance", text: "Laptop SSDs wipe deleted files on their own, often within minutes. RecovMe tells you before you start." },
+    card: { share: 1, low: false },
+    drive: { share: 0.85, low: false },
+    ssd: { share: 0.08, low: true },
   };
   const space = $("space"), stage = $("stage"), go = $("lab-go"), kindButtons = all("[data-kind]"), srcButtons = all("[data-src]");
   let photo = 0;
@@ -154,10 +156,10 @@
       f.el.style.setProperty("--tp", f.home[1]);
     }
     $("lab-n").textContent = "0";
-    $("lab-say").textContent = `files found, of ${files.length} sample files`;
-    $("lab-note").textContent = set.size ? "RecovMe only reads the drive. It never writes to it." : "Choose at least one kind of file.";
+    $("lab-say").textContent = T.found.replace("${n}", files.length);
+    $("lab-note").textContent = set.size ? T.idle : T.none;
     go.disabled = !set.size;
-    label("Start Scan");
+    label(T.start);
     bar(0);
   };
   const scan = () => {
@@ -178,24 +180,24 @@
       stage.classList.remove("scanning");
       if (!stopped) order.forEach(land);
       bar(1);
-      label("Scan Again");
-      $("lab-say").textContent = n === 1 ? "file came back" : stopped ? "files kept, stopped early" : "files came back, sorted by kind";
-      $("lab-note").textContent = stopped ? "Stopping keeps everything found so far." : low ? "The rest was already wiped by the SSD itself. Look in your backups first." : "Every one of them is yours to save, free.";
+      label(T.again);
+      $("lab-say").textContent = n === 1 ? T.one : stopped ? T.kept : T.all;
+      $("lab-note").textContent = stopped ? T.stopped : low ? T.wiped : T.yours;
       if (dots && !calm()) { const r = stage.getBoundingClientRect(); dots.burst(r.left + 60, r.bottom - 70, "amber", 1.3); }
     };
     scan.stop = () => end(true);
     if (calm()) { n = back.length; $("lab-n").textContent = n; return end(false); }
     running = true;
     stage.classList.add("scanning");
-    label("Stop");
-    $("lab-note").textContent = "Quick Scan: looking for files that still have their names.";
+    label(T.stop);
+    $("lab-note").textContent = T.quick;
     const total = back.length + 7;
     timer = setInterval(() => {
       t++;
       bar(t / total);
       if (t > 3 && n < back.length) { land(back[n], n); $("lab-n").textContent = ++n; }
-      if (t === Math.round(total * 0.35)) $("lab-note").textContent = "Deep Scan: reading every block for the rest.";
-      if (t === total - 2) $("lab-note").textContent = "Organize: sorting what came back.";
+      if (t === Math.round(total * 0.35)) $("lab-note").textContent = T.deep;
+      if (t === total - 2) $("lab-note").textContent = T.organize;
       if (t >= total) end(false);
     }, low ? 300 : 170);
   };
@@ -212,8 +214,8 @@
     if (focus) b.focus();
     const s = SOURCES[source], box = $("lab-chance");
     box.classList.toggle("low", s.low);
-    box.firstElementChild.textContent = s.head;
-    box.lastElementChild.textContent = s.text;
+    box.firstElementChild.textContent = T[source][0];
+    box.lastElementChild.textContent = T[source][1];
     clear();
   };
   srcButtons.forEach((b, i) => {
@@ -348,7 +350,6 @@
   });
 
   // ── what RecovMe never does: every switch slides home again ──
-  const NO = ["No. Saving is free, always.", "No. Your files never leave your computer.", "No. There is no tracking and there are no ads.", "No. There is no account to make."];
   all(".switch").forEach((b, i) => {
     b.addEventListener("click", () => {
       b.classList.remove("try");
@@ -356,7 +357,7 @@
       b.classList.add("try");
       const row = b.closest("li");
       row.classList.add("said");
-      row.querySelector("small").textContent = NO[i];
+      row.querySelector("small").textContent = T.never[i];
     });
     b.addEventListener("animationend", () => b.classList.remove("try"));
   });

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Code Signing Policy — RecovMe</title>
 <meta name="description" content="How RecovMe's downloads are built, which ones are signed, who can release them, and RecovMe's privacy commitment.">
 <link rel="canonical" href="https://recovme.app/code-signing.html">
@@ -11,50 +11,32 @@
 <link rel="icon" href="/assets/icon-192.png?v=4" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=4">
 <link rel="manifest" href="/site.webmanifest">
-<meta name="theme-color" content="#0e3b39">
-<style>
-:root {
-  --ground: #f3f6f5; --paper: #ffffff; --ink: #0f1a19; --ink-2: #4a5957;
-  --teal: #0e3b39; --teal-ink: #f2f7f6; --accent: #0b7a6b;
-  --display: -apple-system, "SF Pro Display", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
-  --text: -apple-system, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { --ground: #0b1312; --paper: #121e1c; --ink: #e8f0ee; --ink-2: #a4b6b2; --teal: #0a2e2c; --accent: #3cc4ab; color-scheme: dark; }
-}
-:root[data-theme="dark"] { --ground: #0b1312; --paper: #121e1c; --ink: #e8f0ee; --ink-2: #a4b6b2; --teal: #0a2e2c; --accent: #3cc4ab; color-scheme: dark; }
-* { box-sizing: border-box; }
-body { margin: 0; background: var(--ground); color: var(--ink); font: 400 17px/1.6 var(--text); -webkit-font-smoothing: antialiased; }
-a { color: var(--accent); text-underline-offset: 3px; }
-.top { background: var(--teal); }
-.top .wrap { display: flex; align-items: center; padding-block: 20px; }
-.brand { display: flex; align-items: center; gap: 12px; color: var(--teal-ink); text-decoration: none; font: 700 22px/1 var(--display); letter-spacing: -0.02em; }
-.brand img { width: 40px; height: 40px; }
-.wrap { max-width: 820px; margin: 0 auto; padding-inline: max(20px, env(safe-area-inset-left, 0px)); }
-main { padding-block: 64px 96px; }
-h1 { font: 700 clamp(36px, 5vw, 56px)/1.05 var(--display); letter-spacing: -0.025em; margin: 0; }
-.lede { margin-top: 18px; color: var(--ink-2); font-size: 19px; }
-section { margin-top: 28px; background: var(--paper); border-radius: 4px; padding: 26px 28px; }
-h2 { font: 700 24px/1.15 var(--display); letter-spacing: -0.015em; margin: 0 0 10px; }
-p { margin: 0; }
-p + p, p + ul, ul + p { margin-top: 12px; }
-ul { margin: 12px 0 0; padding-left: 20px; }
-li + li { margin-top: 6px; }
-.muted { color: var(--ink-2); }
-.back { display: inline-block; margin-top: 36px; font-weight: 600; }
-@media (max-width: 520px) { section { padding: 22px 20px; } body { font-size: 16px; } }
-</style>
+<meta name="theme-color" content="#07110f">
+<link rel="stylesheet" href="/assets/guide.css">
 </head>
 <body>
-<header class="top"><div class="wrap"><a class="brand" href="./"><img src="assets/icon-256.png?v=4" alt="">RecovMe</a></div></header>
-<main class="wrap">
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/"><img src="/assets/icon-256.png?v=4" width="42" height="42" alt=""><span>Recov<b>Me</b></span></a>
+    <nav aria-label="Site">
+      <a href="/guides/">Guides</a>
+      <a href="/#questions">Questions</a>
+      <a class="get" href="/#get">Download</a>
+    </nav>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+  <div class="head">
   <h1>Code Signing Policy</h1>
   <p class="lede">Every download is built by GitHub Actions from the public source. The Mac app is signed and notarized. The Windows installer isn't code-signed yet.</p>
+  </div>
+  <article>
 
   <section>
     <h2>Windows</h2>
     <p><b>Status:</b> The Windows installer isn't code-signed yet, so Windows may show a SmartScreen notice. Each release lists its SHA-256 checksums in <code>SHA256SUMS.txt</code>, so you can check that a download is the official one.</p>
-    <p class="muted">If signing starts, only installers built by RecovMe's public GitHub Actions workflow from the <a href="https://github.com/trevnedai/recovme" rel="noopener">trevnedai/recovme</a> repository will be submitted for signing, and each release will be approved by hand before it is signed.</p>
+    <p>If signing starts, only installers built by RecovMe's public GitHub Actions workflow from the <a href="https://github.com/trevnedai/recovme" rel="noopener">trevnedai/recovme</a> repository will be submitted for signing, and each release will be approved by hand before it is signed.</p>
   </section>
 
   <section>
@@ -68,13 +50,13 @@ li + li { margin-top: 6px; }
       <li><b>Committers and reviewers:</b> <a href="https://github.com/trevnedai" rel="noopener">Dhan Denvert Asuncion</a></li>
       <li><b>Approvers:</b> <a href="https://github.com/trevnedai" rel="noopener">Dhan Denvert Asuncion</a></li>
     </ul>
-    <p class="muted">Changes from outside contributors are reviewed before they are merged. All team accounts use two-factor authentication.</p>
+    <p>Changes from outside contributors are reviewed before they are merged. All team accounts use two-factor authentication.</p>
   </section>
 
   <section id="privacy">
     <h2>Privacy</h2>
     <p>The only automatic connection is an update check: when RecovMe opens it asks GitHub whether a newer version exists. It sends nothing about you or your files; you can turn it off in the app with the setting “Check for updates when RecovMe opens”.</p>
-    <p class="muted">RecovMe has no account, no analytics and no tracking. The scan and the recovered files stay on your computer. The app only opens a web page (such as the optional PayPal donation page or the GitHub project) when you click a link to it.</p>
+    <p>RecovMe has no account, no analytics and no tracking. The scan and the recovered files stay on your computer. The app only opens a web page (such as the optional PayPal donation page or the GitHub project) when you click a link to it.</p>
   </section>
 
   <section>
@@ -82,7 +64,14 @@ li + li { margin-top: 6px; }
     <p>RecovMe bundles open-source tools, distributed unchanged under their own licenses: the recovery engines <a href="https://www.cgsecurity.org/wiki/PhotoRec" rel="noopener">PhotoRec</a> by CGSecurity (GPL-2.0-or-later) and <a href="https://www.sleuthkit.org" rel="noopener">The Sleuth Kit</a>.</p>
   </section>
 
-  <a class="back" href="./">← Back to RecovMe</a>
+  </article>
+  </div>
 </main>
+<footer class="foot">
+  <div class="wrap">
+    <p>© 2026 Dhan Denvert Asuncion. Free and open source under GPL-3.0-or-later.</p>
+    <p><a href="/">Home</a> · <a href="/guides/">Guides</a> · <a href="/about/">About</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="/press/">Press</a> · <a href="/code-signing.html">Code Signing Policy</a> · <a href="https://github.com/trevnedai/recovme" rel="noopener">Source Code on GitHub</a></p>
+  </div>
+</footer>
 </body>
 </html>

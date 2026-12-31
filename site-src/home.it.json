@@ -42,14 +42,6 @@
    "aria-label=\"Sezioni\""
   ],
   [
-   ">Really Free</a>",
-   ">Davvero gratis</a>"
-  ],
-  [
-   ">Why RecovMe</a>",
-   ">Perché RecovMe</a>"
-  ],
-  [
    ">What It Finds</a>",
    ">Cosa trova</a>"
   ],
@@ -60,10 +52,6 @@
   [
    "<a href=\"/guides/\">Guides</a>",
    "<a href=\"/it/guide/\">Guide</a>"
-  ],
-  [
-   ">Support</a>",
-   ">Sostieni</a>"
   ],
   [
    ">Questions</a>",
@@ -78,14 +66,6 @@
    "RecovMe recupera i file cancellati e formattati da schede SD, chiavette USB, schede di dashcam e telecamere e hard disk. È gratis e open source, e non paghi mai per salvare ciò che trova."
   ],
   [
-   "aria-label=\"What it recovers\"",
-   "aria-label=\"Cosa recupera\""
-  ],
-  [
-   "<li>Photos</li><li>Videos</li><li>Music</li><li>Voice Recordings</li><li>CCTV &amp; Dashcam Footage</li><li>Documents</li><li>Archives</li>",
-   "<li>Foto</li><li>Video</li><li>Musica</li><li>Registrazioni vocali</li><li>Riprese di telecamere e dashcam</li><li>Documenti</li><li>Archivi</li>"
-  ],
-  [
    "Download for Mac",
    "Scarica per Mac"
   ],
@@ -96,10 +76,6 @@
   [
    "Mac with Apple silicon, macOS 11 or later · Windows 10 or 11, 64-bit",
    "Mac con Apple silicon, macOS 11 o successivo · Windows 10 o 11, 64 bit · App in inglese"
-  ],
-  [
-   "aria-label=\"RecovMe in short\"",
-   "aria-label=\"RecovMe in breve\""
   ],
   [
    "<b>100% Free</b><span>Every file it finds is yours to save. No size cap, no paywall at the end.</span>",
@@ -122,58 +98,6 @@
    ">Gratis anche per salvare</h2>"
   ],
   [
-   "Most \"free\" recovery apps scan for free, show you your lost photos, then ask for money before you can save them. With RecovMe you save everything it finds, and pay nothing.",
-   "La maggior parte dei programmi di recupero «gratuiti» cerca gratis, ti mostra le foto perse e poi chiede soldi prima di farti salvare. Con RecovMe salvi tutto quello che trova, senza pagare."
-  ],
-  [
-   "<span class=\"sr\">Feature</span>",
-   "<span class=\"sr\">Funzione</span>"
-  ],
-  [
-   ">Typical \"Free\" Recovery App</th>",
-   ">Tipico programma \"gratuito\"</th>"
-  ],
-  [
-   ">Saving the files it finds</th>",
-   ">Salvare i file trovati</th>"
-  ],
-  [
-   ">Pay first, usually for a license or yearly subscription</td>",
-   ">Prima paghi, di solito una licenza o un abbonamento annuale</td>"
-  ],
-  [
-   ">Free, always</td>",
-   ">Gratis, sempre</td>"
-  ],
-  [
-   ">How much you can recover</th>",
-   ">Quanto puoi recuperare</th>"
-  ],
-  [
-   ">Free limit of 100 MB to 2 GB</td>",
-   ">Limite gratuito da 100 MB a 2 GB</td>"
-  ],
-  [
-   ">No limit</td>",
-   ">Nessun limite</td>"
-  ],
-  [
-   "Your files never leave your computer: RecovMe has no account, no ads and no tracking.",
-   "I tuoi file non lasciano mai il computer: RecovMe non ha account, pubblicità né tracciamento."
-  ],
-  [
-   ">Can you check the code?</th>",
-   ">Puoi controllare il codice?</th>"
-  ],
-  [
-   ">No, closed source</td>",
-   ">No, codice chiuso</td>"
-  ],
-  [
-   ">Yes, open source on GitHub</td>",
-   ">Sì, open source su GitHub</td>"
-  ],
-  [
    "Donations are optional and change nothing in the app.",
    "Le donazioni sono facoltative e non cambiano nulla nell’app."
   ],
@@ -184,30 +108,6 @@
   [
    "It runs PhotoRec and The Sleuth Kit, two free tools that data recovery labs use too, then sorts what they find. By hand, that sorting takes hours.",
    "Usa PhotoRec e The Sleuth Kit, due strumenti gratuiti usati anche dai laboratori di recupero dati, poi mette in ordine ciò che trovano. A mano, quel riordino richiede ore."
-  ],
-  [
-   "<h3>Two Engines in One Scan</h3><p>The Sleuth Kit brings back recently deleted files with their original names and folders, on FAT, exFAT and NTFS drives (most cards, USB sticks and Windows drives). PhotoRec then searches every block of the drive for files recognized by what is inside them, so they come back even after a format.</p>",
-   "<h3>Due motori in una scansione</h3><p>The Sleuth Kit recupera i file cancellati di recente con il nome e le cartelle originali, sulle unità FAT, exFAT e NTFS (la maggior parte delle schede, delle chiavette USB e dei dischi Windows). Poi PhotoRec cerca in ogni blocco del disco i file riconosciuti dal loro contenuto, così tornano anche dopo una formattazione.</p>"
-  ],
-  [
-   "<h3>Sorted for You</h3><p>Results are filed by type. Photos and videos are named and sorted by the date they were taken, and keep that date on your computer. Duplicates are removed and tiny thumbnails are set aside.</p>",
-   "<h3>Già in ordine</h3><p>I risultati sono divisi per tipo. Foto e video vengono rinominati e ordinati per data di scatto, e mantengono quella data sul computer. I duplicati vengono rimossi e le miniature minuscole messe da parte.</p>"
-  ],
-  [
-   "<h3>Made for Camera Cards</h3><p>CCTV cameras and dashcams fill their cards with recording files. RecovMe searches the whole card by default, then leaves out files that were never deleted, so you only get what was lost.</p>",
-   "<h3>Pensato per le schede delle telecamere</h3><p>Telecamere di sorveglianza e dashcam riempiono le schede di file di registrazione. RecovMe cerca in tutta la scheda di default, poi esclude i file mai cancellati, così ottieni solo ciò che avevi perso.</p>"
-  ],
-  [
-   "<h3>Safe for Your Drive</h3><p>It only reads the drive you scan and won't save onto it. On a Mac it can unmount the drive during the scan so nothing else writes to it.</p>",
-   "<h3>Sicuro per il tuo disco</h3><p>Legge soltanto il disco che analizzi e non ci salva sopra. Su Mac può smontare il disco durante la scansione, così nient’altro può scriverci.</p>"
-  ],
-  [
-   "<h3>Honest About Your Chances</h3><p>SSDs and modern Macs wipe deleted files by themselves. RecovMe tells you up front, and points out files the drive already erased, instead of selling you false hope.</p>",
-   "<h3>Onesto sulle probabilità</h3><p>Gli SSD e i Mac moderni cancellano da soli i file eliminati. RecovMe te lo dice subito e segnala i file che il disco ha già cancellato, invece di venderti false speranze.</p>"
-  ],
-  [
-   "<h3>Your Files Never Leave Your Computer</h3><p>There is no account and no cloud, and the app never sends anything about your files. The Mac app is signed and checked by Apple, and anyone can read the source code.</p>",
-   "<h3>I tuoi file non lasciano mai il computer</h3><p>Non serve un account, non c’è cloud e l’app non invia mai nulla sui tuoi file. L’app per Mac è firmata e verificata da Apple, e chiunque può leggere il codice sorgente.</p>"
   ],
   [
    ">What Are Your Chances?</h2>",
@@ -438,52 +338,16 @@
    ">Tre schermate, dall’inizio alla fine</h2>"
   ],
   [
-   "Pick the drive, let it search, open your files. The sorting, naming and removal of duplicates happen on their own.",
-   "Scegli il disco, lascialo cercare, apri i tuoi file. Ordinamento, nomi e doppioni si sistemano da soli."
-  ],
-  [
    "alt=\"Choosing the CAMERA card, with Photos, Videos and Documents selected and Smart Scan recommended.\"",
    "alt=\"Scelta della scheda CAMERA, con foto, video e documenti selezionati e Smart Scan consigliato.\""
-  ],
-  [
-   "<h3>Pick the Drive</h3><p>Choose the card or disk, what to look for, and where to save. Saving to a different drive keeps your files safe.</p>",
-   "<h3>Scegli il disco</h3><p>Scegli la scheda o il disco, cosa cercare e dove salvare. Salvare su un altro disco tiene al sicuro i tuoi file.</p>"
   ],
   [
    "alt=\"The scan in progress with percentage, time left and photos appearing as they are found.\"",
    "alt=\"La scansione in corso con la percentuale, il tempo rimanente e le foto che compaiono man mano.\""
   ],
   [
-   "<h3>Watch It Search</h3><p>Original names first, then a deep search of every block. Photos appear as soon as they are found. Stop at any time and keep what it has found.</p>",
-   "<h3>Guardalo cercare</h3><p>Prima i nomi originali, poi una ricerca approfondita in ogni blocco. Le foto compaiono appena vengono trovate. Puoi fermarlo quando vuoi e tenere ciò che ha trovato.</p>"
-  ],
-  [
-   "alt=\"Results: 412 files recovered, 58 with original names, 287 photos, 21 videos, 33 documents.\"",
-   "alt=\"Risultati: 412 file recuperati, 58 con il nome originale, 287 foto, 21 video, 33 documenti.\""
-  ],
-  [
-   "<h3>Open Your Files</h3><p>Everything is sorted by type, with a button to open each folder and a short report of what was found.</p>",
-   "<h3>Apri i tuoi file</h3><p>Tutto è ordinato per tipo, con un pulsante per aprire ogni cartella e un breve resoconto di ciò che è stato trovato.</p>"
-  ],
-  [
-   "<h3>Photos and Videos Keep Their Dates</h3>",
-   "<h3>Foto e video mantengono la data</h3>"
-  ],
-  [
-   "Files found by a deep search lose their names, so RecovMe reads the date each photo or video was taken from inside the file, names it by that date and files it by month. Location data inside photos is kept too.",
-   "I file trovati con la ricerca approfondita perdono il nome, quindi RecovMe legge dall’interno di ogni foto o video la data in cui è stato scattato, lo rinomina con quella data e lo archivia per mese. Anche i dati di posizione nelle foto vengono mantenuti."
-  ],
-  [
-   "aria-label=\"Example of a recovery folder\"",
-   "aria-label=\"Esempio di cartella di recupero (l’app usa nomi di cartella in inglese)\""
-  ],
-  [
    ">What It Finds</h2>",
    ">Cosa trova</h2>"
-  ],
-  [
-   "More than 480 file types, recognized by what is inside them, so they come back even after a format. That covers photos, videos, voice recordings and the documents people lose most.",
-   "Oltre 480 tipi di file, riconosciuti dal loro contenuto, quindi tornano anche dopo una formattazione. Foto, video, registrazioni vocali e i documenti che si perdono più spesso."
   ],
   [
    "<h3>Photos</h3>",
@@ -494,36 +358,12 @@
    "<h3>Video</h3>"
   ],
   [
-   "<h3>Music</h3>",
-   "<h3>Musica</h3>"
-  ],
-  [
-   "<h3>Recordings &amp; Footage</h3>",
-   "<h3>Registrazioni e riprese</h3>"
-  ],
-  [
    "<h3>Documents</h3>",
    "<h3>Documenti</h3>"
   ],
   [
    "<h3>Archives</h3>",
    "<h3>Archivi</h3>"
-  ],
-  [
-   "<li>Voice memos and recorders: M4A, AMR, WAV</li>",
-   "<li>Memo vocali e registratori: M4A, AMR, WAV</li>"
-  ],
-  [
-   "<li>CCTV and dashcams: Tapo, Ezviz, Reolink, Xiaomi, Eufy and other MP4 cameras</li>",
-   "<li>Telecamere e dashcam: Tapo, Ezviz, Reolink, Xiaomi, Eufy e altre telecamere MP4</li>"
-  ],
-  [
-   "<li>Camcorders: MTS, M2TS</li>",
-   "<li>Videocamere: MTS, M2TS</li>"
-  ],
-  [
-   "<li>TXT, RTF, PST (Outlook mail)</li>",
-   "<li>TXT, RTF, PST (posta di Outlook)</li>"
   ],
   [
    "<h3>Works Best On</h3><p>SD and camera cards, USB sticks, external hard drives and the hard drive inside an older PC.</p>",
@@ -534,36 +374,12 @@
    "<h3>Difficile per qualsiasi app</h3><p>Gli SSD dei portatili cancellano da soli i file eliminati nel giro di pochi minuti. Ogni Mac con Apple silicon inoltre cifra il proprio disco. Usa prima il Cestino, Time Machine o OneDrive.</p>"
   ],
   [
-   "<h3>Phones: Look on the Phone</h3><p>No app can search a phone's memory block by block, so RecovMe doesn't read phones. Deleted photos often wait in the phone's own trash. A phone's memory card can be scanned in a card reader.</p>",
-   "<h3>Telefoni: cerca sul telefono</h3><p>Nessuna app può analizzare la memoria di un telefono blocco per blocco, quindi RecovMe non legge i telefoni. Spesso le foto cancellate aspettano nel cestino del telefono stesso. La sua scheda di memoria si può analizzare in un lettore.</p>"
-  ],
-  [
    ">Step-by-Step Guides</h2>",
    ">Guide passo passo</h2>"
   ],
   [
    "Clear help for the most common ways files get lost, with an honest answer about your chances first.",
    "Aiuto chiaro per i modi più comuni in cui si perdono i file, con prima una risposta onesta sulle tue probabilità."
-  ],
-  [
-   "<a href=\"/guides/recover-deleted-photos-sd-card/\"><h3>Deleted Photos on an SD Card</h3><p>Camera, phone and drone cards keep deleted photos until new ones are saved over them.</p><span class=\"go\">Read the guide →</span></a>",
-   "<a href=\"/it/guide/recuperare-foto-cancellate-scheda-sd/\"><h3>Foto cancellate da una scheda SD</h3><p>Le schede di fotocamere, telefoni e droni conservano le foto cancellate finché non ne salvi di nuove sopra.</p><span class=\"go\">Leggi la guida →</span></a>"
-  ],
-  [
-   "<a href=\"/guides/recover-formatted-sd-card-usb-stick/\"><h3>Formatted SD Card or USB Stick</h3><p>A normal format only clears the index. Which formats can be undone, and how.</p><span class=\"go\">Read the guide →</span></a>",
-   "<a href=\"/it/guide/recuperare-scheda-sd-chiavetta-usb-formattata/\"><h3>Scheda SD o chiavetta USB formattata</h3><p>Una formattazione normale cancella solo l’indice. Quali formattazioni si possono annullare, e come.</p><span class=\"go\">Leggi la guida →</span></a>"
-  ],
-  [
-   "<a href=\"/guides/recover-deleted-files-external-hard-drive/\"><h3>Deleted Files on an External Drive</h3><p>Hard drives leave deleted files in place. External SSDs are a different story.</p><span class=\"go\">Read the guide →</span></a>",
-   "<a href=\"/it/guide/recuperare-file-cancellati-hard-disk-esterno/\"><h3>File cancellati da un disco esterno</h3><p>Gli hard disk lasciano al loro posto i file cancellati. Gli SSD esterni sono un’altra storia.</p><span class=\"go\">Leggi la guida →</span></a>"
-  ],
-  [
-   "<p class=\"more\"><a href=\"/guides/\">All guides and comparisons →</a><a href=\"/it/guide/\" hreflang=\"it\" lang=\"it\">Guide in italiano →</a></p>",
-   "<p class=\"more\"><a href=\"/it/guide/\">Tutte le guide e i confronti →</a><a href=\"/guides/\" hreflang=\"en\" lang=\"en\">Guides in English →</a></p>"
-  ],
-  [
-   ">Got Your Files Back?<br>Buy Me a Coffee</h2>",
-   ">Ha funzionato?<br>Offrimi un caffè</h2>"
   ],
   [
    "RecovMe is free for everyone and stays free. If it brought your files back and saved you paying for a recovery app, a coffee helps keep it going. It’s completely optional.",
@@ -576,14 +392,6 @@
   [
    ">Scan with your phone camera</figcaption>",
    ">Inquadralo con la fotocamera del telefono</figcaption>"
-  ],
-  [
-   "Buy Me a Coffee with PayPal",
-   "Offrimi un caffè con PayPal"
-  ],
-  [
-   "<small>Any amount, once. The app stays the same either way.</small>",
-   "<small>Qualsiasi cifra, una volta sola. L’app resta uguale in ogni caso.</small>"
   ],
   [
    "Prefer to help another way? <a href=\"https://github.com/trevnedai/recovme\" target=\"_blank\" rel=\"noopener\">Star it on GitHub</a> or tell a friend who lost their files.",
@@ -622,8 +430,8 @@
    "<summary>È sicuro da installare?</summary>"
   ],
   [
-   "The Mac app is signed with an Apple Developer ID and checked by Apple (notarized); macOS asks once to confirm you want to open it. The Windows installer isn't code-signed yet, so Windows may show a blue SmartScreen window: choose More info and then Run anyway. The full source code is public on GitHub. See the <a href=\"code-signing.html\">code signing policy</a>.",
-   "L’app per Mac è firmata con un Apple Developer ID e verificata da Apple (notarizzata); macOS ti chiede una volta di confermare che vuoi aprirla. Il programma di installazione per Windows non ha ancora la firma del codice, quindi Windows potrebbe mostrare una finestra blu di SmartScreen: scegli Ulteriori informazioni e poi Esegui comunque. Tutto il codice sorgente è pubblico su GitHub. Vedi la <a href=\"code-signing.html\">politica di firma del codice</a> (in inglese)."
+   "The Mac app is signed with an Apple Developer ID and checked by Apple (notarized); macOS asks once to confirm you want to open it. The Windows installer isn't code-signed yet, so Windows may show a blue SmartScreen window: choose More info and then Run anyway. The full source code is public on GitHub. See the <a href=\"/code-signing.html\">code signing policy</a>.",
+   "L’app per Mac è firmata con un Apple Developer ID e verificata da Apple (notarizzata); macOS ti chiede una volta di confermare che vuoi aprirla. Il programma di installazione per Windows non ha ancora la firma del codice, quindi Windows potrebbe mostrare una finestra blu di SmartScreen: scegli Ulteriori informazioni e poi Esegui comunque. Tutto il codice sorgente è pubblico su GitHub. Vedi la <a href=\"/code-signing.html\">politica di firma del codice</a> (in inglese)."
   ],
   [
    "<summary>The card was formatted. Is it too late?</summary>",
@@ -662,10 +470,6 @@
    ">Chi lo crea</h2>"
   ],
   [
-   ">Creator and Developer of RecovMe</p>",
-   ">Creatore e sviluppatore di RecovMe</p>"
-  ],
-  [
    "I built RecovMe because losing photos is bad enough without an app asking for money to give them back. Getting your own files back should cost nothing.",
    "Ho creato RecovMe perché perdere le foto è già abbastanza brutto senza che un’app ti chieda soldi per restituirtele. Riavere i propri file non dovrebbe costare nulla."
   ],
@@ -686,20 +490,8 @@
    "<p class=\"credits\">© 2026 Dhan Denvert Asuncion. Gratis e open source con licenza GPL-3.0-or-later. Motori di recupero: <a href=\"https://www.cgsecurity.org/wiki/PhotoRec\" target=\"_blank\" rel=\"noopener\">PhotoRec</a> di CGSecurity e <a href=\"https://www.sleuthkit.org\" target=\"_blank\" rel=\"noopener\">The Sleuth Kit</a>.</p>"
   ],
   [
-   "<p><a href=\"/guides/\">Guides</a> · <a href=\"/it/\" hreflang=\"it\" lang=\"it\">Italiano</a> · <a href=\"/about/\">About</a> · <a href=\"/privacy/\">Privacy</a> · <a href=\"/terms/\">Terms</a> · <a href=\"/press/\">Press</a> · <a href=\"code-signing.html\">Code Signing Policy</a>",
-   "<p><a href=\"/it/guide/\">Guide</a> · <a href=\"/\" hreflang=\"en\" lang=\"en\">English</a> · <a href=\"/it/chi-sono/\">Chi sono</a> · <a href=\"/it/privacy/\">Privacy</a> · <a href=\"/it/termini/\">Termini</a> · <a href=\"/press/\">Stampa</a> · <a href=\"code-signing.html\">Politica di firma del codice</a>"
-  ],
-  [
-   "<a href=\"/guides/recover-deleted-photos-android/\"><h3>Deleted Photos on Android</h3><p>Where to look on the phone, and what its memory card can still give back.</p><span class=\"go\">Read the guide →</span></a>",
-   "<a href=\"/it/guide/recuperare-foto-cancellate-android/\"><h3>Foto cancellate su Android</h3><p>Dove cercare sul telefono, e cosa può ancora restituire la sua scheda di memoria.</p><span class=\"go\">Leggi la guida →</span></a>"
-  ],
-  [
-   "<a href=\"/guides/recover-photos-iphone-backup/\"><h3>Deleted Photos on an iPhone</h3><p>Recently Deleted, iCloud and computer backups, and what no app can do.</p><span class=\"go\">Read the guide →</span></a>",
-   "<a href=\"/it/guide/recuperare-foto-backup-iphone/\"><h3>Foto cancellate su iPhone</h3><p>Eliminati di recente, iCloud e i backup sul computer, e cosa non può fare nessuna app.</p><span class=\"go\">Leggi la guida →</span></a>"
-  ],
-  [
-   "<a href=\"/guides/best-free-data-recovery-software/\"><h3>Free Recovery Software Compared</h3><p>Every app’s free limit, checked on its maker’s site: from 100 MB to no limit at all.</p><span class=\"go\">Read the comparison →</span></a>",
-   "<a href=\"/it/guide/migliori-programmi-recupero-dati-gratis/\"><h3>Programmi di recupero gratis a confronto</h3><p>Il limite gratuito di ogni app, verificato sul sito del produttore: da 100 MB a nessun limite.</p><span class=\"go\">Leggi il confronto →</span></a>"
+   "<p><a href=\"/guides/\">Guides</a> · <a href=\"/it/\" hreflang=\"it\" lang=\"it\">Italiano</a> · <a href=\"/about/\">About</a> · <a href=\"/privacy/\">Privacy</a> · <a href=\"/terms/\">Terms</a> · <a href=\"/press/\">Press</a> · <a href=\"/code-signing.html\">Code Signing Policy</a>",
+   "<p><a href=\"/it/guide/\">Guide</a> · <a href=\"/\" hreflang=\"en\" lang=\"en\">English</a> · <a href=\"/it/chi-sono/\">Chi sono</a> · <a href=\"/it/privacy/\">Privacy</a> · <a href=\"/it/termini/\">Termini</a> · <a href=\"/press/\">Stampa</a> · <a href=\"/code-signing.html\">Politica di firma del codice</a>"
   ],
   [
    "<summary>Can it recover photos from my phone?</summary>",
@@ -710,16 +502,432 @@
    "Non dal telefono stesso. La memoria di un telefono è cifrata e non si può analizzare blocco per blocco, quindi nessuna app può riportare i file cancellati del tutto. Guarda in Eliminati di recente su iPhone, o nel cestino di Google Foto o della galleria su Android. Se il telefono ha una scheda di memoria, mettila in un lettore e analizza quella."
   ],
   [
-   "<a class=\"btn btn-line\" href=\"/about/\">About RecovMe</a>",
-   "<a class=\"btn btn-line\" href=\"/it/chi-sono/\">Chi crea RecovMe</a>"
+   "<a href=\"/guides/recover-deleted-photos-sd-card/\"><h3>",
+   "<a href=\"/it/guide/recuperare-foto-cancellate-scheda-sd/\"><h3>"
   ],
   [
-   "<h3>Real Names, Even After a Format</h3><p>When a FAT or exFAT card or stick was formatted, RecovMe finds the folders left from before and brings files back with their own names. This works on Windows, and on a Mac for disk images; Mac drives come later.</p>",
-   "<h3>I nomi veri, anche dopo una formattazione</h3><p>Se una scheda o una chiavetta FAT o exFAT è stata formattata, RecovMe trova le cartelle di prima e riporta i file con i loro nomi. Funziona su Windows, e su Mac per le immagini disco; le unità su Mac arriveranno più avanti.</p>"
+   "<a href=\"/guides/recover-formatted-sd-card-usb-stick/\"><h3>",
+   "<a href=\"/it/guide/recuperare-scheda-sd-chiavetta-usb-formattata/\"><h3>"
   ],
   [
-   "<h3>Counts What Really Opens</h3><p>After a scan, RecovMe checks your photos, videos, documents and archives and says how many open completely. Damaged ones go into a folder of their own, with the reason.</p>",
-   "<h3>Conta ciò che si apre davvero</h3><p>Dopo la scansione RecovMe controlla foto, video, documenti e archivi e dice quanti si aprono per intero. Quelli danneggiati vanno in una cartella a parte, con il motivo.</p>"
+   "<a href=\"/guides/recover-deleted-files-external-hard-drive/\"><h3>",
+   "<a href=\"/it/guide/recuperare-file-cancellati-hard-disk-esterno/\"><h3>"
+  ],
+  [
+   "<a href=\"/guides/recover-deleted-photos-android/\"><h3>",
+   "<a href=\"/it/guide/recuperare-foto-cancellate-android/\"><h3>"
+  ],
+  [
+   "<a href=\"/guides/recover-photos-iphone-backup/\"><h3>",
+   "<a href=\"/it/guide/recuperare-foto-backup-iphone/\"><h3>"
+  ],
+  [
+   "<a href=\"/guides/best-free-data-recovery-software/\"><h3>",
+   "<a href=\"/it/guide/migliori-programmi-recupero-dati-gratis/\"><h3>"
+  ],
+  [
+   "<a class=\"btn\" href=\"/about/\">",
+   "<a class=\"btn\" href=\"/it/chi-sono/\">"
+  ],
+  [
+   "<a class=\"btn\" href=\"/guides/\">",
+   "<a class=\"btn\" href=\"/it/guide/\">"
+  ],
+  [
+   "<a class=\"btn\" href=\"/it/guide/\" hreflang=\"it\" lang=\"it\">Guide in italiano</a>",
+   "<a class=\"btn\" href=\"/guides/\" hreflang=\"en\" lang=\"en\">Guides in English</a>"
+  ],
+  [
+   ">Try a Scan<",
+   ">Prova una scansione<"
+  ],
+  [
+   ">How It Works<",
+   ">Come funziona<"
+  ],
+  [
+   ">Features<",
+   ">Funzioni<"
+  ],
+  [
+   ">Download <",
+   ">Scarica <"
+  ],
+  [
+   ">Run a Scan Yourself<",
+   ">Prova tu una scansione<"
+  ],
+  [
+   ">Deleted files drift like this: still on the drive, with nothing pointing to them. Pick a drive and bring them back.<",
+   ">I file cancellati vagano così: sono ancora sul disco, ma niente indica più dove. Scegli un disco e riportali indietro.<"
+  ],
+  [
+   ">files found, of 28 sample files<",
+   ">file trovati, su 28 file di esempio<"
+  ],
+  [
+   ">Where Were They?<",
+   ">Dov’erano?<"
+  ],
+  [
+   ">Camera Card<",
+   ">Scheda foto<"
+  ],
+  [
+   ">External Drive<",
+   ">Disco esterno<"
+  ],
+  [
+   ">Laptop SSD<",
+   ">SSD del portatile<"
+  ],
+  [
+   ">Good Chance<",
+   ">Buone probabilità<"
+  ],
+  [
+   ">Memory cards keep deleted files until something new is saved over them.<",
+   ">Le schede di memoria tengono i file cancellati finché non ci salvi sopra qualcosa di nuovo.<"
+  ],
+  [
+   ">What Are You Looking For?<",
+   ">Cosa cerchi?<"
+  ],
+  [
+   ">Photos<",
+   ">Foto<"
+  ],
+  [
+   ">Videos<",
+   ">Video<"
+  ],
+  [
+   ">Music<",
+   ">Musica<"
+  ],
+  [
+   ">Documents<",
+   ">Documenti<"
+  ],
+  [
+   ">Archives<",
+   ">Archivi<"
+  ],
+  [
+   ">All Types<",
+   ">Tutti i tipi<"
+  ],
+  [
+   ">Start Scan<",
+   ">Avvia la scansione<"
+  ],
+  [
+   ">RecovMe only reads the drive. It never writes to it.<",
+   ">RecovMe legge soltanto il disco. Non ci scrive mai.<"
+  ],
+  [
+   ">A demonstration with sample files, running only in this page. What really comes back depends on your drive, and no app can promise every file.<",
+   ">Una dimostrazione con file di esempio, che gira solo in questa pagina. Ciò che torna davvero dipende dal tuo disco, e nessuna app può promettere ogni file.<"
+  ],
+  [
+   ">Pick the Drive<",
+   ">Scegli il disco<"
+  ],
+  [
+   ">Choose the card or disk, what to look for, and where to save. Saving to a different drive keeps your files safe.<",
+   ">Scegli la scheda o il disco, cosa cercare e dove salvare. Salvare su un altro disco tiene al sicuro i tuoi file.<"
+  ],
+  [
+   ">Watch It Search<",
+   ">Guardalo cercare<"
+  ],
+  [
+   ">Original names first, then a deep search of every block. Photos appear as soon as they are found. Stop at any time and keep what it has found.<",
+   ">Prima i nomi originali, poi una ricerca approfondita in ogni blocco. Le foto compaiono appena vengono trovate. Puoi fermarlo quando vuoi e tenere ciò che ha trovato.<"
+  ],
+  [
+   ">Open Your Files<",
+   ">Apri i tuoi file<"
+  ],
+  [
+   ">Everything is sorted by type, with a button to open each folder and a short report of what was found.<",
+   ">Tutto è ordinato per tipo, con un pulsante per aprire ogni cartella e un breve resoconto di ciò che è stato trovato.<"
+  ],
+  [
+   ">Real Names, Even After a Format<",
+   ">I nomi veri, anche dopo una formattazione<"
+  ],
+  [
+   ">When a FAT or exFAT card or stick was formatted, RecovMe finds the folders left from before and brings files back with their own names. This works on Windows, and on a Mac for disk images; Mac drives come later. Other photos and videos are named by the date they were taken.<",
+   ">Se una scheda o una chiavetta FAT o exFAT è stata formattata, RecovMe trova le cartelle di prima e riporta i file con i loro nomi. Funziona su Windows, e su Mac per le immagini disco; le unità su Mac arriveranno più avanti. Le altre foto e gli altri video prendono il nome dalla data di scatto.<"
+  ],
+  [
+   ">Example: 309 of 322 checked files open completely<",
+   ">Esempio: 309 file controllati su 322 si aprono del tutto<"
+  ],
+  [
+   ">Counts What Really Opens<",
+   ">Conta ciò che si apre davvero<"
+  ],
+  [
+   ">After a scan, RecovMe checks your photos, videos, documents and archives and says how many open completely. Damaged ones go into a folder of their own, with the reason.<",
+   ">Dopo la scansione RecovMe controlla foto, video, documenti e archivi e dice quanti si aprono per intero. Quelli danneggiati vanno in una cartella a parte, con il motivo.<"
+  ],
+  [
+   ">Two Engines in One Scan<",
+   ">Due motori in una scansione<"
+  ],
+  [
+   ">The Sleuth Kit brings back recently deleted files with their names and folders, on FAT, exFAT and NTFS drives. PhotoRec then searches every block for files recognized by what is inside them, so they come back even after a format.<",
+   ">The Sleuth Kit recupera i file cancellati di recente con nomi e cartelle, sulle unità FAT, exFAT e NTFS. Poi PhotoRec cerca in ogni blocco i file riconosciuti dal loro contenuto, così tornano anche dopo una formattazione.<"
+  ],
+  [
+   ">Sorted for You<",
+   ">Già in ordine<"
+  ],
+  [
+   ">Results are filed by type. Photos and videos are named and sorted by the date they were taken, and keep that date on your computer. Duplicates are removed and tiny thumbnails are set aside.<",
+   ">I risultati sono divisi per tipo. Foto e video vengono rinominati e ordinati per data di scatto, e mantengono quella data sul computer. I duplicati vengono rimossi e le miniature minuscole messe da parte.<"
+  ],
+  [
+   ">Made for Camera Cards<",
+   ">Pensato per le schede delle telecamere<"
+  ],
+  [
+   ">CCTV cameras and dashcams fill their cards with recordings. RecovMe searches the whole card, then leaves out files that were never deleted.<",
+   ">Telecamere di sorveglianza e dashcam riempiono le schede di registrazioni. RecovMe cerca in tutta la scheda, poi esclude i file mai cancellati.<"
+  ],
+  [
+   ">Safe for Your Drive<",
+   ">Sicuro per il tuo disco<"
+  ],
+  [
+   ">It only reads the drive you scan and won’t save onto it. On a Mac it can unmount the drive during the scan so nothing else writes to it.<",
+   ">Legge soltanto il disco che analizzi e non ci salva sopra. Su Mac può smontare il disco durante la scansione, così nient’altro può scriverci.<"
+  ],
+  [
+   ">Honest About Your Chances<",
+   ">Onesto sulle probabilità<"
+  ],
+  [
+   ">SSDs and modern Macs wipe deleted files by themselves. RecovMe tells you up front, instead of selling you false hope.<",
+   ">Gli SSD e i Mac moderni cancellano da soli i file eliminati. RecovMe te lo dice subito, invece di venderti false speranze.<"
+  ],
+  [
+   ">Every Scan Remembered<",
+   ">Ricorda ogni scansione<"
+  ],
+  [
+   ">Past Recoveries keeps a list of your finished scans, with a button that opens each folder again.<",
+   ">Past Recoveries tiene l’elenco delle scansioni finite, con un pulsante che riapre ogni cartella.<"
+  ],
+  [
+   ">More than 480 file types, recognized by what is inside them, so they come back even after a format.<",
+   ">Oltre 480 tipi di file, riconosciuti dal loro contenuto, quindi tornano anche dopo una formattazione.<"
+  ],
+  [
+   ">Music and Recordings<",
+   ">Musica e registrazioni<"
+  ],
+  [
+   ">MP3, M4A, AAC, FLAC, WAV, AIFF, OGG, WMA, MIDI. Voice memos and recorders: M4A, AMR, WAV.<",
+   ">MP3, M4A, AAC, FLAC, WAV, AIFF, OGG, WMA, MIDI. Memo vocali e registratori: M4A, AMR, WAV.<"
+  ],
+  [
+   ">PDF, DOCX, XLSX, PPTX, DOC, XLS, PPT, ODT, TXT, RTF, PST (Outlook mail).<",
+   ">PDF, DOCX, XLSX, PPTX, DOC, XLS, PPT, ODT, TXT, RTF, PST (posta di Outlook).<"
+  ],
+  [
+   ">CCTV and Dashcams<",
+   ">Telecamere e dashcam<"
+  ],
+  [
+   ">Tapo, Ezviz, Reolink, Xiaomi, Eufy and other cameras that record MP4.<",
+   ">Tapo, Ezviz, Reolink, Xiaomi, Eufy e altre telecamere che registrano in MP4.<"
+  ],
+  [
+   ">Phones: Look on the Phone<",
+   ">Telefoni: cerca sul telefono<"
+  ],
+  [
+   ">No app can search a phone’s memory block by block, so RecovMe doesn’t read phones. Deleted photos often wait in the phone’s own trash. A phone’s memory card can be scanned in a card reader.<",
+   ">Nessuna app può analizzare la memoria di un telefono blocco per blocco, quindi RecovMe non legge i telefoni. Spesso le foto cancellate aspettano nel cestino del telefono stesso. La sua scheda di memoria si può analizzare in un lettore.<"
+  ],
+  [
+   ">Most “free” recovery apps scan for free, show you your lost photos, then ask for money before you can save them. With RecovMe you save everything it finds, and pay nothing.<",
+   ">La maggior parte dei programmi di recupero «gratuiti» cerca gratis, ti mostra le foto perse e poi chiede soldi prima di farti salvare. Con RecovMe salvi tutto quello che trova, senza pagare.<"
+  ],
+  [
+   ">Typical “Free” Recovery App<",
+   ">Tipico programma \"gratuito\"<"
+  ],
+  [
+   ">Saving the files it finds<",
+   ">Salvare i file trovati<"
+  ],
+  [
+   ">Pay first, usually for a license or yearly subscription<",
+   ">Prima paghi, di solito una licenza o un abbonamento annuale<"
+  ],
+  [
+   ">How much you can recover<",
+   ">Quanto puoi recuperare<"
+  ],
+  [
+   ">Free limit of 100 MB to 2 GB<",
+   ">Limite gratuito da 100 MB a 2 GB<"
+  ],
+  [
+   ">Can you check the code?<",
+   ">Puoi controllare il codice?<"
+  ],
+  [
+   ">No, closed source<",
+   ">No, codice chiuso<"
+  ],
+  [
+   ">Free, always<",
+   ">Gratis, sempre<"
+  ],
+  [
+   ">No limit<",
+   ">Nessun limite<"
+  ],
+  [
+   ">Yes, open source on GitHub<",
+   ">Sì, open source su GitHub<"
+  ],
+  [
+   ">Coloured dots are files that may still be there. A drawing, not a measurement.<",
+   ">I punti colorati sono file che potrebbero esserci ancora. È un disegno, non una misura.<"
+  ],
+  [
+   ">What RecovMe Never Does<",
+   ">Cosa RecovMe non fa mai<"
+  ],
+  [
+   ">Everything happens on your computer. Go on, try to switch one on.<",
+   ">Tutto avviene sul tuo computer. Dai, prova ad accenderne uno.<"
+  ],
+  [
+   ">Ask for money to save your files<",
+   ">Chiederti soldi per salvare i tuoi file<"
+  ],
+  [
+   ">Send your files anywhere<",
+   ">Inviare i tuoi file da qualche parte<"
+  ],
+  [
+   ">Track you or show ads<",
+   ">Tracciarti o mostrare pubblicità<"
+  ],
+  [
+   ">Make you sign up<",
+   ">Farti registrare<"
+  ],
+  [
+   ">Camera, phone and drone cards keep deleted photos until new ones are saved over them.<",
+   ">Le schede di fotocamere, telefoni e droni conservano le foto cancellate finché non ne salvi di nuove sopra.<"
+  ],
+  [
+   ">A normal format only clears the index. Which formats can be undone, and how.<",
+   ">Una formattazione normale cancella solo l’indice. Quali formattazioni si possono annullare, e come.<"
+  ],
+  [
+   ">Hard drives leave deleted files in place. External SSDs are a different story.<",
+   ">Gli hard disk lasciano al loro posto i file cancellati. Gli SSD esterni sono un’altra storia.<"
+  ],
+  [
+   ">Where to look on the phone, and what its memory card can still give back.<",
+   ">Dove cercare sul telefono, e cosa può ancora restituire la sua scheda di memoria.<"
+  ],
+  [
+   ">Recently Deleted, iCloud and computer backups, and what no app can do.<",
+   ">Eliminati di recente, iCloud e i backup sul computer, e cosa non può fare nessuna app.<"
+  ],
+  [
+   ">Every app’s free limit, checked on its maker’s site: from 100 MB to no limit at all.<",
+   ">Il limite gratuito di ogni app, verificato sul sito del produttore: da 100 MB a nessun limite.<"
+  ],
+  [
+   ">Got Your Files Back? Buy Me a Coffee<",
+   ">Hai recuperato i tuoi file? Offrimi un caffè<"
+  ],
+  [
+   "> Buy Me a Coffee<",
+   "> Offrimi un caffè<"
+  ],
+  [
+   ">Opens PayPal. Any amount, once. The app stays the same either way.<",
+   ">Apre PayPal. Qualsiasi cifra, una volta sola. L’app resta uguale in ogni caso.<"
+  ],
+  [
+   ">More From Our Family Studio<",
+   ">Altro dal nostro studio di famiglia<"
+  ],
+  [
+   ">iPhone and iPad<",
+   ">iPhone e iPad<"
+  ],
+  [
+   ">Play now<",
+   ">Gioca ora<"
+  ],
+  [
+   ">Coming soon<",
+   ">In arrivo<"
+  ],
+  [
+   ">See them all<",
+   ">Vedi tutte<"
+  ],
+  [
+   ">Creator and Developer of RecovMe<",
+   ">Creatore e sviluppatore di RecovMe<"
+  ],
+  [
+   ">Bring Them Home<",
+   ">Riportali a casa<"
+  ],
+  [
+   ">Free, with no limits. Mac with Apple silicon, macOS 11 or later. Windows 10 or 11, 64-bit.<",
+   ">Gratis, senza limiti. Mac con Apple silicon, macOS 11 o successivo. Windows 10 o 11, 64 bit. App in inglese.<"
+  ],
+  [
+   ">Italiano<",
+   ">English<"
+  ],
+  [
+   "aria-label=\"Ask for money to save your files\"",
+   "aria-label=\"Chiederti soldi per salvare i tuoi file\""
+  ],
+  [
+   "aria-label=\"Send your files anywhere\"",
+   "aria-label=\"Inviare i tuoi file da qualche parte\""
+  ],
+  [
+   "aria-label=\"Track you or show ads\"",
+   "aria-label=\"Tracciarti o mostrare pubblicità\""
+  ],
+  [
+   "aria-label=\"Make you sign up\"",
+   "aria-label=\"Farti registrare\""
+  ],
+  [
+   "alt=\"Results: 412 files recovered, 58 with original names, 287 photos, 21 videos, 46 documents.\"",
+   "alt=\"Risultati: 412 file recuperati, 58 con il nome originale, 287 foto, 21 video, 46 documenti.\""
+  ],
+  [
+   " \"live\": {\n  \"found\": \"files found, of ${n} sample files\",\n  \"one\": \"file came back\",\n  \"all\": \"files came back, sorted by kind\",\n  \"kept\": \"files kept, stopped early\",\n  \"start\": \"Start Scan\",\n  \"stop\": \"Stop\",\n  \"again\": \"Scan Again\",\n  \"idle\": \"RecovMe only reads the drive. It never writes to it.\",\n  \"none\": \"Choose at least one kind of file.\",\n  \"quick\": \"Quick Scan: looking for files that still have their names.\",\n  \"deep\": \"Deep Scan: reading every block for the rest.\",\n  \"organize\": \"Organize: sorting what came back.\",\n  \"stopped\": \"Stopping keeps everything found so far.\",\n  \"wiped\": \"The rest was already wiped by the SSD itself. Look in your backups first.\",\n  \"yours\": \"Every one of them is yours to save, free.\",\n  \"card\": [\"Good Chance\", \"Memory cards keep deleted files until something new is saved over them.\"],\n  \"drive\": [\"Good Chance\", \"Hard drives leave deleted files in place until the space is used again.\"],\n  \"ssd\": [\"Low Chance\", \"Laptop SSDs wipe deleted files on their own, often within minutes. RecovMe tells you before you start.\"],\n  \"never\": [\"No. Saving is free, always.\", \"No. Your files never leave your computer.\", \"No. There is no tracking and there are no ads.\", \"No. There is no account to make.\"]\n }",
+   " \"live\": {\n  \"found\": \"file trovati, su ${n} file di esempio\",\n  \"one\": \"file recuperato\",\n  \"all\": \"file recuperati, ordinati per tipo\",\n  \"kept\": \"file conservati, fermato prima\",\n  \"start\": \"Avvia la scansione\",\n  \"stop\": \"Ferma\",\n  \"again\": \"Ripeti\",\n  \"idle\": \"RecovMe legge soltanto il disco. Non ci scrive mai.\",\n  \"none\": \"Scegli almeno un tipo di file.\",\n  \"quick\": \"Quick Scan: cerca i file che hanno ancora il loro nome.\",\n  \"deep\": \"Deep Scan: legge ogni blocco per trovare il resto.\",\n  \"organize\": \"Organize: mette in ordine ciò che è tornato.\",\n  \"stopped\": \"Se ti fermi, tieni tutto quello che è stato trovato.\",\n  \"wiped\": \"Il resto era già stato cancellato dall’SSD stesso. Guarda prima nei tuoi backup.\",\n  \"yours\": \"Puoi salvarli tutti, gratis.\",\n  \"card\": [\"Buone probabilità\", \"Le schede di memoria tengono i file cancellati finché non ci salvi sopra qualcosa di nuovo.\"],\n  \"drive\": [\"Buone probabilità\", \"Gli hard disk lasciano i file cancellati al loro posto finché quello spazio non viene riutilizzato.\"],\n  \"ssd\": [\"Poche probabilità\", \"Gli SSD dei portatili cancellano da soli i file eliminati, spesso in pochi minuti. RecovMe te lo dice prima di iniziare.\"],\n  \"never\": [\"No. Salvare è gratis, sempre.\", \"No. I tuoi file non lasciano mai il computer.\", \"No. Nessun tracciamento e nessuna pubblicità.\", \"No. Non c’è nessun account da creare.\"]\n }"
+  ],
+  [
+   "<h3>Deleted Files on an External Drive",
+   "<h3>Come recuperare i file cancellati da un hard disk esterno"
+  ],
+  [
+   ">All Guides and Comparisons",
+   ">Tutte le guide e i confronti"
   ]
  ]
 }

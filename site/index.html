@@ -262,7 +262,7 @@ i { font-style: normal; display: block; flex: none; }
 /* top bar, with the page's own drive map: it fills as you read */
 .top { position: sticky; top: 0; z-index: 5; background: var(--ground); }
 .top .wrap { display: flex; align-items: center; gap: 30px; height: 72px; }
-.brand { display: flex; align-items: center; gap: 12px; color: var(--ink); text-decoration: none; font: 600 25px/1 var(--head); letter-spacing: -.02em; margin-right: auto; }
+.brand { flex: none; display: flex; align-items: center; gap: 12px; color: var(--ink); text-decoration: none; font: 600 25px/1 var(--head); letter-spacing: -.02em; margin-right: auto; }
 .brand img { width: 42px; height: 42px; transition: transform .5s var(--spring); }
 .brand:hover img { transform: rotate(-14deg) scale(1.08); }
 .brand b { font-weight: 600; color: var(--amber); }
@@ -517,6 +517,7 @@ details p { padding: 0 26px 26px; color: var(--ink); max-width: 68ch; } details[
 .live .away * { animation-play-state: paused !important; }
 
 .hero .facts { grid-template-columns: repeat(4, minmax(0, 1fr)); min-height: 0; align-items: start; }
+@media (max-width: 1279px) { .top nav { display: none; } }
 @media (max-width: 1080px) {
   .hero .facts { grid-template-columns: 1fr 1fr; }
   .top nav { display: none; }
@@ -881,6 +882,27 @@ details p { padding: 0 26px 26px; color: var(--ink); max-width: 68ch; } details[
 
 <script type="application/json" id="home-text">
 {
+ "live": {
+  "found": "files found, of ${n} sample files",
+  "one": "file came back",
+  "all": "files came back, sorted by kind",
+  "kept": "files kept, stopped early",
+  "start": "Start Scan",
+  "stop": "Stop",
+  "again": "Scan Again",
+  "idle": "RecovMe only reads the drive. It never writes to it.",
+  "none": "Choose at least one kind of file.",
+  "quick": "Quick Scan: looking for files that still have their names.",
+  "deep": "Deep Scan: reading every block for the rest.",
+  "organize": "Organize: sorting what came back.",
+  "stopped": "Stopping keeps everything found so far.",
+  "wiped": "The rest was already wiped by the SSD itself. Look in your backups first.",
+  "yours": "Every one of them is yours to save, free.",
+  "card": ["Good Chance", "Memory cards keep deleted files until something new is saved over them."],
+  "drive": ["Good Chance", "Hard drives leave deleted files in place until the space is used again."],
+  "ssd": ["Low Chance", "Laptop SSDs wipe deleted files on their own, often within minutes. RecovMe tells you before you start."],
+  "never": ["No. Saving is free, always.", "No. Your files never leave your computer.", "No. There is no tracking and there are no ads.", "No. There is no account to make."]
+ },
  "soon": "${name}: Coming Soon",
  "version": "Version ${ver} · ",
  "levels": {

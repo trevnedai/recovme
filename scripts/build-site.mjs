@@ -176,7 +176,7 @@ const RELEASES = "https://github.com/trevnedai/recovme/releases/latest";
 // /assets/guide.js (which asks GitHub's API for the newest release), images and the
 // manifest from recovme.app; the JSON-LD block is data and never runs. No inline
 // styles or scripts, no fonts (the system's own), no forms.
-const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'";
+const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'";
 
 // Who makes RecovMe, shared by every page's structured data.
 const person = {
@@ -210,7 +210,7 @@ ${alt}
 <link rel="icon" href="/assets/icon-192.png?v=4" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=4">
 <link rel="manifest" href="/site.webmanifest">
-<meta name="theme-color" content="#0e3b39">
+<meta name="theme-color" content="#07110f">
 <meta property="og:site_name" content="RecovMe">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
@@ -240,7 +240,7 @@ function topbar(lang, links, current) {
   const t = L[lang];
   return `<header class="top">
   <div class="wrap">
-    <a class="brand" href="${t.root}"><img src="/assets/icon-256.png?v=4" width="36" height="36" alt="">RecovMe</a>
+    <a class="brand" href="${t.root}"><img src="/assets/icon-256.png?v=4" width="42" height="42" alt=""><span>Recov<b>Me</b></span></a>
     <nav aria-label="Site">
       <a href="${t.hub}"${current ? ' aria-current="page"' : ""}>${t.hubName}</a>
       <a href="${t.root}#questions">${t.questions}</a>

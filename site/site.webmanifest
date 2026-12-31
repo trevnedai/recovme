@@ -4,8 +4,8 @@
  "description": "Free, open-source file and photo recovery for Mac and Windows.",
  "start_url": "/",
  "display": "browser",
- "background_color": "#0e3b39",
- "theme_color": "#0e3b39",
+ "background_color": "#07110f",
+ "theme_color": "#07110f",
  "icons": [
   {
    "src": "/assets/icon-192.png",
